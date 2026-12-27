@@ -1,0 +1,6 @@
+name = "perc-governance"
+version = "0.1.0"
+defaultTargets = ["PercGov"]
+
+[[lean_lib]]
+name = "PercGov"
