@@ -199,13 +199,13 @@ export type PercChainAccount = { owner: string; data: Uint8Array } | null;
  * from `cfg` and from the launcher.
  */
 // A price link with a second (quote) feed or a hybrid price (flag bits 1 and 8) is refused: the price would not be the ticker's feed alone.
-export function percPoolProblem(p: { engine: string; market: string; dex: string; launcher: string; coin: string; symbol: string; cfg: string; rules: string; pool: string; priceAuthority: string;
+export function percPoolProblem(p: { engine: string; market: string; dex: string; launcher: string; /** The key the market pays its fees to when that is not the launcher (a burn market). */ feesTo?: string; coin: string; symbol: string; cfg: string; rules: string; pool: string; priceAuthority: string;
   accounts: { market: PercChainAccount; cfg: PercChainAccount; rules: PercChainAccount; pool: PercChainAccount } }): string | null {
   const feed = percFeed(p.symbol), a = p.accounts;
   if (!feed) return `${p.symbol} has no live price feed on ${PERC_NET.name}, so it cannot be traded.`;
   if (p.coin !== PERC_TEST_COIN) return `This market is not margined in ${PERC_NET.coinName}.`;
   const market = a.market?.owner === p.engine ? percReadMarket(a.market.data) : null;
-  if (!market || market.dex !== p.dex || market.launcher !== p.launcher) return `The market was not found on ${PERC_NET.name}.`;
+  if (!market || market.dex !== p.dex || market.launcher !== (p.feesTo ?? p.launcher)) return `The market was not found on ${PERC_NET.name}.`;
   const link = a.cfg?.owner === PERC_ADAPTER ? percReadPriceLink(a.cfg.data) : null;
   if (!link || link.market !== p.market || link.feed !== feed.feed || link.feedId !== feed.feedId || link.feedType !== 1 || (link.flags & 9) !== 0 || market.oracleAuth !== p.priceAuthority) return `The market is not priced by the ${p.symbol} price feed.`;
   const rules = a.rules?.owner === PERC_MATCHER ? percReadPoolRules(a.rules.data) : null;

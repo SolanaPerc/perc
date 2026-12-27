@@ -140,8 +140,10 @@ export type PercTradableRents = { dex: number; market: number; cfg: number; acco
  * market, priced by Pyth's feed, and carries the launch note. The second links the price and funds the pool, the
  * bad-debt buffer and the insurance from the launcher's own coins. The third fixes the pool's quoting rules and
  * opens the pool to traders. The exchange, market, price-link and rules keys sign next to the launcher.
+ * With `fees`, the market's trade fees belong for good to `fees.to` instead of the launcher, and the first transaction
+ * sends that key `fees.gas` lamports for its network fees; the pool stays the launcher's either way.
  */
-export async function percTradableLaunch(brief: PercBrief, feed: PercFeed, k: PercTradableKeys, rents: PercTradableRents, poolDeposit: bigint = PERC_POOL.deposit): Promise<{ market: TransactionInstruction[]; pool: TransactionInstruction[]; open: TransactionInstruction[]; poolAccount: PublicKey }> {
+export async function percTradableLaunch(brief: PercBrief, feed: PercFeed, k: PercTradableKeys, rents: PercTradableRents, poolDeposit: bigint = PERC_POOL.deposit, fees?: { to: PublicKey; gas: bigint }): Promise<{ market: TransactionInstruction[]; pool: TransactionInstruction[]; open: TransactionInstruction[]; poolAccount: PublicKey }> {
   if (feed.symbol !== brief.symbol) throw new Error("The price feed does not belong to this coin.");
   if (!percIsPoolSize(poolDeposit)) throw new Error("That pool size is not offered.");
   const parts = percPoolParts(poolDeposit), params = percParams(brief), caps = percPoolCaps(params.initPrice, params.imBps, poolDeposit), pool = await percAccountOf(k.payer, k.dex), v = { dex: k.dex, wallet: k.payer };
@@ -150,8 +152,9 @@ export async function percTradableLaunch(brief: PercBrief, feed: PercFeed, k: Pe
     poolAccount: pool,
     market: [
       fresh(k.dex, PERC_DEX_SIZE, rents.dex, PROGRAM), percInitDex({ dex: k.dex, payer: k.payer, mint: COIN, allowFreeze: PERC_NET.coinFreezable }),
-      fresh(k.market, PERC_MARKET_SIZE, rents.market, PROGRAM), percCreateMarket({ dex: k.dex, market: k.market, mint: COIN, launcher: k.payer, priceBy: percPriceAuthority(k.cfg)[0], params }),
+      fresh(k.market, PERC_MARKET_SIZE, rents.market, PROGRAM), percCreateMarket({ dex: k.dex, market: k.market, mint: COIN, launcher: k.payer, ...(fees ? { feesTo: fees.to } : {}), priceBy: percPriceAuthority(k.cfg)[0], params }),
       new TransactionInstruction({ programId: new PublicKey(PERC_MEMO_PROGRAM), keys: [], data: Buffer.from(percMemo(brief), "utf8") }),
+      ...(fees && fees.gas > 0n ? [SystemProgram.transfer({ fromPubkey: k.payer, toPubkey: fees.to, lamports: fees.gas })] : []),
     ],
     pool: [
       fresh(k.cfg, PERC_ADAPTER_CFG_SIZE, rents.cfg, ADAPTER), percInitPriceLink({ cfg: k.cfg, payer: k.payer, market: k.market, feed }),

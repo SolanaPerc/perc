@@ -34,14 +34,14 @@ export function percInitDex(a: { dex: PublicKey; payer: PublicKey; mint: PublicK
   return new TransactionInstruction({ programId: PROGRAM, data: d, keys: [meta(a.dex, true), meta(a.payer, true, true), meta(a.mint, false), meta(vault, true), meta(TOKEN_PROGRAM_ID, false), meta(SystemProgram.programId, false)] });
 }
 
-/** Engine op 2: a new market. `launcher` is the only wallet that may collect its trade fees; `priceBy` (the launcher when left out) is the only key that may post its price. */
-export function percCreateMarket(a: { dex: PublicKey; market: PublicKey; mint: PublicKey; launcher: PublicKey; priceBy?: PublicKey; params: PercParams }): TransactionInstruction {
+/** Engine op 2: a new market. `feesTo` (the launcher when left out) is the only key that may collect its trade fees, for good; `priceBy` (the launcher when left out) is the only key that may post its price. */
+export function percCreateMarket(a: { dex: PublicKey; market: PublicKey; mint: PublicKey; launcher: PublicKey; feesTo?: PublicKey; priceBy?: PublicKey; params: PercParams }): TransactionInstruction {
   const problem = percParamsProblem(a.params);
   if (problem) throw new Error(problem);
   const m = a.params, d = Buffer.alloc(113);
   d.writeUInt8(2, 0);
   [m.initPrice, m.imBps, m.mmBps, m.liqFeeBps, m.tradeFeeBps, m.maxMoveBps, m.maxOi, 0n, m.maxStaleness, m.minMm].forEach((v, i) => d.writeBigUInt64LE(v, 1 + 8 * i));
-  a.launcher.toBuffer().copy(d, 81);
+  (a.feesTo ?? a.launcher).toBuffer().copy(d, 81);
   return new TransactionInstruction({ programId: PROGRAM, data: d, keys: [meta(a.dex, true), meta(a.market, true), meta(a.mint, false), meta(a.priceBy ?? a.launcher, false)] });
 }
 

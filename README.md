@@ -2,11 +2,23 @@
 
 ![Client tests](https://github.com/SolanaPerc/perc/actions/workflows/client.yml/badge.svg)
 
-Solana perpetual-market client for Percolator, with conditional-market governance research in Lean 4.
+PERC is a launchpad for perpetual markets on Solana mainnet, built on Anatoly Yakovenko's Percolator engine.
+This repository holds its client: the rules, account readers and unsigned transaction builders the site uses, their tests, and conditional-market governance research in Lean 4.
 
-[Website](https://solanapercolator.com) · [Upstream engine](https://github.com/aeyakovenko/percolator-lean)
+**[Trade](https://solanapercolator.com/markets)** · **[Launch a market](https://solanapercolator.com/new-market)** · [Docs](https://solanapercolator.com/perc-docs) · [Whitepaper](https://solanapercolator.com/perc-whitepaper) · [Upstream engine](https://github.com/aeyakovenko/percolator-lean)
 
-[Architecture](docs/architecture.md) · [Verification](docs/verification.md) · [Lean research](docs/research.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+## Start here
+
+| Goal | Start here |
+| --- | --- |
+| Understand how a market is built | [Architecture](docs/architecture.md) |
+| Check a market or a program on Solana | [Verification](docs/verification.md) · `src/lib/perc-mainnet.ts` |
+| Build a launch or an order | `src/lib/perp-launch-tx.ts` · `src/lib/perp-trade-tx.ts` |
+| Read accounts and a market's own trades | `src/lib/perp-trade.ts` · `src/lib/perp-activity.ts` |
+| Review liquidation and fee-burn rules | `src/lib/perp-keeper.ts` · `src/lib/perp-fees.ts` · `src/lib/perp-burn-tx.ts` |
+| Read the governance proofs | [Lean research](docs/research.md) · `programs/perc-governance` |
+| Report a vulnerability | [Security](SECURITY.md) |
+| Contribute | [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) |
 
 ## Status
 
@@ -15,7 +27,7 @@ The PERC core, oracle adapter and matcher are deployed on Solana mainnet. Market
 - [First SOL market](https://solscan.io/account/KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT)
 - [First mainnet liquidation](https://solscan.io/tx/4AyfyT6cyEMJPiMFzS2FSUKfeq182burVuLNKi8nQmY6AtFViUojGoWEzHpE8qLToim7NhQEA2BSavf7NCY489Xp)
 
-The deployed engine is experimental and has not had an independent security review. The completed real-money trading test used 10x; 100x and 500x have not passed a real-money trading test. Governance is research software, not deployed or connected to trading. Resting orders, scheduled funding and automatic fee burns are not implemented.
+The deployed engine is experimental and has not had an independent security review. The completed real-money trading test used 10x; 100x and 500x have not passed a real-money trading test. Governance is research software, not deployed or connected to trading. Resting orders and scheduled funding are not implemented. No market with the burn fee destination exists on mainnet yet, so nothing has been burned there.
 
 ## Mainnet programs
 
@@ -64,7 +76,14 @@ lake build
 
 ## Fees
 
-Available launches pay all market trade fees to their creator; PERC has no team share. An automatic PERC-buy-and-burn destination is planned for new markets. It remains unavailable until the complete claim, purchase and burn path is implemented and rehearsed. Existing fee recipients are unchanged. A site-managed wallet must not be described as a trustless on-chain lock.
+A market's trade fee (0%, 0.1%, 0.3% or 1%) and the one key that may claim it are fixed when the market is created. PERC takes no share.
+
+| Destination | Fee recipient in the market account | What happens to the fees |
+| --- | --- | --- |
+| Dev | The launching wallet | The launcher claims them. |
+| Burn | `AiuArpbT8trMWLguuK6oY2MdrGYFZRgHqRNmeCFTKiv9` | The burn wallet claims them, swaps the USDC for PERC and burns it. |
+
+`perp-fees.ts` holds the rules of the burn: what the runner does next, which swap quote it accepts and how its balances may move in a rehearsed transaction. `perp-burn-tx.ts` builds the claim and the burn. The runner that signs them is a hosted service and is not in this repository; the burn wallet's key is held by the site, so the fee destination is fixed on chain while the purchase and burn are not an on-chain lock. The path has passed end to end on a private copy of Solana with the mainnet engine builds; it has not run on mainnet.
 
 ## Verification
 
@@ -72,4 +91,4 @@ Read account ownership and program data on Solana; compare program hashes with `
 
 ## Attribution and licensing
 
-The vendored Percolator client retains its upstream Apache-2.0 license at `programs/pumpfolio-perps/client/LICENSE`. PERC is an independent interface, not endorsed by Toly or Solana Labs. No additional license is granted here for PERC-authored code.
+The vendored Percolator client retains its upstream Apache-2.0 license at `programs/pumpfolio-perps/client/LICENSE`. PERC is an independent interface, not endorsed by Toly or Solana Labs. PERC's own code is licensed under Apache-2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).

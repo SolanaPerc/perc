@@ -80,6 +80,8 @@ export const percShort = (address: string) => `${address.slice(0, 4)}…${addres
 /** One listed market: its saved name plus what Solana's test network holds for it right now (null when unread). */
 export type PercMarket = {
   market: string; dex: string; coin: string; launcher: string; name: string; symbol: string; signature: string; confirmedAt: string;
+  /** Where the market's trade fees go, fixed at launch: the launcher's wallet, or PERC's burn wallet. */
+  feeDestination: "dev" | "burn";
   /** The market's price link, pool rules, pool account and price feed; null when it has no pool and cannot be traded here. */
   pool: { cfg: string; rules: string; account: string; feed: string } | null;
   live: { status: string; price: string; leverage: number; mmBps: number; feeBps: number; stepBps: number; oiLong: string; oiShort: string; insurance: string } | null;
