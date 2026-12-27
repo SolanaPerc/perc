@@ -1,0 +1,23 @@
+name: Bug report
+description: A reproducible client or proof-model defect. Use private reporting for security issues.
+body:
+  - type: input
+    id: commit
+    attributes:
+      label: Commit and environment
+      description: Commit hash, Bun or Lean version, and operating system.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Minimal non-spending steps. Never include secrets or signing keys.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true

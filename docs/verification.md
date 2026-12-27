@@ -1,0 +1,44 @@
+# Verification
+
+## Public evidence
+
+| Evidence | Solana reference |
+| --- | --- |
+| First SOL market | [Market account](https://solscan.io/account/KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT) |
+| First mainnet liquidation | [Confirmed transaction](https://solscan.io/tx/4AyfyT6cyEMJPiMFzS2FSUKfeq182burVuLNKi8nQmY6AtFViUojGoWEzHpE8qLToim7NhQEA2BSavf7NCY489Xp) |
+
+These are project-funded test receipts, not evidence of outside trading volume or adoption. The completed real-money trading test used 10x. Higher leverage selectors do not prove real-money safety at 100x or 500x.
+
+## Verify the programs
+
+1. Use a Solana mainnet RPC and check its genesis hash against `PERC_MAINNET_GENESIS` in `src/lib/perc-mainnet.ts`.
+2. Read the three program accounts listed in that file. Check that they are executable and inspect their loader and program-data accounts.
+3. Inspect upgrade authority on chain rather than relying on repository text.
+4. With the Solana CLI, dump each deployed program and compare its byte length and SHA-256 digest with `PERC_MAINNET_PROGRAMS`.
+
+```sh
+solana program dump --url mainnet-beta CD8iXoY6WgHvmmeULEcu1KdecKsEGucxD7YfkGEEnG4H core.so
+wc -c core.so
+sha256sum core.so
+```
+
+Repeat for the adapter and matcher addresses. A matching hash identifies bytes; it is not an independent security audit.
+
+## Verify a transaction
+
+- Check that the transaction is confirmed or finalized and its execution error is null.
+- Check the invoked program addresses and market accounts, not only the memo or ticker.
+- Inspect instructions, token balance changes and inner instructions.
+- For a liquidation, check the affected account and resulting position. A submitted signature alone does not prove closure.
+- For a withdrawal, check the actual recipient and token balance change.
+
+## Tests and their limits
+
+```sh
+bun install --frozen-lockfile
+bun run test
+```
+
+Tests exercise account fixtures, transaction-builder parity, activity parsing, margin checks and safety gates. They do not broadcast transactions or require wallet credentials. Some fixtures come from a private chain; passing them is not a new mainnet receipt.
+
+CI runs the same client test command for pushes and pull requests. Read the job result on the exact commit; the existence of a workflow does not mean it passed.

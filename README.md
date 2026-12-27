@@ -1,8 +1,12 @@
 # PERC
 
+![Client tests](https://github.com/SolanaPerc/perc/actions/workflows/client.yml/badge.svg)
+
 Solana perpetual-market client for Percolator, with conditional-market governance research in Lean 4.
 
 [Website](https://solanapercolator.com) · [Upstream engine](https://github.com/aeyakovenko/percolator-lean)
+
+[Architecture](docs/architecture.md) · [Verification](docs/verification.md) · [Lean research](docs/research.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Status
 
@@ -41,7 +45,7 @@ This repository is the public client and proof package, not the hosted website o
 Requires Bun 1.3 or newer.
 
 ```sh
-bun install
+bun install --frozen-lockfile
 bun run test
 ```
 
