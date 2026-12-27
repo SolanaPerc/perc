@@ -11,6 +11,8 @@ import { percReadPortfolio } from "./perp-trade";
 export const PERC_KEEPER_LIVE = true;
 /** The runner's key is derived from the sealed mainnet seed with this tag. */
 export const PERC_KEEPER_TAG = "perc-mainnet-keeper-v1";
+/** The runner's public address on mainnet, derived from the sealed seed with that tag (scripts/perc-mainnet/keeper.ts prints it). */
+export const PERC_KEEPER_WALLET = "Df8ZJ7PTKmrTwxLsDurw2osqZLzZbNUMgqjaFyoqVLrQ";
 /** The closing order of a takeover accepts a price this far from the market price, in hundredths of a percent. */
 export const PERC_KEEPER_SLIPPAGE_BPS = 100;
 /** Below this many lamports the runner stops: it must always be able to pay the network fee of what it rehearsed. */

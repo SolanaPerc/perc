@@ -22,15 +22,22 @@ export const PERC_DEX_SIZE = 136, PERC_MARKET_SIZE = 464, PERC_MINT_SIZE = 82, P
 export const PERC_DECIMALS = 6;
 /** Test coins minted to the launcher with the market. They have no value. */
 export const PERC_TEST_SUPPLY = 1_000_000;
-export const PERC_LEVERAGES = [2, 5, 10, 20, 100, 500] as const;
+/** 500x was withdrawn on 27 Dec 2026: measured on a private copy of Solana with the mainnet programs, no order fills on a 500x market, because the pool quotes further from the feed than such a market lets a trade be. */
+export const PERC_LEVERAGES = [2, 5, 10, 20, 100] as const;
 export const PERC_FEES_BPS = [0, 10, 30, 100] as const;
 export type PercLeverage = (typeof PERC_LEVERAGES)[number];
+/**
+ * Measured 27 Dec 2026 on a private copy of Solana with the mainnet programs (`trading/rehearse-leverage.ts`), a 100
+ * pool and a 0.1% trade fee: the largest leverage a trader could really open, and what opening and closing that
+ * position cost as a share of the margin put in. Fees and the pool's spread come out of the margin first.
+ */
+export const PERC_LEVERAGE_MEASURED: Partial<Record<PercLeverage, { opens: number; roundTripPct: number }>> = { 10: { opens: 9.7, roundTripPct: 3.4 }, 20: { opens: 18.9, roundTripPct: 6.6 }, 100: { opens: 78.5, roundTripPct: 27.3 } };
 
 export const percBriefSchema = z.object({
   name: z.string().trim().min(2).max(28).regex(/^[\x20-\x7e]+$/, "Use plain letters, numbers and spaces.").refine((v) => !v.includes(":"), "The name cannot contain a colon."),
   symbol: z.string().regex(/^[A-Z0-9]{2,10}$/, "2 to 10 capital letters or numbers."),
   price: z.number().positive().min(0.000001).max(1_000_000),
-  leverage: z.union([z.literal(2), z.literal(5), z.literal(10), z.literal(20), z.literal(100), z.literal(500)]),
+  leverage: z.union([z.literal(2), z.literal(5), z.literal(10), z.literal(20), z.literal(100)]),
   feeBps: z.union([z.literal(0), z.literal(10), z.literal(30), z.literal(100)]),
 });
 export type PercBrief = z.infer<typeof percBriefSchema>;

@@ -7,9 +7,17 @@
 | First SOL market | [Market account](https://solscan.io/account/KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT) |
 | First mainnet liquidation | [Confirmed transaction](https://solscan.io/tx/4AyfyT6cyEMJPiMFzS2FSUKfeq182burVuLNKi8nQmY6AtFViUojGoWEzHpE8qLToim7NhQEA2BSavf7NCY489Xp) |
 
-These are project-funded test receipts, not evidence of outside trading volume or adoption. The completed real-money trading test used 10x. Higher leverage selectors do not prove real-money safety at 100x or 500x.
+These are project-funded test receipts, not evidence of outside trading volume or adoption. The completed real-money trading test used 10x. A 100x choice does not prove real-money safety at 100x. Measured on a private chain with the mainnet programs, a 100 USDC pool and a 0.1% fee, the most a trader could open was 9.7x, 18.9x and 78.5x on 10x, 20x and 100x markets; no order filled on a 500x market, so 500x is not offered.
 
 ## Verify the programs
+
+The short way, with no keys and no Solana tools:
+
+```sh
+sh scripts/verify-programs.sh
+```
+
+By hand:
 
 1. Use a Solana mainnet RPC and check its genesis hash against `PERC_MAINNET_GENESIS` in `src/lib/perc-mainnet.ts`.
 2. Read the three program accounts listed in that file. Check that they are executable and inspect their loader and program-data accounts.

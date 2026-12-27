@@ -12,7 +12,9 @@ This repository holds its client: the rules, account readers and unsigned transa
 | Goal | Start here |
 | --- | --- |
 | Understand how a market is built | [Architecture](docs/architecture.md) |
-| Check a market or a program on Solana | [Verification](docs/verification.md) · `src/lib/perc-mainnet.ts` |
+| Check the live programs in one command | `sh scripts/verify-programs.sh` · [Verify page](https://solanapercolator.com/verify) |
+| Know what you rely on | [Trust assumptions](docs/trust.md) |
+| Check a market or a transaction on Solana | [Verification](docs/verification.md) · `src/lib/perc-mainnet.ts` |
 | Build a launch or an order | `src/lib/perp-launch-tx.ts` · `src/lib/perp-trade-tx.ts` |
 | Read accounts and a market's own trades | `src/lib/perp-trade.ts` · `src/lib/perp-activity.ts` |
 | Review liquidation and fee-burn rules | `src/lib/perp-keeper.ts` · `src/lib/perp-fees.ts` · `src/lib/perp-burn-tx.ts` |
@@ -27,7 +29,7 @@ The PERC core, oracle adapter and matcher are deployed on Solana mainnet. Market
 - [First SOL market](https://solscan.io/account/KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT)
 - [First mainnet liquidation](https://solscan.io/tx/4AyfyT6cyEMJPiMFzS2FSUKfeq182burVuLNKi8nQmY6AtFViUojGoWEzHpE8qLToim7NhQEA2BSavf7NCY489Xp)
 
-The deployed engine is experimental and has not had an independent security review. The completed real-money trading test used 10x; 100x and 500x have not passed a real-money trading test. Governance is research software, not deployed or connected to trading. Resting orders and scheduled funding are not implemented. No market with the burn fee destination exists on mainnet yet, so nothing has been burned there.
+The deployed engine is experimental and has not had an independent security review. The completed real-money trading test used 10x; 100x has not been traded with real money, and 500x was withdrawn after a private-chain measurement in which no order filled. Governance is research software, not deployed or connected to trading. Resting orders and scheduled funding are not implemented. No market with the burn fee destination exists on mainnet yet, so nothing has been burned there.
 
 ## Mainnet programs
 
@@ -37,11 +39,12 @@ The deployed engine is experimental and has not had an independent security revi
 | Oracle adapter | `5iwrujMGjp2v1JvYuAnEmEn29BZaaN16E2qN63zSHLFV` |
 | Matcher | `7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg` |
 
-The program lengths and SHA-256 hashes are in `src/lib/perc-mainnet.ts`. Upstream client constants may name upstream deployments; use PERC's explicit network configuration for PERC markets.
+None of the three has an upgrade authority. The program lengths and SHA-256 hashes are in `src/lib/perc-mainnet.ts`; `sh scripts/verify-programs.sh` reads them back from Solana without keys or Solana tools. The hashes tie mainnet to the engine's devnet deployment, not to a reproducible build from source; see [Trust assumptions](docs/trust.md). Upstream client constants may name upstream deployments; use PERC's explicit network configuration for PERC markets.
 
 ## Source layout
 
 ```text
+scripts/verify-programs.sh       read-only check of the deployed programs
 src/lib/                         client rules, account parsers and transaction builders
 src/test/                        unit tests and public chain fixtures
 programs/pumpfolio-perps/client/  vendored upstream client and its license
