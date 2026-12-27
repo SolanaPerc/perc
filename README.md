@@ -12,12 +12,13 @@ This repository holds its client: the rules, account readers and unsigned transa
 | Goal | Start here |
 | --- | --- |
 | Understand how a market is built | [Architecture](docs/architecture.md) |
-| Check the live programs in one command | `sh scripts/verify-programs.sh` · [Verify page](https://solanapercolator.com/verify) |
+| Check the live programs in one command | `sh scripts/verify-programs.sh` · [Proofs page](https://solanapercolator.com/proofs) |
 | Know what you rely on | [Trust assumptions](docs/trust.md) |
 | Check a market or a transaction on Solana | [Verification](docs/verification.md) · `src/lib/perc-mainnet.ts` |
 | Build a launch or an order | `src/lib/perp-launch-tx.ts` · `src/lib/perp-trade-tx.ts` |
 | Read accounts and a market's own trades | `src/lib/perp-trade.ts` · `src/lib/perp-activity.ts` |
 | Review liquidation and fee-burn rules | `src/lib/perp-keeper.ts` · `src/lib/perp-fees.ts` · `src/lib/perp-burn-tx.ts` |
+| Review the pump.fun fee burn | `src/lib/perc-pump-burn.ts` · `src/lib/perc-pump-burn.server.ts` |
 | Read the governance proofs | [Lean research](docs/research.md) · `programs/perc-governance` |
 | Report a vulnerability | [Security](SECURITY.md) |
 | Contribute | [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) |
@@ -53,7 +54,7 @@ programs/perc-governance/         Lean decision rules and proofs
 
 `perp-launch-tx.ts` and `perp-trade-tx.ts` build unsigned wallet transactions. `perp-trade.ts` verifies pool, feed and account layouts. `perp-activity.ts` reads market-specific trades and liquidations from successful transactions. `perp-keeper.ts` contains liquidation eligibility rules, not the hosted signing service. `perp-live.ts` reads external reference data, not PERC executions.
 
-This repository is the public client and proof package, not the hosted website or its private operational services. It contains no deployment keys or signing service. Nothing here automatically sends transactions.
+This repository is the public client and proof package, not the hosted website or its private operational services. It contains no keys. One piece of the hosted services is published so its guards can be read: `perc-pump-burn.server.ts`, the pass of the pump.fun fee burn, which sends only when handed a signer and a chain connection.
 
 ## Test the client
 
@@ -87,6 +88,12 @@ A market's trade fee (0%, 0.1%, 0.3% or 1%) and the one key that may claim it ar
 | Burn | `AiuArpbT8trMWLguuK6oY2MdrGYFZRgHqRNmeCFTKiv9` | The burn wallet claims them, swaps the USDC for PERC and burns it. |
 
 `perp-fees.ts` holds the rules of the burn: what the runner does next, which swap quote it accepts and how its balances may move in a rehearsed transaction. `perp-burn-tx.ts` builds the claim and the burn. The runner that signs them is a hosted service and is not in this repository; the burn wallet's key is held by the site, so the fee destination is fixed on chain while the purchase and burn are not an on-chain lock. The path has passed end to end on a private copy of Solana with the mainnet engine builds; it has not run on mainnet.
+
+### pump.fun coins
+
+Coins launched from the site on pump.fun name `FRSMefEiyVicsqrnh2JMGDf2soivjknXgr9YQQCivaTh` as their creator, so pump.fun pays their creator fees to that wallet. Its runner does three things: collects the fees into the wallet itself, swaps the SOL above a 0.02 SOL reserve for PERC, and burns the PERC.
+
+`perc-pump-burn.ts` holds the rules as pure functions: which step comes next, which swap quote is accepted, and how the wallet's balances may move. `perc-pump-burn.server.ts` is the pass: it builds one transaction, simulates it, and signs only if the simulated balances satisfy `percPumpMoveProblem` and the wallet and its token account keep their owner; the signature is recorded before the send, and nothing new is sent while an earlier send is unsettled. The whole path (launch, trading, collection, purchase, burn, supply check) passed on a private copy of Solana holding pump.fun's program and PERC's pool as mainnet had them. Fees paid after a coin graduates to pump.fun's pool were not part of that run. No coin has been launched on mainnet yet, so nothing has been collected or burned there.
 
 ## Verification
 

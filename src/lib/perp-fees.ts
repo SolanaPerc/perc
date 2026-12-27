@@ -27,6 +27,8 @@ export const PERC_BURN_FEE_COIN: string = PERC_MAINNET_USDC;
 export const PERC_BURN_GAS_LAMPORTS = 10_000_000n;
 /** Fees are claimed, and USDC is swapped, only from this many units (1 USDC) up, so network fees are not spent on dust. */
 export const PERC_BURN_MIN_UNITS = 1_000_000n;
+/** One purchase spends at most this much (50 USDC), so a large claim is bought in parts instead of moving the price past the limit. */
+export const PERC_BURN_MAX_BUY = 50_000_000n;
 /** Below this many lamports the runner stops. */
 export const PERC_BURN_MIN_LAMPORTS = 3_000_000n;
 /** The purchase accepts at most this much less than the quoted amount, in hundredths of a percent. */
@@ -89,7 +91,7 @@ export type PercBurnStep = { kind: "burn"; units: bigint } | { kind: "buy"; unit
  */
 export function percBurnNext(s: { perc: bigint; usdc: bigint; markets: readonly { market: string; accrued: bigint }[] }): PercBurnStep | null {
   if (s.perc > 0n) return { kind: "burn", units: s.perc };
-  if (s.usdc >= PERC_BURN_MIN_UNITS) return { kind: "buy", units: s.usdc };
+  if (s.usdc >= PERC_BURN_MIN_UNITS) return { kind: "buy", units: s.usdc > PERC_BURN_MAX_BUY ? PERC_BURN_MAX_BUY : s.usdc };
   const best = [...s.markets].sort((a, b) => (b.accrued > a.accrued ? 1 : b.accrued < a.accrued ? -1 : 0))[0];
   return best && best.accrued >= PERC_BURN_MIN_UNITS ? { kind: "claim", market: best.market, units: best.accrued } : null;
 }

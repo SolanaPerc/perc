@@ -14,11 +14,19 @@ export const PERC_COIN: string = PERC_NET.coinName;
 export const PERC_PORTFOLIO_SIZE = 976, PERC_ADAPTER_CFG_SIZE = 312, PERC_AMM_CTX_SIZE = 1856;
 const UNIT = 1_000_000n;
 
-/** Coins with a Pyth price account, at the same address on devnet and mainnet (read on both 27 Dec 2026). Only these can be traded, and only while the account is fresh. */
+/**
+ * Coins with a Pyth price account on Solana (BTC, ETH and SOL at the same address on devnet and mainnet, read on both
+ * 27 Dec 2026). Only these can be traded, and only while the account is fresh. JUP, JTO and PYTH were added after
+ * `scripts/perc-mainnet/scan-feeds.ts` read about 70 top coins on mainnet: these were the ones whose price was under a
+ * minute old. Most other top coins have no account or one that stopped months ago, and the site cannot refresh one.
+ */
 export const PERC_FEEDS = [
   { symbol: "BTC", name: "Bitcoin", feed: "4cSM2e6rvbGQUFiJbqytoVMi5GgghSMr8LwVrT9VPSPo", feedId: "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43" },
   { symbol: "ETH", name: "Ethereum", feed: "42amVS4KgzR9rA28tkVYqVXjq9Qa8dcZQMbH5EYFX6XC", feedId: "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace" },
   { symbol: "SOL", name: "Solana", feed: "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE", feedId: "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d" },
+  { symbol: "JUP", name: "Jupiter", feed: "7dbob1psH1iZBS7qPsm3Kwbf5DzSXK8Jyg31CTgTnxH5", feedId: "0a0408d619e9380abad35060f9192039ed5042fa6f82301d0e48bb52be830996" },
+  { symbol: "JTO", name: "Jito", feed: "7ajR2zA4MGMMTqRAVjghTKqPPn4kbrj3pYkAVRVwTGzP", feedId: "b43660a5f790c69354b0729a5ef9d50d68f1df92107540210b9cccba1f947cc2" },
+  { symbol: "PYTH", name: "Pyth Network", feed: "8vjchtMuJNY4oFQdTi8yCe6mhCaNBFaUbktT482TpLPS", feedId: "0bbf28e9a841a1cc788f6a361b17ca072d0ea3098a1e5df1c3922d06719579ff" },
 ] as const;
 export type PercFeed = (typeof PERC_FEEDS)[number];
 export const percFeed = (symbol: string): PercFeed | undefined => PERC_FEEDS.find((f) => f.symbol === symbol);
