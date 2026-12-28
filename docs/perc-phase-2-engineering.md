@@ -1,10 +1,10 @@
 # Phase 2 engineering and release boundaries
 
-PERC — The Permissionless Market Factory. Extend the existing engine and client rather than replacing functioning features. No financial-contract deployment, real-money testing, sensitive operational setting change or announcement is authorized by this document.
+PERC: Toly’s Lean Percolator, open to everyone. Extend the existing engine and client rather than replacing functioning features. No financial-contract deployment, real-money testing, sensitive operational setting change or announcement is authorized by this document.
 
 ## Implemented in this source revision
 
-- Dependency-free TypeScript HTTP SDK 0.1.0: typed v1 methods, exact decimal conversion, cancellation, request timeout, typed errors, bounded market/trade pagination. Source distribution, not an npm release.
+- Dependency-free TypeScript HTTP SDK 0.2.0: typed v1 methods, exact decimal conversion, cancellation, request timeout, typed errors, bounded market/trade pagination. Source distribution, not an npm release.
 - OpenAPI response schemas for markets, pools, prices, trades, coins and metadata, nullable amounts and the actual price-history page limit.
 - Analytics and Transparency: database counts of confirmed saved events, chain-read pool capital and locked margin in separate currencies, market inventory/open interest/insurance, feed health, recorded keeper receipts. Missing or capped coverage is labelled.
 - Compact trading layout: chart beside order entry, recorded-history ranges, price limits and indicative fees. Quote rehearsals now refresh when sizing mode or leverage changes. Normal mainnet controls disable research-only 100x; engine settings and existing accounts are untouched.
@@ -12,6 +12,14 @@ PERC — The Permissionless Market Factory. Extend the existing engine and clien
 - Shareable coin search/venue/sort state with stable ordering by confirmed launch date or ticker. pump.fun/SOL and Meteora/PERC remain distinct.
 - Walletless receiving-address and recovery-reference visibility, no reuse warning, and explicit server-controlled signing/temporary custody. No new signing permissions or deadline policy.
 - Updated margin/coin-launch/approval documentation, incident-response procedure and independent audit scope.
+
+## Added 28 December 2026, 03:10 UTC
+
+- Liquidation runner telemetry: every finished look is saved (start, end, positions looked at, sends, reason it stopped, whether it failed). Analytics and `/stats` show the last finished check and the count over 24 hours. Reaction time to one position is still not measured. Schedule, keys and signing are unchanged; the note is written after the look and cannot alter it.
+- Pool history: each verified pool's capital, locked margin and own position are read from Solana about once an hour and saved; `/markets/{market}/pool-history` returns them. Deposits and withdrawals are not yet separated, so no return or APY is derived.
+- Whole-record totals per margin coin from one database aggregate: markets, orders, liquidations, distinct signing wallets, recorded volume. Project test wallets are included and labelled. Deposits, withdrawals and fee claims are indexed from each exchange account (`percCashRead`), so the record is also split between the published test wallets and all other wallets, each pool states its result net of its owner's own deposits, and fee income is claimed payouts plus the unclaimed amount read from the market account.
+- Live trades as resumable server-sent events (`/stream`), reading the same saved records as the trade list. Not a WebSocket.
+- Build provenance statement and a shared liquidity vault design, both documents only: see `perc-build-provenance.md` and `perc-shared-vault-design.md`.
 
 ## Competitor evidence and original priorities
 
@@ -53,14 +61,14 @@ The current HTTP API stays read-only and requires no key. Poll at least five sec
 ## Unfinished evidence, not invented metrics
 
 - Genuine external traders versus project tests: needs complete wallet classification with documented exclusions; public addresses alone are not proof of unrelated users.
-- Unique traders/creators, full trader collateral and confirmed fee income: need whole-dataset aggregates and complete receipt/account coverage, not a capped page.
+- Whether a wallet outside the published test receipts is an independent user cannot be established from the chain; such wallets are reported only as "other wallets".
 - Keeper uptime/latency: needs durable check telemetry, not a boolean switch.
 - Source-to-deployed-byte correspondence: needs pinned compiler/upstream/build inputs and reproducible output; fingerprints alone are insufficient.
 - Full security audit: requires independent reviewers and the exact audit scope below. Source/unit tests are not an audit.
 
 ## Next priorities, in order
 
-1. Complete account/cash-flow and test-wallet classification indexing, then publish full currency-specific totals and historical pool performance.
+1. Extend pool results from a since-launch figure to period returns once enough hourly readings exist.
 2. Add reviewed keeper check telemetry and isolated RPC-loss/reconciliation tests before considering subscription monitoring or greater leverage.
 3. Build a reproducible program manifest with exact upstream revision, compiler, deployment receipts and independent rebuild instructions.
 4. Independent audit of walletless custody, transaction binding, oracle trust and economic loss paths before handling substantial funds.

@@ -20,10 +20,14 @@ const UNIT = 1_000_000n;
  * `scripts/perc-mainnet/scan-feeds.ts` read about 70 top coins on mainnet: these were the ones whose price was under a
  * minute old. Most other top coins have no account or one that stopped months ago, and the site cannot refresh one.
  * Custom-feed coin markets are checked separately by their own price account.
+ * BTC and ETH use the accounts of Pyth's second price program (Core Compatible, 28 Dec 2026): Pyth keeps those refreshed
+ * for free, while the first program's BTC and ETH accounts went 6 to 15 minutes without an update. The engine reads the
+ * account's contents and address, not which program owns it (`rehearse-pyth-compat.ts`, private chain). SOL and the
+ * others stay on the first program's accounts, which the two live SOL markets are bound to.
  */
 export const PERC_FEEDS = [
-  { symbol: "BTC", name: "Bitcoin", feed: "4cSM2e6rvbGQUFiJbqytoVMi5GgghSMr8LwVrT9VPSPo", feedId: "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43" },
-  { symbol: "ETH", name: "Ethereum", feed: "42amVS4KgzR9rA28tkVYqVXjq9Qa8dcZQMbH5EYFX6XC", feedId: "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace" },
+  { symbol: "BTC", name: "Bitcoin", feed: "APgzQGGdv2qCgBkX6aHVkrGePtBVDDg68GiqaM7rmtf5", feedId: "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43" },
+  { symbol: "ETH", name: "Ethereum", feed: "7odryi4WfoMFHtv2eubdMgP1pqQMmdiXSK1N2tqZ2nRH", feedId: "ff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace" },
   { symbol: "SOL", name: "Solana", feed: "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE", feedId: "ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d" },
   { symbol: "JUP", name: "Jupiter", feed: "7dbob1psH1iZBS7qPsm3Kwbf5DzSXK8Jyg31CTgTnxH5", feedId: "0a0408d619e9380abad35060f9192039ed5042fa6f82301d0e48bb52be830996" },
   { symbol: "JTO", name: "Jito", feed: "7ajR2zA4MGMMTqRAVjghTKqPPn4kbrj3pYkAVRVwTGzP", feedId: "b43660a5f790c69354b0729a5ef9d50d68f1df92107540210b9cccba1f947cc2" },

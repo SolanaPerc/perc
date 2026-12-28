@@ -4,8 +4,13 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+- BTC and ETH markets now use the price accounts of Pyth's second price program (Core Compatible), which are refreshed without a paid key. The engine checks an account's address and contents, not its owner program; launch, long, short, close and withdraw passed on a private chain with the mainnet engine builds. SOL and the other feeds are unchanged, and a live market's price account is never repointed.
+- `percCashRead` reads deposits, withdrawals and fee claims from an exchange account's confirmed transactions, tested against real mainnet transactions.
+- `/pools` states each pool's owner deposits, owner withdrawals, result since launch and unclaimed fees; `/stats` adds `flows`, splitting the record between the published test wallets and all other wallets. Sums are `null` until the history was read to its end.
+- `/stats`, `/markets/{market}/pool-history` and the resumable `/stream` are documented with the SDK at 0.2.0.
+
 ### Added
-- Dependency-free read-only TypeScript HTTP SDK 0.1.0, typed API response schemas, exact decimal handling, cancellation and bounded pagination.
+- Dependency-free read-only TypeScript HTTP SDK 0.2.0 (pool history, totals, stream address), typed API response schemas, exact decimal handling, cancellation and bounded pagination.
 - Phase 2 engineering and independent security-review scope, with explicit currency, custody, coverage and research boundaries.
 - Tested currency-separated pool inventory accounting, production UI leverage policy and verified launch-date/ticker discovery ordering.
 - Fee destination fixed at launch: Dev or burn (`perp-fees.ts`), with the claim and burn builders (`perp-burn-tx.ts`) and their tests against the engine client and the token library.

@@ -5,12 +5,19 @@
  */
 import { PERC_MARGINS, percMargin, percMarginName } from "./perp-network";
 import type { PercFeedState } from "./perc-discover";
+import { percPoolResult } from "./perc-analytics";
 
 export const PERC_API_VERSION = "v1";
 export const PERC_API_BASE = "/api/public/v1";
 export const PERC_API_PAGE = { size: 50, max: 100, pricesMax: 500 } as const;
 /** How long a caller may reuse an answer, in seconds. Chain readings change with every block, so this stays short. */
 export const PERC_API_CACHE_SECONDS = 5;
+/** The trade stream: how long one connection lives, how often it looks for new rows, and how many it sends per look. */
+export const PERC_API_STREAM = { lifeMs: 240_000, pollMs: 4_000, retryMs: 3_000, batch: 100 } as const;
+/** One server-sent event. The data is JSON on a single line, so a value can never break out into another event. */
+export function percApiStreamEvent(id: number | null, event: "ready" | "trade" | "end", data: unknown): string {
+  return `${id === null ? "" : `id: ${id}\n`}event: ${event}\ndata: ${JSON.stringify(data).replace(/[\r\n\u2028\u2029]/g, " ")}\n\n`;
+}
 
 const UNIT = 1_000_000n;
 /** A 6-decimal on-chain amount as exact decimal text ("1234.500000"), or null when there is none. Never a float. */
@@ -48,7 +55,10 @@ export type PercApiEngine = { status: string; price: bigint; imBps: bigint; mmBp
 export type PercApiFeed = { state: PercFeedState; age: number | null; limit: number; slots: boolean };
 export type PercApiPoolRead = { capital: bigint; lockedMargin: bigint; long: boolean | null; size: bigint };
 /** What Solana answered for one market. A part that was not read is null and is passed on as null, never filled in. */
-export type PercApiRead = { engine: PercApiEngine | null; pool: PercApiPoolRead | null; feed: PercApiFeed | null };
+/** `fees` is the market's unclaimed trade fees as the engine holds them. */
+export type PercApiRead = { engine: PercApiEngine | null; pool: PercApiPoolRead | null; feed: PercApiFeed | null; fees?: bigint | null };
+/** What the pool's owner put in and took out, from the saved record; `complete` only when every such move was read with its amount. */
+export type PercApiPoolFlow = { deposited: bigint; withdrawn: bigint; complete: boolean };
 export type PercApiRecent = { trades: number; volume: string; lastAt: string | null };
 
 const hasPool = (r: PercApiRow) => !!(r.adapter_cfg && r.amm_ctx && r.lp_portfolio && r.feed);
@@ -74,14 +84,18 @@ export function percApiMarket(r: PercApiRow, read: PercApiRead | null, recent: P
   };
 }
 /** One pool as the API states it. There is no yield figure: PERC has no verified return history, so `apy` is always null. */
-export function percApiPool(r: PercApiRow, read: PercApiRead | null, origin: string) {
-  const p = read?.pool ?? null, e = read?.engine ?? null;
+export function percApiPool(r: PercApiRow, read: PercApiRead | null, origin: string, flow: PercApiPoolFlow | null = null) {
+  const p = read?.pool ?? null, e = read?.engine ?? null, fees = read?.fees ?? null;
+  const result = percPoolResult({ balance: p ? p.capital + p.lockedMargin : null, deposited: flow?.deposited ?? null, withdrawn: flow?.withdrawn ?? null, complete: !!flow?.complete });
   return {
     market: r.market, ticker: `${r.symbol}-PERP`, name: r.name, account: r.lp_portfolio!, currency: coinOf(r.coin),
     owner: r.launcher, access: "launcher-only" as const,
     balance: p ? percApiAmount(p.capital + p.lockedMargin) : null, capital: p ? percApiAmount(p.capital) : null, lockedMargin: p ? percApiAmount(p.lockedMargin) : null,
     position: p ? (p.long === null ? null : { side: p.long ? "long" as const : "short" as const, size: percApiAmount(p.size) }) : null,
     yield: { apy: null, reason: "No verified return history. Trade fees go to feeRecipient, not automatically to the pool." },
+    feesUnclaimed: fees === null ? null : percApiAmount(fees),
+    ownerDeposited: flow?.complete ? percApiAmount(flow.deposited) : null, ownerWithdrawn: flow?.complete ? percApiAmount(flow.withdrawn) : null,
+    resultSinceLaunch: result === null ? null : `${result < 0n ? "-" : ""}${percApiAmount(result < 0n ? -result : result)}`,
     tradeFeeBps: e ? Number(e.feeBps) : null, feeRecipient: r.fee_destination === "burn" ? "perc-burn-wallet" as const : "launcher" as const,
     priceFeed: feedOf(r, read?.feed ?? null),
     url: `${origin}/market/${r.market}`,
@@ -96,7 +110,7 @@ export function percApiTrade(t: PercApiTradeRow, explorer: (signature: string) =
 }
 
 export type PercApiParam = { name: string; where: "path" | "query"; about: string };
-export type PercApiEndpoint = { id: string; path: string; title: string; about: string; params: PercApiParam[]; /** A path a visitor can open as it is, when the endpoint needs no address. */ sample: string | null };
+export type PercApiEndpoint = { id: string; path: string; title: string; about: string; params: PercApiParam[]; /** A path a visitor can open as it is, when the endpoint needs no address. */ sample: string | null; /** Shown instead of a Run button when the endpoint cannot be run as a plain request. */ hint?: string; /** Answers with a server-sent event stream instead of JSON. */ events?: true };
 const PAGE: PercApiParam[] = [{ name: "limit", where: "query", about: `Rows per page, 1 to ${PERC_API_PAGE.max}. Default ${PERC_API_PAGE.size}.` }, { name: "offset", where: "query", about: "Rows to skip. Default 0." }];
 const MARKET: PercApiParam = { name: "market", where: "path", about: "The market's Solana address." };
 const BEFORE: PercApiParam = { name: "before", where: "query", about: "Return rows older than this id. Pass the nextBefore of the previous answer." };
@@ -110,6 +124,9 @@ export const PERC_API_ENDPOINTS: readonly PercApiEndpoint[] = [
   { id: "pools", path: "/pools", title: "List pools", about: "Verified market pools with balances read from Solana. Pools are owned by their launcher; there is no shared vault and no yield figure.", params: [{ name: "coin", where: "query", about: "Pool currency: USDC, PERC or its mint address." }, ...PAGE], sample: "/pools" },
   { id: "coins", path: "/coins", title: "List launched coins", about: "Coins launched from PERC and confirmed on Solana, newest first, with links to their details and picture.", params: [{ name: "q", where: "query", about: "Ticker or name contains this text, or an exact coin address." }, { name: "venue", where: "query", about: "pump or meteora." }, ...PAGE], sample: "/coins" },
   { id: "burns", path: "/burns", title: "PERC burns", about: "Confirmed PERC burns by the site's burn runners: the total and the newest 20 receipts.", params: [], sample: "/burns" },
+  { id: "poolHistory", path: "/markets/{market}/pool-history", title: "Pool history", about: "A market pool's balance as read from Solana about once an hour, newest first. A change in balance is not a yield: it also holds the owner's deposits and withdrawals.", params: [MARKET, { name: "limit", where: "query", about: `Rows, 1 to ${PERC_API_PAGE.pricesMax}. Default ${PERC_API_PAGE.size}.` }, BEFORE], sample: null },
+  { id: "stats", path: "/stats", title: "Totals", about: "Whole-record totals per margin coin (markets, orders, liquidations, distinct wallets, recorded volume), the same activity split between the project's own test wallets and all other wallets, deposits, withdrawals and fees claimed, and the liquidation runner's last finished check.", params: [], sample: "/stats" },
+  { id: "stream", path: "/stream", title: "Live trades (stream)", about: `Confirmed orders and liquidations as they are saved, as server-sent events (event "trade", same shape as Market trades plus market). A connection ends after ${PERC_API_STREAM.lifeMs / 60_000} minutes with event "end"; reconnect with the last id and nothing is skipped. EventSource does this by itself.`, params: [{ name: "market", where: "query", about: "Only this market's trades. Leave out for every market." }, { name: "after", where: "query", about: "Send events with an id above this one. Leave out to start from now. The Last-Event-ID header does the same." }], sample: null, hint: "A stream stays open, so it has no Run button. Try: curl -N " + PERC_API_BASE + "/stream", events: true },
   { id: "openapi", path: "/openapi.json", title: "OpenAPI description", about: "This API as an OpenAPI 3.1 file, for code generators and API tools.", params: [], sample: "/openapi.json" },
 ];
 
@@ -129,8 +146,8 @@ export function percApiOpenapi(origin: string) {
   const paths: Record<string, unknown> = {};
   for (const e of PERC_API_ENDPOINTS) {
     paths[e.path || "/"] = { get: { operationId: e.id, summary: e.title, description: e.about,
-      parameters: e.params.map((p) => ({ name: p.name, in: p.where, required: p.where === "path", description: p.about, schema: p.name === "limit" ? { type: "integer", minimum: 1, maximum: e.id === "prices" ? PERC_API_PAGE.pricesMax : PERC_API_PAGE.max, default: PERC_API_PAGE.size } : p.name === "offset" || p.name === "before" ? { type: "integer", minimum: p.name === "before" ? 1 : 0 } : { type: "string" } })),
-      responses: { "200": { description: "The answer, as JSON. Null fields are unread, not zero.", content: { "application/json": { schema: e.id === "openapi" ? { type: "object", required: ["openapi", "paths"] } : { type: "object", required: ["data", "meta"], properties: { data: schemaOf[e.id] ?? { type: "object" }, meta: { $ref: "#/components/schemas/Meta" } } } } } }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" }, "405": { $ref: "#/components/responses/Error" }, "502": { $ref: "#/components/responses/Error" } } } };
+      parameters: e.params.map((p) => ({ name: p.name, in: p.where, required: p.where === "path", description: p.about, schema: p.name === "limit" ? { type: "integer", minimum: 1, maximum: e.id === "prices" || e.id === "poolHistory" ? PERC_API_PAGE.pricesMax : PERC_API_PAGE.max, default: PERC_API_PAGE.size } : p.name === "offset" || p.name === "before" ? { type: "integer", minimum: p.name === "before" ? 1 : 0 } : { type: "string" } })),
+      responses: { "200": { description: "The answer, as JSON. Null fields are unread, not zero.", content: e.events ? { "text/event-stream": { schema: { type: "string", description: "Server-sent events: ready, trade, end." } } } : { "application/json": { schema: e.id === "openapi" ? { type: "object", required: ["openapi", "paths"] } : { type: "object", required: ["data", "meta"], properties: { data: schemaOf[e.id] ?? { type: "object" }, meta: { $ref: "#/components/schemas/Meta" } } } } } }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" }, "405": { $ref: "#/components/responses/Error" }, "502": { $ref: "#/components/responses/Error" } } } };
   }
   return {
     openapi: "3.1.0",
@@ -142,7 +159,7 @@ export function percApiOpenapi(origin: string) {
         Amount: amount,
         Meta: { type: "object", required: ["network", "readAt"], properties: { network: { type: "string" }, readAt: { type: "string", format: "date-time" }, chainRead: { type: "boolean" }, recentRead: { type: "boolean" }, total: { type: "integer", minimum: 0 }, limit: { type: "integer" }, offset: { type: "integer" }, nextBefore: { type: ["integer", "null"] } }, additionalProperties: true },
         Market: { type: "object", required: ["market", "ticker", "marginCoin", "tradable", "engine", "priceFeed"], properties: { market: { type: "string" }, ticker: { type: "string" }, name: { type: "string" }, launcher: { type: "string" }, marginCoin: { type: "object", properties: { mint: { type: "string" }, name: { type: ["string", "null"] }, decimals: { const: 6 } } }, tradable: { type: "boolean", description: "A verified pool is listed. Not a guarantee of feed freshness or immediate execution." }, engine: { type: ["object", "null"], properties: { price: amount, insurance: amount, openInterestLong: amount, openInterestShort: amount, maxLeverage: { type: ["number", "null"] } } }, priceFeed: { type: ["object", "null"], properties: { state: { enum: ["fresh", "stale", "unread"] }, age: { type: ["number", "null"] }, ageUnit: { enum: ["seconds", "slots"] } } } } },
-        Pool: { type: "object", required: ["market", "currency", "balance", "capital", "lockedMargin", "access", "yield"], properties: { market: { type: "string" }, currency: { type: "object" }, balance: amount, capital: amount, lockedMargin: amount, access: { const: "launcher-only" }, yield: { type: "object", properties: { apy: { type: "null" }, reason: { type: "string" } } } } },
+        Pool: { type: "object", required: ["market", "currency", "balance", "capital", "lockedMargin", "access", "yield"], properties: { market: { type: "string" }, currency: { type: "object" }, balance: amount, capital: amount, lockedMargin: amount, access: { const: "launcher-only" }, feesUnclaimed: amount, ownerDeposited: amount, ownerWithdrawn: amount, resultSinceLaunch: { type: ["string", "null"], description: "Balance minus the owner's net deposits, signed; null until every deposit and withdrawal was read. Not a yield." }, yield: { type: "object", properties: { apy: { type: "null" }, reason: { type: "string" } } } } },
         Trade: { type: "object", required: ["id", "type", "signature", "marketPrice"], properties: { id: { type: "integer" }, type: { enum: ["order", "liquidation"] }, side: { type: ["string", "null"], enum: ["buy", "sell", null] }, size: amount, marketPrice: amount, signature: { type: "string" }, at: { type: "string", format: "date-time" } } },
         Price: { type: "object", required: ["id", "price", "at"], properties: { id: { type: "integer" }, price: amount, at: { type: "string", format: "date-time" } } },
         Coin: { type: "object", required: ["mint", "venue", "pairedWith"], properties: { mint: { type: "string" }, venue: { enum: ["pump.fun", "meteora"] }, pairedWith: { enum: ["SOL", "PERC"] }, confirmedAt: { type: "string", format: "date-time" }, image: { type: "string", format: "uri" }, launchSignature: { type: "string" } } },

@@ -1,7 +1,7 @@
 /** Read-only HTTP client. No wallet, credentials, retries, signing or server imports. */
 import type { percApiMarket, percApiPool, percApiTrade } from "./perc-api";
 
-export const PERC_SDK_VERSION = "0.1.0";
+export const PERC_SDK_VERSION = "0.2.0";
 export type PercMarket = ReturnType<typeof percApiMarket>;
 export type PercPool = ReturnType<typeof percApiPool>;
 export type PercTrade = ReturnType<typeof percApiTrade>;
@@ -9,6 +9,8 @@ export type PercPrice = { id: number; price: string | null; at: string };
 export type PercCoin = { mint: string; symbol: string; name: string; description: string; venue: "meteora" | "pump.fun"; pairedWith: "PERC" | "SOL"; launcher: string; launchSignature: string; confirmedAt: string; url: string; metadata: string; image: string };
 export type PercBurns = { totalBurned: string | null; coin: "PERC"; burns: { amount: string | null; at: string; signature: string; explorer: string }[] };
 export type PercPositions = { snapshotAt: string; positions: { account: string | null; owner: string | null; side: string; size: string | null; deposited: string | null }[]; pool: { capital: string | null; position: { side: string; size: string | null } | null } | null; openInterestLong: string | null; openInterestShort: string | null; insurance: string | null };
+export type PercPoolReading = { id: number; at: string; capital: string | null; lockedMargin: string | null; balance: string | null; position: { side: "long" | "short"; size: string | null } | null };
+export type PercStats = { counts: { markets: number | null; coins: number | null; orderEvents: number | null; liquidationEvents: number | null }; currencies: { coin: string; name: string | null; markets: number; orders: number; liquidations: number; wallets: number; volume: string | null; firstAt: string | null; lastAt: string | null }[] | null; flows?: { coin: string; name: string | null; cashComplete: boolean; projectTests: { orders: number; wallets: number; volume: string | null }; otherWallets: { orders: number; wallets: number; volume: string | null; deposits: string | null; withdrawals: string | null }; traderDeposits: string | null; traderWithdrawals: string | null; poolDeposits: string | null; poolWithdrawals: string | null; feesClaimed: string | null }[] | null; keeper: { enabled: boolean | null; lastCheckAt: string | null; checks24h: number | null; failedChecks24h: number | null } };
 export type PercMeta = { network: string; readAt: string; total?: number; offset?: number; limit?: number; nextBefore?: number | null; chainRead?: boolean; recentRead?: boolean; [key: string]: unknown };
 export type PercResponse<T> = { data: T; meta: PercMeta };
 export type PercPage = { limit?: number; offset?: number };
@@ -73,6 +75,15 @@ export class PercClient {
   trades(market: string, query: PercCursor = {}, options?: PercRequest) { return this.read<PercTrade[]>(`/markets/${address(market)}/trades`, query, options); }
   prices(market: string, query: PercCursor = {}, options?: PercRequest) { return this.read<PercPrice[]>(`/markets/${address(market)}/prices`, query, options); }
   positions(market: string, options?: PercRequest) { return this.read<PercPositions | null>(`/markets/${address(market)}/positions`, {}, options); }
+  poolHistory(market: string, query: PercCursor = {}, options?: PercRequest) { return this.read<PercPoolReading[]>(`/markets/${address(market)}/pool-history`, query, options); }
+  stats(options?: PercRequest) { return this.read<PercStats>("/stats", {}, options); }
+  /** The address of the live trade stream (server-sent events), for EventSource or any SSE reader. This client opens nothing itself. */
+  streamUrl(query: { market?: string; after?: number } = {}): string {
+    const url = new URL(`${this.base}/stream`);
+    if (query.market !== undefined) url.searchParams.set("market", address(query.market));
+    if (query.after !== undefined) { if (!Number.isSafeInteger(query.after) || query.after < 0) throw new TypeError("after must be an event id."); url.searchParams.set("after", String(query.after)); }
+    return url.href;
+  }
   burns(options?: PercRequest) { return this.read<PercBurns>("/burns", {}, options); }
   /** Bounded streaming pagination; throws rather than silently returning an incomplete export. */
   async *marketPages(query: PercMarketsFilter = {}, options: PercRequest & { maxPages?: number } = {}): AsyncGenerator<PercResponse<PercMarket[]>> {

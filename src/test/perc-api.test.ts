@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PERC_API_ENDPOINTS, PERC_API_PAGE, percApiAddress, percApiAmount, percApiCoin, percApiCursor, percApiMarket, percApiOpenapi, percApiPage, percApiPool, percApiText, percApiTrade, type PercApiRow } from "@/lib/perc-api";
+import { PERC_API_ENDPOINTS, PERC_API_PAGE, percApiAddress, percApiAmount, percApiCoin, percApiCursor, percApiMarket, percApiOpenapi, percApiPage, percApiPool, percApiText, percApiTrade, percApiStreamEvent, PERC_API_STREAM, type PercApiRow } from "@/lib/perc-api";
 import { PERC_MARGIN_PERC, PERC_NET } from "@/lib/perp-network";
 
 const q = (text: string) => new URLSearchParams(text);
@@ -71,5 +71,15 @@ describe("PERC public API rules", () => {
     expect(JSON.stringify(spec.paths["/markets"])).toContain('#/components/schemas/Market');
     expect(JSON.stringify(spec.paths["/markets/{market}/prices"])).toContain('"maximum":500');
     expect(JSON.stringify(spec.paths["/markets"])).toContain('"required":["data","meta"]');
+  });
+  it("writes a stream event on single lines so a value cannot start another event", () => {
+    expect(percApiStreamEvent(7, "trade", { market: "m", note: "a\nevent: end\r\nb" })).toBe('id: 7\nevent: trade\ndata: {"market":"m","note":"a\\nevent: end\\r\\nb"}\n\n');
+    expect(percApiStreamEvent(null, "ready", { after: 0 })).toBe('event: ready\ndata: {"after":0}\n\n');
+    expect(PERC_API_STREAM.lifeMs).toBeLessThanOrEqual(300_000);
+  });
+  it("describes the stream as events, not JSON, and gives pool history the wider page", () => {
+    const spec = percApiOpenapi("https://x");
+    expect(JSON.stringify(spec.paths["/stream"])).toContain("text/event-stream");
+    expect(JSON.stringify(spec.paths["/markets/{market}/pool-history"])).toContain('"maximum":500');
   });
 });

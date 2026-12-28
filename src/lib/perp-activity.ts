@@ -64,6 +64,40 @@ export function percActivityRead(tx: PercTxJson, market: string): PercActivityRo
   return rows.sort((x, y) => x.idx - y.idx);
 }
 
+export type PercCashKind = "deposit" | "withdraw" | "fee_claim";
+/** `account` is the trading account moved into or out of; for a fee claim it is the market whose fees were paid. */
+export type PercCashRow = { idx: number; kind: PercCashKind; wallet: string; account: string; coin: string; units: bigint | null };
+const TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+/**
+ * The deposits (engine op 6), withdrawals (op 7) and fee claims (op 21) of exchange `dex` inside one confirmed
+ * transaction, in order. The amount is the token transfer the engine made inside that instruction; without one it is
+ * the amount the instruction named, and a claim of "everything" with no visible transfer has no amount (never a guess).
+ */
+export function percCashRead(tx: PercTxJson, dex: string): PercCashRow[] {
+  if (!tx || !tx.meta || tx.meta.err) return [];
+  const keys = [...tx.transaction.message.accountKeys, ...(tx.meta.loadedAddresses?.writable ?? []), ...(tx.meta.loadedAddresses?.readonly ?? [])];
+  const rows: PercCashRow[] = [];
+  tx.transaction.message.instructions.forEach((ins, idx) => {
+    if (keys[ins.programIdIndex] !== PERC_PROGRAM) return;
+    const d = decode(ins.data), a = ins.accounts.map((k) => keys[k]);
+    if (!d || d.length !== 9 || a[0] !== dex) return;
+    const kind: PercCashKind | null = d[0] === 6 ? "deposit" : d[0] === 7 ? "withdraw" : d[0] === 21 ? "fee_claim" : null;
+    if (!kind) return;
+    const claim = kind === "fee_claim", wallet = a[2], account = a[1], coin = claim ? a[3] : a[4], vault = claim ? a[4] : a[5];
+    if (!wallet || !account || !coin || !vault || a[6] !== TOKEN_PROGRAM) return;
+    const moved: bigint[] = [];
+    for (const inner of tx.meta!.innerInstructions?.find((i) => i.index === idx)?.instructions ?? []) {
+      if (keys[inner.programIdIndex] !== TOKEN_PROGRAM) continue;
+      const b = decode(inner.data), from = keys[inner.accounts[0] ?? -1], to = keys[inner.accounts[b?.[0] === 12 ? 2 : 1] ?? -1];
+      if (!b || b.length < 9 || (b[0] !== 3 && b[0] !== 12)) continue;
+      if (kind === "deposit" ? to === vault : from === vault) moved.push(u64(b, 1));
+    }
+    const named = u64(d, 1), units = moved.length === 1 ? moved[0]! : moved.length ? null : claim && named === 0n ? null : named;
+    rows.push({ idx, kind, wallet, account, coin, units });
+  });
+  return rows;
+}
+
 export type PercBoard = {
   at: string;
   /** Open positions of traders in this market, largest first. Amounts are 6-decimal units as text. */

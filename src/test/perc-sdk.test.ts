@@ -71,4 +71,12 @@ describe("read-only PERC SDK", () => {
     expect(() => percDecimalUnits("1.1234567")).toThrow();
     expect(() => new PercClient({ baseUrl: "https://user:pass@example.com" })).toThrow();
   });
+  it("builds the stream address without opening a connection", () => {
+    const calls = vi.fn();
+    const client = new PercClient({ baseUrl: "https://x/api/public/v1", fetch: calls });
+    expect(client.streamUrl({ market: "3PAK7dqyJwfuVSHXFpEcbyqrGFmAqCGh3J5qpbkgZsF7", after: 12 })).toBe("https://x/api/public/v1/stream?market=3PAK7dqyJwfuVSHXFpEcbyqrGFmAqCGh3J5qpbkgZsF7&after=12");
+    expect(() => client.streamUrl({ after: -1 })).toThrow(TypeError);
+    expect(() => client.streamUrl({ market: "bad" })).toThrow(TypeError);
+    expect(calls).not.toHaveBeenCalled();
+  });
 });
