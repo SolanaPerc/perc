@@ -176,3 +176,22 @@ export function percProofSearch(entries: readonly PercProofEntry[], text: string
     return words.every((w) => hay.includes(w));
   });
 }
+
+/**
+ * The order a reader is walked through the kinds of evidence: what is on chain now, then what produced those bytes,
+ * then what has actually run, then what is proved about a model, then what is only assumed, then what is not built.
+ * Every kind appears exactly once, including the two PERC has nothing for.
+ */
+export const PERC_WALK_ORDER = ["bytecode", "build", "tested", "model", "source", "assumption", "research", "compiled", "review"] as const;
+
+/** One step of the guided walkthrough: a kind of evidence and the single entry that stands for it, or none. */
+export type PercWalkStep = { kind: PercProofKind; entry: PercProofEntry | null };
+
+/**
+ * Picks one representative entry per kind of evidence, in reading order, so a visitor gets a path through the registry
+ * instead of a filtered list. The representative is the first entry of that kind in the registry, so the walkthrough
+ * can never drift from the list it summarises. Kinds with no entry come back with none, and the page says so.
+ */
+export function percWalkthrough(entries: readonly PercProofEntry[]): PercWalkStep[] {
+  return PERC_WALK_ORDER.map((kind) => ({ kind, entry: entries.find((e) => e.kind === kind) ?? null }));
+}

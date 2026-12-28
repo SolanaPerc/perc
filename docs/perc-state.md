@@ -109,3 +109,10 @@ Upstream issue #405, fixed upstream by `ce7c2e34` (24 Dec 2026), after the revis
 - **Those bytes ran.** `runner/tests/life.rs` executed them in LiteSVM and all four stories passed: a proposal that passes on its readings, one that fails with none, one wild price that moves the reading one step and still fails, and markets that are refused.
 - **The compiled program does not reach the pinned market reader.** `PercChain.dispatch` imports `OpenRealm`, `Propose`, `Observe` and `Finalize` only, so the 13,312 bytes that run still read the stand-in `PGMK` market, not the 464-byte engine record the reader describes. The reader is correct and tested; it is not yet in the program.
 - **The README's two stale 456-byte mentions are corrected** to the deployed engine's 464-byte layout.
+
+## Added 28 December 2026, 17:40–17:46 UTC (the proofs walkthrough)
+
+- The Proofs page now opens with a guided path through the registry: one step per kind of evidence, in the order a reader should meet them — what is on chain now, then what produced those bytes, then what has actually run, then what is proved about a model, then what is only assumed, then what is not built. Each step names what its class of evidence means, what the entry assumes, and what it does not show.
+- The two classes PERC has nothing for, compiled execution and independent review, appear as steps that say so rather than being filled from another class.
+- The path is derived from the registry itself by pure `percWalkthrough` in `src/lib/perc-registry.ts`, so it cannot list something the registry does not; `src/test/perc-walkthrough.test.ts` holds it to the list.
+- Checked in a browser at 1280 and 390 px: all nine steps walk in order, Back and jumping to a step work, and the empty classes read correctly.
