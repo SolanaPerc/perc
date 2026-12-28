@@ -75,3 +75,11 @@ The current HTTP API stays read-only and requires no key. Poll at least five sec
 5. Only after these gates: broader reliable markets, independently reviewed shared liquidity and resumable public streaming.
 
 Website release and announcements remain separate owner approvals.
+
+## Exchange workspace update — 28 December 2026
+
+The presentation now uses a top navigation bar, text-only mobile navigation, compact market tables, a chart-led trading terminal, order entry alongside the chart, and account/market activity below. Market and coin launch forms use a configuration panel with a separate fixed-rule summary. Engine explanations remain available below market configuration. Earn retains its owner-only pool restrictions, request form and withdrawal disclosures. The PERC/USDC collateral choices and Lean Percolator identity are unchanged.
+
+Site-held PERC accounts coexist with external-wallet connections. Username/password sign-up creates an account address; the server signs for the signed-in account. Account actions still require sufficient balances and Solana confirmation: no claim of guaranteed instant settlement. Sign-up and empty-balance withdrawal refusal have been exercised; no real-funded trade through a site-held account has been verified. Private account records and signing infrastructure are not part of this public client export.
+
+The four temporary sign-up accounts used for browser checks were removed after confirming zero finalized SOL, no token accounts, no transaction history and no saved signing records. No funds moved. This presentation update is not itself a website publication.

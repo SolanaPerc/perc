@@ -4,6 +4,9 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+- Exchange workspace documentation updated for text-only mobile navigation, compact markets, chart-led trading, separate launch configuration/summary panels and owner-only Earn disclosures. PERC/USDC collateral choices and Lean identity are unchanged.
+- Documented site-held username/password accounts alongside external wallets; private signing infrastructure remains outside this curated client package. Account funding/trading has not yet been exercised with real funds.
+
 - BTC and ETH markets now use the price accounts of Pyth's second price program (Core Compatible), which are refreshed without a paid key. The engine checks an account's address and contents, not its owner program; launch, long, short, close and withdraw passed on a private chain with the mainnet engine builds. SOL and the other feeds are unchanged, and a live market's price account is never repointed.
 - `percCashRead` reads deposits, withdrawals and fee claims from an exchange account's confirmed transactions, tested against real mainnet transactions.
 - `/pools` states each pool's owner deposits, owner withdrawals, result since launch and unclaimed fees; `/stats` adds `flows`, splitting the record between the published test wallets and all other wallets. Sums are `null` until the history was read to its end.
