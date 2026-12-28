@@ -18,4 +18,12 @@ Earn shows chain-read pool balances in their own currency, including locked marg
 
 Pools take the other side of traders' orders. Inventory, trader profits, bad debt and liquidation can cause losses. PERC price risk, USDC issuer and peg risk, stale or manipulable price sources, program defects and network failures also apply. The deployed engine has no outside review. All deposited funds can be lost.
 
-The page is read-only and links to existing launcher-wallet controls. No shared vault, spending permission or new transaction builder is introduced.
+The page links to existing launcher-wallet controls. No shared vault, spending permission or new transaction builder is introduced.
+
+## Holder access requests
+
+Holders can use **Request liquidity access** on Earn to leave a self-reported wallet, email or X handle, preferred market, currency, intended amount and optional message. Risk acknowledgement is required. No wallet signature or payment is requested; holdings and wallet ownership are not verified.
+
+Requests are saved privately in `perc_liquidity_requests`, starting with `status = new`. The owner can use `status` (`new`, `contacted`, `closed`) and `follow_up_notes` to track follow-up in the Cloud table. Visitors cannot read, update or delete requests. An identical retry uses the same request ID and does not insert twice.
+
+The server attempts one owner email after saving, using the request ID as its notification idempotency key. A failed email never discards a saved request. Requests do not grant liquidity access, change launcher-only pool ownership or move funds.
