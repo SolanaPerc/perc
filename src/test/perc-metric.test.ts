@@ -7,9 +7,9 @@ import {
 } from "@/lib/perc-metric";
 
 describe("PERC metric feeds", () => {
-  it("are not live and have no mainnet address until deployed and switched on", () => {
+  it("are on mainnet but not live until posting is switched on", () => {
     expect(PERC_METRIC_LIVE).toBe(false);
-    expect(PERC_METRIC_PROGRAM).toBeNull();
+    expect(PERC_METRIC_PROGRAM).toBe("2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z");
   });
   it("names the build that was tested", () => {
     const so = readFileSync("programs/perc-metric/build/perc_metric.so");

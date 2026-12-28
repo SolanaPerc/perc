@@ -8,10 +8,11 @@
  */
 import { sha256 } from "@noble/hashes/sha2.js";
 
-/** False until the program is on Solana mainnet, read back byte for byte, and the owner has switched posting on. Pages and launch code quote this. */
+/** False until the owner has switched posting on. The program is on mainnet (below), but no feed is open and nothing is posted. Pages and launch code quote this. */
 export const PERC_METRIC_LIVE = false;
-/** Not deployed: there is no mainnet address. */
-export const PERC_METRIC_PROGRAM: string | null = null;
+/** On Solana mainnet since 28 Dec 2026, read back byte for byte and equal to `PERC_METRIC_BUILD`; PERC's deploy wallet can still replace it. */
+export const PERC_METRIC_PROGRAM: string | null = "2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z";
+export const PERC_METRIC_DEPLOY_TX = "4uCLzPu9NtXHwDGfW6izBvGcUkfqoX6sNpi8G6n9tEagbyohpLBmaaaP12rMwhsBgtSeXxpfN2ahSErV89AakSt8";
 /** The only key the program lets post; derived from the sealed mainnet seed, public address only. Not the coin-price poster. */
 export const PERC_METRIC_POSTER = "8KDtVSKHyuznTUkypcoJhfATFfNzoBKPzYwZU4JneFPa", PERC_METRIC_POSTER_TAG = "perc-metric-poster-v1";
 export const PERC_METRIC_BUILD = { bytes: 77_560, sha256: "e17bfcac88745fcc727c2ff7ef5d94abb2bf305270e3e513a6675d64cb330881" } as const;

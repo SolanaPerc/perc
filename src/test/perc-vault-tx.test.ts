@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { Keypair, PublicKey } from "@solana/web3.js";
-import { PERC_VAULT_PROGRAM, PERC_VAULT_PROGRAM_BYTES, PERC_VAULT_PROGRAM_SHA256, PERC_VAULT_DEAD_SHARES, PERC_VAULT_RECEIPT_SIZE, PERC_VAULT_SIZE, percReadVault, percReadVaultReceipt, percVaultAuthority, percVaultBindRules, percVaultCancel, percVaultCoinsFor, percVaultDeposit, percVaultInit, percVaultRequest, percVaultSettle, percVaultSharesFor, percVaultTermsProblem, percVaultWithdraw } from "@/lib/perc-vault-tx";
+import { PERC_VAULT_PATCHED, PERC_VAULT_PROGRAM, PERC_VAULT_PROGRAM_BYTES, PERC_VAULT_PROGRAM_SHA256, PERC_VAULT_DEAD_SHARES, PERC_VAULT_RECEIPT_SIZE, PERC_VAULT_SIZE, percReadVault, percReadVaultReceipt, percVaultAuthority, percVaultBindRules, percVaultCancel, percVaultCoinsFor, percVaultDeposit, percVaultInit, percVaultRequest, percVaultSettle, percVaultSharesFor, percVaultTermsProblem, percVaultWithdraw } from "@/lib/perc-vault-tx";
 import { percVaultDeposit as modelDeposit, percVaultPayout, PERC_VAULT_LIVE, PERC_VAULT_LOCKED_SHARES } from "@/lib/perc-vault";
 import { percVault as percDexVault } from "@/lib/perp-launch-tx";
 import { PERC_PROGRAM } from "@/lib/perp-launch";
@@ -71,6 +71,7 @@ describe("vault transactions, as the vault program reads them", () => {
     expect(new PublicKey(PERC_VAULT_PROGRAM).toBase58()).toBe("37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp");
     expect(PERC_VAULT_PROGRAM_SHA256).toMatch(/^abffc019[0-9a-f]{56}$/); expect(PERC_VAULT_PROGRAM_BYTES).toBe(69_120);
     expect(PERC_VAULT_LIVE).toBe(false);
+    expect(PERC_VAULT_PATCHED.program).toBe("56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7"); expect(PERC_VAULT_PATCHED.bytes).toBe(74_192);
   });
   it("prices shares as PERC's proved rules do", () => {
     expect(PERC_VAULT_DEAD_SHARES).toBe(PERC_VAULT_LOCKED_SHARES);

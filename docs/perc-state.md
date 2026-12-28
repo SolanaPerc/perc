@@ -33,7 +33,7 @@ PERC has evidence for 1 and 2 for its three engine programs (built by PERC itsel
 | Liquidation runner | One mainnet liquidation; reaction time not measured; one provider, no failover |
 | Second sign-in step, key export | Exercised once each by hand |
 | Price feeds | BTC seconds old when watched; ETH minutes old at times, which pauses its market. One source per market, no redundancy |
-| Vault program `37e2…SmTp` | Deployed and byte-matched; **unused**: no vault open, no deposit screen. It is the 18 Dec version its author later patched and withdrew. It must not take public deposits. The author's patched version (22 Dec, `5dc01fcb`) was compiled to his pinned fingerprint and passed the vault rehearsal with the mainnet engine on a private chain, including the fixed pause-and-cancel bug; it is not deployed (`perc-vault-test.md`) |
+| Vault program `37e2…SmTp` | Deployed and byte-matched; **unused**: no vault open, no deposit screen. It is the 18 Dec version its author later patched and withdrew. It must not take public deposits. The author's patched version (22 Dec, `5dc01fcb`) was compiled to his pinned fingerprint and passed the vault rehearsal with the mainnet engine on a private chain, including the fixed pause-and-cancel bug; it is on mainnet since 28 Dec 2026 at `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7`, byte-matched, replaceable by PERC's deploy wallet, unused and unreviewed (`perc-vault-test.md`) |
 
 ## Locally tested (private chain or unit tests only)
 

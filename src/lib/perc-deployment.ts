@@ -81,6 +81,33 @@ export const PERC_DEPLOYMENT_GOVERNANCE = {
 } as const;
 
 /**
+ * The vault's author patched it on 22 Dec 2026 (upstream 5dc01fcb). PERC compiled that revision to the fingerprint its
+ * author pinned, ran it with the mainnet engine on a private chain, and deployed it on 28 Dec 2026 at the owner's word.
+ * PERC's deploy wallet may still replace it. No vault is open and the site takes no deposits.
+ */
+export const PERC_DEPLOYMENT_VAULT_PATCHED = {
+  address: "56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7",
+  codeAccount: "46EF8pHQBt4ZragGG7zTbXVEGKFAuADKZk8Zap5JGwmE",
+  sha256: "18aaa6b5efe8f7898950f5e7e006977842bf1ed4549540017b70e8952fe4af86",
+  bytes: 74_192,
+  upgradeAuthority: "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
+  deployTransaction: "5jxQjfwcpXsk1Eo1Lscg22zUSktkedWgZhFKv3QS3A2Bwvdm3baXgerAoLKMCctbXb7XfWHypGVfJJtvpFrZAHHT",
+} as const;
+
+/**
+ * PERC's metric-feed program: price accounts for markets on numbers that are not coin prices. Deployed 28 Dec 2026 at
+ * the owner's word. One site-held key is the only writer; no feed is open and nothing has been posted.
+ */
+export const PERC_DEPLOYMENT_METRIC = {
+  address: "2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z",
+  codeAccount: "43eepXPnFZ7Z52VjFjFR3t4Q9mTeXfPtjoNZDiQCb6D9",
+  sha256: "e17bfcac88745fcc727c2ff7ef5d94abb2bf305270e3e513a6675d64cb330881",
+  bytes: 77_560,
+  upgradeAuthority: "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
+  deployTransaction: "4uCLzPu9NtXHwDGfW6izBvGcUkfqoX6sNpi8G6n9tEagbyohpLBmaaaP12rMwhsBgtSeXxpfN2ahSErV89AakSt8",
+} as const;
+
+/**
  * PERC's own price-account program, which lets a market follow a coin that has no oracle. Read back from mainnet on
  * 28 Dec 2026 with the same method as `scripts/verify-programs.sh`. `src/test/perc-deployment.test.ts` fails if the
  * address drifts from `perc-meme.ts`.
@@ -160,6 +187,26 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     status: "Deployed and byte-matched, but unused: no realm or proposal is open and the site has no entry to it. Unreviewed. Nine of its handlers have no proofs about accounts, fill prices are named by the two signers and checked against nothing, and the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
     verify: "sh scripts/verify-programs.sh",
   },
+  {
+    key: "vault-patched", name: "Trading vault (patched)", role: "Its author's patched version of the trading vault: the same shared pool, with his three fixes around pausing a pool while withdrawals wait.",
+    address: PERC_DEPLOYMENT_VAULT_PATCHED.address, codeAccount: PERC_DEPLOYMENT_VAULT_PATCHED.codeAccount,
+    sha256: PERC_DEPLOYMENT_VAULT_PATCHED.sha256, bytes: PERC_DEPLOYMENT_VAULT_PATCHED.bytes, upgradeAuthority: PERC_DEPLOYMENT_VAULT_PATCHED.upgradeAuthority,
+    origin: "upstream engine, deployed unchanged",
+    source: { repository: PERC_ENGINE_SOURCE.repository, revision: "5dc01fcbe5c19e0016ae529cfa8b33c9ddaf4706", target: "Percolator.PercolatorVault" },
+    deployedAt: "2026-12-28",
+    status: "Deployed and byte-matched, but unused: no vault has been opened and no deposit screen exists. Unreviewed. Its author left one gap open in it himself and removed the vault from his repository the next day; the engine's stale-price defect is not fixed by it; the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
+    verify: "sh scripts/verify-programs.sh",
+  },
+  {
+    key: "metric", name: "Metric feeds", role: "Holds a number that is not a coin price (holders, volume, trader result) for a market; each feed's terms are fixed in its address and one post can move it only by a bounded step.",
+    address: PERC_DEPLOYMENT_METRIC.address, codeAccount: PERC_DEPLOYMENT_METRIC.codeAccount,
+    sha256: PERC_DEPLOYMENT_METRIC.sha256, bytes: PERC_DEPLOYMENT_METRIC.bytes, upgradeAuthority: PERC_DEPLOYMENT_METRIC.upgradeAuthority,
+    origin: "PERC's own code",
+    source: { repository: PERC_REPO, revision: "9f399bf46f1c11550f8b71a16fe92617ce13cd8e", target: "programs/perc-metric", build: "sh scripts/build-perc-metric-sbf.sh" },
+    deployedAt: "2026-12-28",
+    status: "Deployed and byte-matched, but unused: no feed is open, nothing has been posted and no market reads it. Unreviewed. One key the site holds decides every number inside each feed's limits, so it is not an independent oracle and the program cannot check a number. PERC's deploy wallet can still replace it.",
+    verify: "sh scripts/verify-programs.sh",
+  },
 ] as const;
 
 /**
@@ -170,7 +217,7 @@ export const PERC_PROGRAM_ENFORCED = [
   "A market refuses an order while its price account is older than the staleness limit fixed at its creation.",
   "A market's trade fees can only ever be paid to the wallet fixed when the market was created.",
   "A market's pool belongs to its launcher; only that launcher can fund it or withdraw what is not backing a position.",
-  "None of the five programs can be replaced: none has an upgrade authority.",
+  "The three engine programs, the first vault and the coin price accounts cannot be replaced: none has an upgrade authority. Governance, the patched vault and the metric feeds can still be replaced by PERC's deploy wallet.",
   "The vault program refuses a deposit still inside its lockup, a deposit past its limit, a withdrawal that would leave too much of the vault backing open positions, and a market that is not on its own list.",
 ] as const;
 

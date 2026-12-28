@@ -105,7 +105,9 @@ version. It is recorded here because it happened.
 **What this does not fix.**
 
 - **The deployed program is unchanged and cannot be changed.** `37e2…SmTp` has no upgrade key. The patched version
-  would be a new program at a new address. Nothing was deployed; that needs the owner's word and about 0.2 SOL.
+  is a new program at a new address: `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7`, deployed 28 Dec 2026 at the owner's word (74,192 bytes,
+  SHA-256 `18aaa6b5efe8f7898950f5e7e006977842bf1ed4549540017b70e8952fe4af86`, read back equal, deploy transaction `5jxQjfwcpXsk1Eo1Lscg22zUSktkedWgZhFKv3QS3A2Bwvdm3baXgerAoLKMCctbXb7XfWHypGVfJJtvpFrZAHHT`), replaceable by PERC's deploy wallet. No vault
+  is open with it and the site takes no deposits.
 - **The author left one gap open in the patched version himself:** a large request asked for one waiting period
   early can be paid in full and put back in during the pause, leaving a small one recorded (his `AUDIT.md`, gap 7).
   It can keep a pool shut for a waiting period; it does not take anybody's money. And he withdrew the vault from

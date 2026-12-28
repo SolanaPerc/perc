@@ -168,6 +168,45 @@
       "deployedAt": "2026-12-28",
       "status": "Deployed and byte-matched, but unused: no realm or proposal is open and the site has no entry to it. Unreviewed. Nine of its handlers have no proofs about accounts, fill prices are named by the two signers and checked against nothing, and the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
       "verify": "sh scripts/verify-programs.sh"
+    },
+    {
+      "key": "vault-patched",
+      "name": "Trading vault (patched)",
+      "role": "Its author's patched version of the trading vault: the same shared pool, with his three fixes around pausing a pool while withdrawals wait.",
+      "address": "56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7",
+      "codeAccount": "46EF8pHQBt4ZragGG7zTbXVEGKFAuADKZk8Zap5JGwmE",
+      "sha256": "18aaa6b5efe8f7898950f5e7e006977842bf1ed4549540017b70e8952fe4af86",
+      "bytes": 74192,
+      "upgradeAuthority": "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
+      "origin": "upstream engine, deployed unchanged",
+      "source": {
+        "repository": "https://github.com/aeyakovenko/percolator-lean",
+        "revision": "5dc01fcbe5c19e0016ae529cfa8b33c9ddaf4706",
+        "target": "Percolator.PercolatorVault"
+      },
+      "deployedAt": "2026-12-28",
+      "status": "Deployed and byte-matched, but unused: no vault has been opened and no deposit screen exists. Unreviewed. Its author left one gap open in it himself and removed the vault from his repository the next day; the engine's stale-price defect is not fixed by it; the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
+      "verify": "sh scripts/verify-programs.sh"
+    },
+    {
+      "key": "metric",
+      "name": "Metric feeds",
+      "role": "Holds a number that is not a coin price (holders, volume, trader result) for a market; each feed's terms are fixed in its address and one post can move it only by a bounded step.",
+      "address": "2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z",
+      "codeAccount": "43eepXPnFZ7Z52VjFjFR3t4Q9mTeXfPtjoNZDiQCb6D9",
+      "sha256": "e17bfcac88745fcc727c2ff7ef5d94abb2bf305270e3e513a6675d64cb330881",
+      "bytes": 77560,
+      "upgradeAuthority": "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
+      "origin": "PERC's own code",
+      "source": {
+        "repository": "https://github.com/SolanaPerc/perc",
+        "revision": "9f399bf46f1c11550f8b71a16fe92617ce13cd8e",
+        "target": "programs/perc-metric",
+        "build": "sh scripts/build-perc-metric-sbf.sh"
+      },
+      "deployedAt": "2026-12-28",
+      "status": "Deployed and byte-matched, but unused: no feed is open, nothing has been posted and no market reads it. Unreviewed. One key the site holds decides every number inside each feed's limits, so it is not an independent oracle and the program cannot check a number. PERC's deploy wallet can still replace it.",
+      "verify": "sh scripts/verify-programs.sh"
     }
   ],
   "protections": {
@@ -176,7 +215,7 @@
       "A market refuses an order while its price account is older than the staleness limit fixed at its creation.",
       "A market's trade fees can only ever be paid to the wallet fixed when the market was created.",
       "A market's pool belongs to its launcher; only that launcher can fund it or withdraw what is not backing a position.",
-      "None of the five programs can be replaced: none has an upgrade authority.",
+      "The three engine programs, the first vault and the coin price accounts cannot be replaced: none has an upgrade authority. Governance, the patched vault and the metric feeds can still be replaced by PERC's deploy wallet.",
       "The vault program refuses a deposit still inside its lockup, a deposit past its limit, a withdrawal that would leave too much of the vault backing open positions, and a market that is not on its own list."
     ],
     "siteEnforced": [

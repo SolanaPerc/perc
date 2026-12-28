@@ -38,9 +38,10 @@ describe("PERC deployment manifest", () => {
   });
 
   it("says which programs cannot be replaced, names the one that can, and gives a way to check each", () => {
-    expect(PERC_DEPLOYED_PROGRAMS).toHaveLength(6);
+    expect(PERC_DEPLOYED_PROGRAMS).toHaveLength(8);
     for (const p of PERC_DEPLOYED_PROGRAMS) {
-      if (p.key === "governance") { expect(p.upgradeAuthority).toBe("7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB"); expect(p.status).toMatch(/unused/); expect(p.status).toMatch(/Unreviewed/); expect(p.status).toMatch(/can still replace/); }
+      if (p.key === "vault-patched" || p.key === "metric") { expect(p.upgradeAuthority).toBe("7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB"); expect(p.status).toMatch(/unused/); expect(p.status).toMatch(/Unreviewed/); expect(p.status).toMatch(/can still replace/); }
+      else if (p.key === "governance") { expect(p.upgradeAuthority).toBe("7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB"); expect(p.status).toMatch(/unused/); expect(p.status).toMatch(/Unreviewed/); expect(p.status).toMatch(/can still replace/); }
       else expect(p.upgradeAuthority).toBeNull();
       expect(p.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(p.bytes).toBeGreaterThan(0);
@@ -85,7 +86,7 @@ describe("PERC deployment manifest", () => {
 
   it("writes a JSON file a machine can read back", () => {
     const text = JSON.stringify(manifest);
-    expect(JSON.parse(text).programs).toHaveLength(6);
+    expect(JSON.parse(text).programs).toHaveLength(8);
     expect(JSON.parse(text).marginCoins.length).toBeGreaterThan(0);
   });
 });

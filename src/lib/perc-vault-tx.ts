@@ -20,10 +20,11 @@ export const PERC_VAULT_DEPLOY_TX = "26YNzETMveEyFEzpqHe8W1axr4fX9cA3ssmHeJ9MyK1
 export const PERC_VAULT_SIZE = 304, PERC_VAULT_RECEIPT_SIZE = 152;
 /**
  * The vault's author patched it on 22 Dec 2026 (upstream 5dc01fcb: three fixes around pausing the pool while withdrawals wait). The patched
- * program keeps a 320-byte vault and refuses the 304-byte one. It is NOT on mainnet: the deployed program above is the unpatched one and cannot
- * be changed. Rehearsed on a private chain only (`docs/perc-vault-test.md`).
+ * program keeps a 320-byte vault and refuses the 304-byte one. On mainnet since 28 Dec 2026 at a new address (the unpatched program above cannot
+ * be changed), read back byte for byte, replaceable by PERC's deploy wallet. Unused: no vault is open, the builders in this file still point at
+ * the older program, and `PERC_VAULT_LIVE` stays false. Rehearsed on a private chain (`docs/perc-vault-test.md`).
  */
-export const PERC_VAULT_PATCHED = { revision: "5dc01fcbe5c19e0016ae529cfa8b33c9ddaf4706", size: 320 } as const;
+export const PERC_VAULT_PATCHED = { revision: "5dc01fcbe5c19e0016ae529cfa8b33c9ddaf4706", size: 320, program: "56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7", sha256: "18aaa6b5efe8f7898950f5e7e006977842bf1ed4549540017b70e8952fe4af86", bytes: 74_192, deployTransaction: "5jxQjfwcpXsk1Eo1Lscg22zUSktkedWgZhFKv3QS3A2Bwvdm3baXgerAoLKMCctbXb7XfWHypGVfJJtvpFrZAHHT" } as const;
 /** Shares locked for good out of the first deposit, and the smallest first deposit the program accepts. */
 export const PERC_VAULT_DEAD_SHARES = 1_000n, PERC_VAULT_MIN_FIRST_DEPOSIT = 1_000_000n;
 /** The longest lockup (about a day) and withdrawal wait (about a week) the program accepts, in slots. */
