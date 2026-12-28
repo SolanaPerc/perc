@@ -10,18 +10,44 @@ use solana_instruction::{AccountMeta, Instruction};
 use solana_keypair::Keypair;
 use solana_signer::Signer;
 
-const BOOK_SIZE: usize = 312;
+const BOOK_SIZE: usize = 384;
+const DEPTH_SIZE: usize = 128;
 const STAKE_SIZE: usize = 104;
 const BAD_OP: u32 = 805;
 const BAD_VAULT: u32 = 820;
 const NOT_LP: u32 = 823;
+const TOO_THIN: u32 = 824;
+const CLOSED: u32 = 825;
+const BAD_REF: u32 = 826;
+const TOO_EARLY: u32 = 804;
 const COIN: u8 = 1;
 const MONEY: u8 = 2;
 const BUY: u8 = 1;
 const SELL: u8 = 2;
 const PRICE: u64 = 1_000_000;
 const STEP: u64 = 4_000;
+const REF_PRICE: u64 = 59_000_000;
 const DEPTH: u64 = 1_000_000_000;
+/// The realm's depth record: no pool under a tenth of `DEPTH`; a pool under `DEPTH` is thin and needs 20% more.
+const MIN_MONEY: u64 = DEPTH / 10;
+const DEEP_MONEY: u64 = DEPTH;
+const THIN_BPS: u64 = 2_000;
+
+/// Op 30: a depth record, with or without a reference market `(program, market)`.
+fn depth_ix(gov: Address, depth: Address, money_mint: Address, numbers: [u64; 3], reference: Option<(Address, Address)>) -> Instruction {
+    let mut data = vec![30u8];
+    for n in numbers {
+        data.extend_from_slice(&n.to_le_bytes());
+    }
+    data.push(reference.is_some() as u8);
+    let (program, market) = reference.unwrap_or((Address::new_unique(), Address::new_unique()));
+    Instruction::new_with_bytes(gov, &data, vec![
+        AccountMeta::new(depth, true),
+        AccountMeta::new_readonly(money_mint, false),
+        AccountMeta::new_readonly(program, false),
+        AccountMeta::new_readonly(market, false),
+    ])
+}
 
 fn pools_so() -> Vec<u8> {
     file("PERC_POOLS_SO", "../onchain/build/perc_governance_pools.so")
@@ -64,12 +90,25 @@ struct Lab {
     w: World,
     coin_mint: Address,
     money_mint: Address,
+    depth: Address,
+    /// The realm's reference market on the engine, if it has one.
+    reference: Option<Address>,
 }
 
 impl Lab {
     /// A realm: pass must beat fail by 1%, 50 slots of readings, one step is 0.4%, the period is 100 slots, and the
     /// clock starts at slot 100.
     fn new() -> Self {
+        Self::build(false)
+    }
+
+    /// The same realm with a reference market: a market of percolator-lean's own Core, at 59.000000, whose mark the
+    /// realm's opening prices follow down.
+    fn with_reference() -> Self {
+        Self::build(true)
+    }
+
+    fn build(with_reference: bool) -> Self {
         let mut svm = LiteSVM::new();
         let (gov, payer) = (Address::new_unique(), Keypair::new());
         svm.add_program(gov, &pools_so()).unwrap();
@@ -81,15 +120,29 @@ impl Lab {
             svm.set_account(m, account).unwrap();
         }
         let mut w = World { svm, gov, core: gov, payer, keeper: Keypair::new(), mint: coin_mint, dex: gov, realm: gov };
+        let reference = if with_reference {
+            let core = Address::new_unique();
+            w.svm.add_program(core, &engine("percolator.so")).unwrap();
+            let keeper = w.keeper.pubkey();
+            w.svm.airdrop(&keeper, 1_000_000_000).unwrap();
+            w.core = core;
+            w.dex = w.new_dex();
+            Some(w.market(REF_PRICE, 50))
+        } else {
+            None
+        };
+        let depth = w.unused(w.gov, DEPTH_SIZE);
+        let ix = depth_ix(w.gov, depth.pubkey(), money_mint, [MIN_MONEY, DEEP_MONEY, THIN_BPS], reference.map(|m| (w.core, m)));
+        w.accepts(vec![ix], &[&depth]);
         let realm = w.unused(w.gov, REALM_SIZE);
         w.realm = realm.pubkey();
         let mut data = vec![0u8];
         for n in [100u64, 50, STEP, 100] {
             data.extend_from_slice(&n.to_le_bytes());
         }
-        let ix = Instruction::new_with_bytes(w.gov, &data, vec![AccountMeta::new(w.realm, true), AccountMeta::new_readonly(Address::new_unique(), false)]);
+        let ix = Instruction::new_with_bytes(w.gov, &data, vec![AccountMeta::new(w.realm, true), AccountMeta::new_readonly(depth.pubkey(), false)]);
         w.accepts(vec![ix], &[&realm]);
-        Lab { w, coin_mint, money_mint }
+        Lab { w, coin_mint, money_mint, depth: depth.pubkey(), reference }
     }
 
     fn holds(&mut self, mint: Address, owner: &Address, amount: u64) -> Address {
@@ -124,11 +177,18 @@ impl Lab {
             AccountMeta::new(b.lp_coin, false),
             AccountMeta::new(b.lp_money, false),
             AccountMeta::new_readonly(token, false),
+            AccountMeta::new_readonly(self.depth, false),
+            AccountMeta::new_readonly(self.reference.unwrap_or_else(Address::new_unique), false),
         ])
     }
 
     /// A proposal whose two pools start with `DEPTH` of each kind: price 1.000000 on both sides.
     fn open(&mut self) -> Book {
+        self.open_with(DEPTH)
+    }
+
+    /// A proposal whose two pools start with `depth` of each kind.
+    fn open_with(&mut self, depth: u64) -> Book {
         let (prop, dec, book) = (self.w.unused(self.w.gov, PROPOSAL_SIZE), self.w.unused(self.w.gov, DECISION_SIZE), self.w.unused(self.w.gov, BOOK_SIZE));
         let (authority, bump) = Address::find_program_address(&[b"PGBK", book.pubkey().as_ref()], &self.w.gov);
         let lp = self.w.wallet();
@@ -139,11 +199,11 @@ impl Lab {
             authority,
             coin_vault: self.holds(self.coin_mint, &authority, 0),
             money_vault: self.holds(self.money_mint, &authority, 0),
-            lp_coin: self.holds(self.coin_mint, &lp.pubkey(), DEPTH),
-            lp_money: self.holds(self.money_mint, &lp.pubkey(), DEPTH),
+            lp_coin: self.holds(self.coin_mint, &lp.pubkey(), depth),
+            lp_money: self.holds(self.money_mint, &lp.pubkey(), depth),
             lp,
         };
-        let ix = self.open_ix(&b, DEPTH, DEPTH, bump, token_program());
+        let ix = self.open_ix(&b, depth, depth, bump, token_program());
         self.w.accepts(vec![ix], &[&prop, &dec, &book, &b.lp]);
         b
     }
@@ -209,12 +269,16 @@ impl Lab {
     }
 
     fn observe_ix(&self, b: &Book) -> Instruction {
-        Instruction::new_with_bytes(self.w.gov, &[25], vec![
+        let mut accounts = vec![
             AccountMeta::new_readonly(b.proposal, false),
             AccountMeta::new(b.decision, false),
             AccountMeta::new_readonly(self.w.realm, false),
             AccountMeta::new(b.book, false),
-        ])
+        ];
+        if let Some(m) = self.reference {
+            accounts.push(AccountMeta::new_readonly(m, false));
+        }
+        Instruction::new_with_bytes(self.w.gov, &[25], accounts)
     }
 
     fn decide_ix(&self, b: &Book) -> Instruction {
@@ -263,7 +327,7 @@ impl Lab {
         self.w.svm.get_account(&b.proposal).unwrap().data[4]
     }
 
-    /// Read every ten slots to the end of the period, then decide and settle.
+    /// Read every ten slots to the end of the period, then read once more, decide and settle.
     fn run_to_decision(&mut self, b: &Book, from: u64) {
         let mut slot = from;
         while slot <= 200 {
@@ -273,8 +337,9 @@ impl Lab {
             slot += 10;
         }
         set_slot(&mut self.w.svm, 201);
-        let (d, s) = (self.decide_ix(b), self.settle_ix(b));
-        self.w.accepts(vec![d, s], &[]);
+        // The reading after the end writes the close down; the decision needs it.
+        let (o, d, s) = (self.observe_ix(b), self.decide_ix(b), self.settle_ix(b));
+        self.w.accepts(vec![o, d, s], &[]);
     }
 }
 
@@ -286,6 +351,8 @@ const PASS_MONEY: usize = 256;
 const FAIL_COIN: usize = 264;
 const FAIL_MONEY: usize = 272;
 const PASS_MARK: usize = 280;
+const BENCH_LAST: usize = 336;
+const MARGIN: usize = 320;
 const S_PASS_COIN: usize = 72;
 const S_FAIL_COIN: usize = 80;
 const S_PASS_MONEY: usize = 88;
@@ -551,4 +618,210 @@ fn an_untraded_proposal_fails() {
     let b = l.open();
     l.run_to_decision(&b, 110);
     assert_eq!(l.passed(&b), 3);
+}
+
+/// Sold back before the close. A buyer lifts the pass price, holds it for almost the whole period so that both
+/// averages say "pass", and sells everything back five slots before the end. The close is back at the opening price
+/// and the proposal fails (`PercGov.sold_back_fails`).
+#[test]
+fn a_push_sold_back_before_the_close_passes_nothing() {
+    let mut l = Lab::new();
+    let b = l.open();
+    let t = l.trader(&b, 0, 100_000_000);
+    set_slot(&mut l.w.svm, 105);
+    let x = 100_000_000;
+    let ixs = vec![l.deposit_ix(&b, &t, MONEY, x), l.swap_ix(&b, &t, PASS, BUY, x)];
+    l.w.accepts(ixs, &[&t.key]);
+    let mut slot = 110;
+    while slot <= 190 {
+        set_slot(&mut l.w.svm, slot);
+        let ix = l.observe_ix(&b);
+        l.w.accepts(vec![ix], &[]);
+        slot += 10;
+    }
+    set_slot(&mut l.w.svm, 195);
+    let bought = l.stake(&t, S_PASS_COIN);
+    let ix = l.swap_ix(&b, &t, PASS, SELL, bought);
+    l.w.accepts(vec![ix], &[&t.key]);
+    l.run_to_decision(&b, 196);
+    let (pass_acc, fail_acc, slots) = (word(&l.w.svm, &b.decision, 64), word(&l.w.svm, &b.decision, 80), word(&l.w.svm, &b.decision, 48));
+    assert!(pass_acc * 10_000 > fail_acc * 10_100, "the pass average beats the fail average by more than the margin");
+    assert!(pass_acc * 10_000 > PRICE * slots * 10_100, "and stands above the opening price by more than the margin");
+    assert!(l.book(&b, PASS_MARK) <= PRICE, "but the pass pool closed at the opening price or under it");
+    assert_eq!(l.passed(&b), 3, "so the proposal fails");
+}
+
+/// From the end of the period nobody trades, so the close cannot be moved and a position cannot be sold back.
+#[test]
+fn nobody_trades_from_the_end_of_the_period() {
+    let mut l = Lab::new();
+    let b = l.open();
+    let t = l.trader(&b, 0, 100_000_000);
+    set_slot(&mut l.w.svm, 199);
+    let x = 50_000_000;
+    let ixs = vec![l.deposit_ix(&b, &t, MONEY, 2 * x), l.swap_ix(&b, &t, PASS, BUY, x)];
+    l.w.accepts(ixs, &[&t.key]);
+    set_slot(&mut l.w.svm, 200);
+    let buy = l.swap_ix(&b, &t, PASS, BUY, x);
+    l.w.rejects(vec![buy], &[&t.key], CLOSED, "a buy in the slot the period ends");
+    let sell = l.swap_ix(&b, &t, PASS, SELL, 1);
+    l.w.rejects(vec![sell], &[&t.key], CLOSED, "a sale in the slot the period ends");
+}
+
+/// The decision needs the close: until somebody has read the pools at or after the end, it is refused.
+#[test]
+fn no_decision_before_the_close_is_written_down() {
+    let mut l = Lab::new();
+    let b = l.open();
+    set_slot(&mut l.w.svm, 190);
+    let ix = l.observe_ix(&b);
+    l.w.accepts(vec![ix], &[]);
+    set_slot(&mut l.w.svm, 201);
+    let ix = l.decide_ix(&b);
+    l.w.rejects(vec![ix], &[], TOO_EARLY, "a decision on a book last written down before the end");
+    let ixs = vec![l.observe_ix(&b), l.decide_ix(&b)];
+    l.w.accepts(ixs, &[]);
+    assert_eq!(l.passed(&b), 3);
+}
+
+/// A pool under the realm's minimum is refused, and so is a depth record the realm does not name.
+#[test]
+fn a_pool_under_the_minimum_is_refused() {
+    let mut l = Lab::new();
+    let (prop, dec, book) = (l.w.unused(l.w.gov, PROPOSAL_SIZE), l.w.unused(l.w.gov, DECISION_SIZE), l.w.unused(l.w.gov, BOOK_SIZE));
+    let (authority, bump) = Address::find_program_address(&[b"PGBK", book.pubkey().as_ref()], &l.w.gov);
+    let lp = l.w.wallet();
+    let (coin_mint, money_mint) = (l.coin_mint, l.money_mint);
+    let b = Book {
+        proposal: prop.pubkey(),
+        decision: dec.pubkey(),
+        book: book.pubkey(),
+        authority,
+        coin_vault: l.holds(coin_mint, &authority, 0),
+        money_vault: l.holds(money_mint, &authority, 0),
+        lp_coin: l.holds(coin_mint, &lp.pubkey(), DEPTH),
+        lp_money: l.holds(money_mint, &lp.pubkey(), DEPTH),
+        lp,
+    };
+    let ix = l.open_ix(&b, MIN_MONEY - 1, MIN_MONEY - 1, bump, token_program());
+    l.w.rejects(vec![ix], &[&prop, &dec, &book, &b.lp], TOO_THIN, "pools one unit under the minimum");
+
+    // A laxer depth record of somebody's own making.
+    let lax = l.w.unused(l.w.gov, DEPTH_SIZE);
+    let ix = depth_ix(l.w.gov, lax.pubkey(), money_mint, [1, 1, 0], None);
+    l.w.accepts(vec![ix], &[&lax]);
+    let real = l.depth;
+    l.depth = lax.pubkey();
+    let ix = l.open_ix(&b, MIN_MONEY - 1, MIN_MONEY - 1, bump, token_program());
+    l.w.rejects(vec![ix], &[&prop, &dec, &book, &b.lp], TOO_THIN, "a depth record the realm does not name");
+    l.depth = real;
+    let ix = l.open_ix(&b, MIN_MONEY, MIN_MONEY, bump, token_program());
+    l.w.accepts(vec![ix], &[&prop, &dec, &book, &b.lp]);
+    assert_eq!(l.book(&b, MARGIN), 100 + THIN_BPS, "a thin pool is decided with the extra margin");
+}
+
+/// The same push, a tenth of the pool's money bought and held to the close: about 21% above the opening price. A
+/// deep pool passes on the realm's 1%. A thin pool needs 21% and fails.
+#[test]
+fn a_thin_pool_needs_a_larger_margin() {
+    for (depth, margin, outcome) in [(DEPTH, 100, 1u8), (DEPTH / 2, 100 + THIN_BPS, 3u8)] {
+        let mut l = Lab::new();
+        let b = l.open_with(depth);
+        assert_eq!(l.book(&b, MARGIN), margin);
+        let x = depth / 10;
+        let t = l.trader(&b, 0, x);
+        set_slot(&mut l.w.svm, 101);
+        let ixs = vec![l.deposit_ix(&b, &t, MONEY, x), l.swap_ix(&b, &t, PASS, BUY, x)];
+        l.w.accepts(ixs, &[&t.key]);
+        l.run_to_decision(&b, 110);
+        assert_eq!(l.passed(&b), outcome, "pools of {depth}");
+    }
+}
+
+/// A falling market. The coin loses 1% every five slots on the reference market. The pass pool is sold 2% down and
+/// the fail pool 10% down, so the proposal is the better of the two, and it still ends under its opening price.
+/// `fall` says whether the reference really fell. Returns what was decided and the last rebased opening price.
+fn falling_market(l: &mut Lab, fall: bool) -> (u8, u64) {
+    let b = l.open();
+    let t = l.trader(&b, 100_000_000, 0);
+    set_slot(&mut l.w.svm, 101);
+    let ixs = vec![l.deposit_ix(&b, &t, COIN, 64_250_000), l.swap_ix(&b, &t, PASS, SELL, 10_150_000), l.swap_ix(&b, &t, FAIL, SELL, 54_100_000)];
+    l.w.accepts(ixs, &[&t.key]);
+    let (mut slot, mut price) = (105, REF_PRICE);
+    while slot <= 200 {
+        set_slot(&mut l.w.svm, slot);
+        if let Some(m) = l.reference {
+            price = if fall { price - price / 100 } else { price + price / 200 };
+            l.w.post(m, price);
+        }
+        let ix = l.observe_ix(&b);
+        l.w.accepts(vec![ix], &[]);
+        slot += 5;
+    }
+    set_slot(&mut l.w.svm, 201);
+    let (o, d, s) = (l.observe_ix(&b), l.decide_ix(&b), l.settle_ix(&b));
+    l.w.accepts(vec![o, d, s], &[]);
+    let (pass_acc, fail_acc) = (word(&l.w.svm, &b.decision, 64), word(&l.w.svm, &b.decision, 80));
+    assert!(pass_acc * 10_000 > fail_acc * 10_100, "pass beats fail by more than the margin");
+    assert!(l.book(&b, PASS_MARK) < PRICE, "and the pass pool closed under its opening price");
+    (l.passed(&b), l.book(&b, BENCH_LAST))
+}
+
+/// Without a reference, and with a reference that did not fall, the better proposal fails in a falling market. With a
+/// reference that fell with the coin it passes: the opening price followed the reference down.
+#[test]
+fn a_falling_market_is_told_from_a_bad_proposal_by_the_reference() {
+    let mut none = Lab::new();
+    assert_eq!(falling_market(&mut none, true), (3, PRICE), "no reference: the opening price stands, the proposal fails");
+
+    let mut rose = Lab::with_reference();
+    assert_eq!(falling_market(&mut rose, false), (3, PRICE), "a reference that rose never lifts the opening price, and gives no relief");
+
+    let mut fell = Lab::with_reference();
+    let (passed, bench) = falling_market(&mut fell, true);
+    assert_eq!(passed, 1, "a reference that fell about 18% lets the better proposal pass");
+    assert!(bench < PRICE * 83 / 100 && bench > PRICE * 81 / 100, "the opening price followed it down, to {bench}");
+}
+
+/// The reference is the one market the realm names: another market of the same engine is refused, at opening and at
+/// a reading, and a reference with no usable price at opening is refused.
+#[test]
+fn only_the_realms_reference_market_is_read() {
+    let mut l = Lab::with_reference();
+    let real = l.reference.unwrap();
+    let other = l.w.market(1_000_000, 50);
+    let b = l.open();
+    set_slot(&mut l.w.svm, 110);
+    l.w.post(real, REF_PRICE);
+    l.reference = Some(other);
+    let ix = l.observe_ix(&b);
+    l.w.rejects(vec![ix], &[], BAD_REF, "a reading with another market as the reference");
+    l.reference = Some(real);
+    let ix = l.observe_ix(&b);
+    l.w.accepts(vec![ix], &[]);
+
+    // A stale reference gives no relief, and does not stop the reading.
+    set_slot(&mut l.w.svm, 190);
+    let ix = l.observe_ix(&b);
+    l.w.accepts(vec![ix], &[]);
+    assert_eq!(l.book(&b, BENCH_LAST), PRICE, "a price 80 slots old is not used");
+
+    // And a new proposal cannot be opened on a stale reference.
+    let (prop, dec, book) = (l.w.unused(l.w.gov, PROPOSAL_SIZE), l.w.unused(l.w.gov, DECISION_SIZE), l.w.unused(l.w.gov, BOOK_SIZE));
+    let (authority, bump) = Address::find_program_address(&[b"PGBK", book.pubkey().as_ref()], &l.w.gov);
+    let lp = l.w.wallet();
+    let (coin_mint, money_mint) = (l.coin_mint, l.money_mint);
+    let n = Book {
+        proposal: prop.pubkey(),
+        decision: dec.pubkey(),
+        book: book.pubkey(),
+        authority,
+        coin_vault: l.holds(coin_mint, &authority, 0),
+        money_vault: l.holds(money_mint, &authority, 0),
+        lp_coin: l.holds(coin_mint, &lp.pubkey(), DEPTH),
+        lp_money: l.holds(money_mint, &lp.pubkey(), DEPTH),
+        lp,
+    };
+    let ix = l.open_ix(&n, DEPTH, DEPTH, bump, token_program());
+    l.w.rejects(vec![ix], &[&prop, &dec, &book, &n.lp], BAD_REF, "a proposal opened on a reference with a stale price");
 }

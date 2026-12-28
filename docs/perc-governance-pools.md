@@ -105,15 +105,62 @@ bought there to lift the price was really bought and stays bought, and whoever s
 | `earned_means` | a pass means the pass average was strictly above the opening price |
 | `earned64_spec`, `decideEarned_passed` | the 64-bit test the program computes is this rule, and nothing passes without both tests |
 
-What it costs, and what it leaves open:
+## Held to the close, and a thin pool needs more
 
-- **It fails closed.** If the coin falls for everybody during the period, a proposal that is better than its
-  alternative but still under the opening price fails. An untraded proposal fails.
-- **A push on the pass side that nobody trades against still decides the vote.** The pusher buys coin on the pass
-  side, holds the price up for the period, and can sell back after the last reading; trading is not closed at the end
-  of the period. What changed is where the push has to happen: on the side where selling into it is a real sale at
-  the pushed price. Nothing forces a seller to be there.
-- No minimum depth and no extra margin for a thin side. The numbers are not chosen.
+Two more tests, for the push that nobody trades against (`PercGov/Earned.lean`, second half).
+
+3. **Held to the close.** Nobody trades from the end of the period on, and the pass pool's own price at that moment
+   (from what it holds, not the stepped reading) has to stand above the opening price by the margin. A pusher who
+   sells back before the end leaves a close at or under the opening price, and the proposal fails
+   (`sold_back_fails`). A pusher who holds cannot sell later: the pool is closed, the pass side is paid, and he owns
+   the coin at the price he pushed it to.
+4. **Depth.** A realm names one depth record: the least money a pool may be opened with, the money under which a
+   pool counts as thin, and the extra margin of a thin pool. The margin is fixed in the book at opening
+   (`marginFor`); a larger margin only fails more (`margin_only_narrows`). The numbers are the realm's; the stories
+   run with a minimum of a tenth of the standard pool and 20% extra for a thin one. Those two are test values, not a
+   recommendation.
+
+| Theorem | What it says |
+|---|---|
+| `sold_back_fails` | a close at or under the opening price fails the proposal, whatever was read before |
+| `held_only_narrows` | the close test only turns "passed" into "failed" |
+| `margin_only_narrows` | what passes with a larger margin passes with a smaller one |
+| `held64_spec`, `marginFor64_spec`, `decideHeld_passed` | the 64-bit tests of op 29 are these rules, and nothing passes without all three |
+
+What it costs, and what is still open:
+
+- **A falling market needs the reference.** Without one, a proposal that is better than its alternative but ends
+  under its opening price fails, and so does an untraded one. See the next section.
+- **A pusher who keeps the coin still decides.** Somebody who buys the pass side up, holds it to the close and is
+  content to own the coin at that price passes the proposal if nobody sells into him. That is what a decision market
+  is; the tests make the push stand on the side that is paid, for the whole period and at the close, and make it
+  final. They do not make somebody oppose it.
+- **Two wallets at the last slot.** The close is one moment. A second wallet that sells coin into the pass pool in
+  the last slot before the end fails the proposal; that is a defence for an opponent, and it is also a cheap way to
+  block a proposal. The price it pays is a real sale at the pushed price.
+
+## A falling market: the opening price follows a reference down
+
+The owner's choice (28 Dec 2026): a realm may name one Lean Percolator market as its reference, in its depth record.
+At every counted reading the program writes down the **rebased opening price**: the opening price times (reference
+mark now / reference mark at opening), rounded up, and never more than the opening price (`PercGov.rebase`). The
+proposal has to stand above the average of those and close above the last one.
+
+| Theorem | What it says |
+|---|---|
+| `rebase_le`, `rebase_flat` | the rebased price is never above the opening price, and a reference that did not fall changes nothing |
+| `earnedBy_flat` | with no reference it is exactly the rule without one |
+| `under_bench_fails` | a pass side that never stood above the rebased opening price on average fails, whatever the fail side shows |
+| `rebased_floor` | the reference helps by no more than it fell |
+| `rebased_only_widens` | a reference never makes passing harder |
+| `earnedBy64_spec`, `decideRebased_passed` | the 64-bit test of op 29 is this rule, and nothing passes without all three tests |
+
+What it adds to trust, plainly: **whoever can move the reference market's mark down can make every proposal of that
+realm easier to pass**, without limit if the mark goes to nothing. The mark is an oracle mark posted by that
+market's price key; it is not a traded price. The realm's founder picks the market once; a proposal cannot bring its
+own. A reference that is stale, inactive or not that account gives no relief (the opening price stands) and never
+stops a reading; a new proposal cannot be opened while it is stale. The first reading at or after the end takes the
+close of the reference, so whoever sends it picks a moment after the end.
 
 **Borrowed money is resisted per slot only.** A loan that is repaid in the same slot moves nothing. Money kept in
 for many slots is read, one step per observation.
@@ -123,12 +170,12 @@ for many slots is read, one step per observation.
 ## The program and its private-chain run
 
 `programs/perc-governance/onchain/PercChain/Pools.lean` is the program, compiled as a third entry point
-(`PercChain.Pools.dispatch`, 32,248 bytes, recorded in `onchain/programs.json`). The compiler certified lowering,
+(`PercChain.Pools.dispatch`, 36,192 bytes, recorded in `onchain/programs.json`). The compiler certified lowering,
 optimisation and refinement; it did **not** certify read bounds. A proposal's coin and money sit in two classic SPL
 token accounts that only the program's own address for that proposal can move.
 
 `programs/perc-governance/runner/tests/pools.rs` runs the compiled bytes in LiteSVM with the real SPL Token program.
-Ten stories pass:
+Seventeen stories pass:
 
 | Story | Result |
 |---|---|
@@ -142,17 +189,33 @@ Ten stories pass:
 | The whole fail-side coin sold into the fail pool, nobody on the other side | pass beats fail on the averages, and the proposal FAILS: the pass side never stood above the opening price. The fail side happened, so the sale stays sold |
 | The old decision that compares the two averages only (op 5) | refused: it is not in this program |
 | A proposal nobody traded | fails |
+| A buyer lifts the pass price, holds it almost to the end and sells back five slots before | both averages say pass, the close is back at the opening price, the proposal FAILS |
+| A trade in the slot the period ends | refused |
+| A decision before the pools were read at or after the end | refused; accepted after that reading |
+| Pools one unit under the realm's minimum, or with a depth record the realm does not name | refused |
+| A falling market: pass sold 2% down, fail 10% down, the coin about 18% down on the reference | with no reference, and with a reference that rose, the proposal fails; with the reference that fell it passes, the opening price rebased to about 0.82 |
+| Another market as the reference, at a reading; a stale reference at a reading and at opening | refused; no relief and the reading goes through; refused |
+| The same push (a tenth of the pool's money, held to the close) on a deep and on a thin pool | the deep pool passes on 1%; the thin one needs 21% and fails |
 
 Before this rule the first of these three passed the proposal and gave the pusher every coin back.
 
-The handlers have no proofs about accounts, and it is not proved that the program computes the rules; the stories
-are runs.
+**What is proved about accounts.** Op 29, the decision, is written in the toolkit's checked handler form and has
+theorems about the instruction as the program runs it (`PoolsDecideAudit.lean`, `PoolsDecideProofs.lean`, 43
+theorems, the toolkit's hygiene and axiom audit passes): who can send it (`PoolDecide.WhoCan`), that it writes
+`passed` and the final readings and touches nothing else and calls no program (`PoolDecide.Effect`), that it stays
+inside the accounts it names (`safe`, `bounded`), and that "passed" is written only when all three tests hold
+(`PoolDecide.Earned`). It takes the book as it stands: that the book's close, rebased opening price and margin are what the
+other handlers are meant to write is NOT proved. The other eleven handlers of this program (opening, trading,
+reading the pools, paying out, the depth record) have no proofs about accounts; their stories are runs.
+
+**Read bounds.** The compiler's read-bounds check still gives no certificate, for the whole program and for op 29
+alone, also with the clock read taken out (tried 28 Dec 2026). Op 5, which has the same checked form, gets none
+either. It is a limit of that checker on handlers that walk several accounts, pinned in
+`scripts/ReadBoundsRegression.lean`; "not certified" means not proven by that check, not out of bounds.
 
 ## Not built
 
-- Shares for several liquidity owners and a minimum depth: in the rules, not in the program.
-- A defence for an unopposed push on the pass side: closing trading at the end of the period, a minimum depth, a
-  higher margin for a thin side.
+- Shares for several liquidity owners: in the rules, not in the program.
 - A page to propose, trade and settle.
 - Fees to pool owners. None are taken in this model, so `coin * money` grows by rounding only.
 - The numbers: pass margin, minimum depth, step, period. They are the economic security of the whole thing and

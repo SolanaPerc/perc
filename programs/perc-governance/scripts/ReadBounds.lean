@@ -13,6 +13,7 @@
 import LeanSVM.Compiler.CertifyDriver
 import LeanSVM.Compiler.DataLenBoundsCertify
 import PercChain.CoreProgram
+import PercChain.PoolsProgram
 
 open Lean Elab Command
 open LeanSVM.Compiler
@@ -45,3 +46,12 @@ run_cmd do
   report ``PercChain.Core.handleVeto
   report ``PercChain.Core.handleObserve
   report ``PercChain.Core.handlePropose
+
+/- The program whose prices come from pools, and its decision (op 29). Op 29 is in the checked handler
+   form and has `Safe` and `Bounded` proved in `PoolsDecideProofs.lean` (it stays inside the accounts
+   it names); this IR-level checker still gives it no certificate (28 Dec 2026), like op 5, which has
+   the same form. -/
+run_cmd do
+  report ``PercChain.Pools.dispatch
+  report ``PercChain.Pools.handlePoolDecide
+  report ``PercChain.handleFinalize

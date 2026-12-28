@@ -16,5 +16,9 @@ import PercChain.HistoryProofs
 import PercChain.PercolatorReader
 import PercChain.Core
 import PercChain.CoreProgram
+import PercChain.PoolsLayout
+import PercChain.PoolsDecide
 import PercChain.Pools
 import PercChain.PoolsProgram
+import PercChain.PoolsDecideAudit
+import PercChain.PoolsDecideProofs
