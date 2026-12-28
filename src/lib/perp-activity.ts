@@ -170,3 +170,15 @@ export function percCandlesFill(candles: PercCandle[], seconds: number): PercCan
   }
   return out;
 }
+
+/**
+ * The same candles with each one opening where the one before it closed, its high and low widened to hold that price.
+ * Readings are single prices a minute apart, so a candle built from its own readings alone starts with a gap from the
+ * last one; the price did pass from that close to this candle's first reading. Closes are never changed.
+ */
+export function percCandlesJoin(candles: PercCandle[]): PercCandle[] {
+  return candles.map((c, i) => {
+    const prev = candles[i - 1];
+    return prev ? { time: c.time, open: prev.close, high: Math.max(c.high, prev.close), low: Math.min(c.low, prev.close), close: c.close } : { ...c };
+  });
+}
