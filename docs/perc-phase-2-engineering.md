@@ -87,3 +87,8 @@ The four temporary sign-up accounts used for browser checks were removed after c
 The home background now uses realistic blue mountain artwork instead of the pixel sea. The small home attribution reads “Inspired by Toly’s Percolator. Built on Lean.” The core PERC message, live market card, navigation and financial rules are unchanged. Independence and risk explanations remain elsewhere.
 
 Home shortcuts use an explicit text-and-arrow layout after removing their decorative icons, preventing the text from occupying the former icon column on desktop and mobile.
+
+
+## Account workspace — 28 December 2026
+
+The account page now groups asset balances and money actions, with real SOL/USDC/PERC logos. Additional held SPL and Token-2022 tokens are read from both token programs; withdrawals use the chain-read source, decimals and program. Swap selection accepts held input tokens and an arbitrary output mint, subject to a real Jupiter route, exact input/outputs and a rehearsed minimum. Unknown token names are not invented. Perpetual trading still requires a launched PERC market. Private account signing remains outside this curated public export. This update is not a real-funded account test or website release.

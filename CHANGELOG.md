@@ -4,6 +4,8 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+- Account workspace rebuilt around asset balances, real token logos and dedicated swap/deposit/withdraw controls. Held SPL and Token-2022 token enumeration and withdrawals extend the former three-token scope; arbitrary swap pairs require a real route and a rehearsed minimum. Perpetuals still require an existing launched market.
+
 - In-site market and Analytics reads retain same-origin host sessions; the public SDK still omits credentials by default. Failed home-card refreshes now offer an explicit retry and label retained data as non-live.
 
 - Fixed home shortcut text collapsing into icon-sized columns after navigation icons were removed; text and arrows now use a two-column layout on desktop and mobile.
