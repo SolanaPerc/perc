@@ -15,3 +15,5 @@ W="$(cd "$W" && pwd)"
 [ -d "$W/gov/onchain/.lake/build/lib/lean" ] || { echo "the onchain package is not built in $W; run scripts/build-onchain.sh $W"; exit 1; }
 cd "$W/gov/onchain"
 lake env lean "$HERE/scripts/ReadBounds.lean"
+# What the checker accepts and refuses, as pairs of tiny programs; a changed verdict is an error.
+lake env lean "$HERE/scripts/ReadBoundsRegression.lean"

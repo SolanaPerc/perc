@@ -144,7 +144,13 @@ What this does **not** give yet:
   limit they choose. No bond, no limit.
 - A veto (op 13) is an ordinary proposal decided by its own two markets. Nothing weighs it against the decision it
   takes back. The engine's own veto needs a larger coin majority than the original had.
-- The compiler's "read-bounds" check gave no certificate for either program.
+- The compiler's "read-bounds" check gave no certificate for either program. Why, for the program that reads
+  real markets (each cause is a pair of tiny programs in `scripts/ReadBoundsRegression.lean`, 11 verdicts, run by
+  `scripts/read-bounds.sh`): its handlers reach the instruction data by a walk the checker does not follow (from the
+  first account, or a loop around a shared `nextCursor`); their account-size checks sit inside shared subroutines;
+  and ops 0, 3, 4 and 5 read the clock, which the toolkit refuses outright (lean-svm#265). The first two can be
+  changed in this program; the clock cannot at the pinned toolkit commit, so the whole program cannot be certified
+  there. A refusal means "not proven", not "out of bounds".
 - Nothing ties the compiled bytes to the Lean program beyond what `lean-svm --certify` checks (lean-svm#173).
 - The design (margin, step, minimum time, failing on a tie, the caps, the pair, the veto) is ours. Toly has not
   reviewed it. Nobody outside PERC has.
