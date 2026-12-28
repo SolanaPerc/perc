@@ -31,9 +31,9 @@ structure Header where
   maxStaleness : Nat
   deriving DecidableEq
 
-/-- MKTP, 456-byte Core record, ACTIVE=0. The governance limit may be stricter than the market's own age limit. -/
+/-- MKTP, 464-byte Core record, ACTIVE=0. The governance limit may be stricter than the market's own age limit. -/
 def Admissible (b : Binding) (h : Header) (now : Nat) : Prop :=
-  h.key = b.market ∧ h.owner = b.program ∧ h.magic = 0x50544B4D ∧ h.size = 456 ∧
+  h.key = b.market ∧ h.owner = b.program ∧ h.magic = 0x50544B4D ∧ h.size = 464 ∧
   h.status = 0 ∧ h.dex = b.dex ∧ h.oracle = b.oracle ∧
   0 < h.mark ∧ h.mark ≤ CAP ∧ h.oracleSlot ≤ now ∧
   now - h.oracleSlot ≤ h.maxStaleness ∧ now - h.oracleSlot ≤ b.maxAge
@@ -68,7 +68,7 @@ theorem accepted_fresh (b : Binding) (h : Header) (now price : Nat)
   exact ⟨valid.2.2.2.2.2.2.2.2.2.1, valid.2.2.2.2.2.2.2.2.2.2.2⟩
 
 private def binding : Binding := ⟨1, 2, 3, 4, 10⟩
-private def header : Header := ⟨1, 2, 0x50544B4D, 456, 0, 3, 4, 1000000, 100, 20⟩
+private def header : Header := ⟨1, 2, 0x50544B4D, 464, 0, 3, 4, 1000000, 100, 20⟩
 example : read binding header 110 = some 1000000 := by decide
 example : read binding header 111 = none := by decide
 example : read binding header 99 = none := by decide

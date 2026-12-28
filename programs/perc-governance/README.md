@@ -21,6 +21,11 @@ The rules and their proofs, as plain Lean 4 with no dependencies:
 
 The start of the Solana program, on Toly's toolkit `lean-svm` (folder `onchain`):
 
+The toolkit revision this folder pins (`dea58dfc`, in `onchain/lakefile.toml`) is **not** the revision the
+deployed engine pins (`d3694c16`, recorded in `src/lib/perc-deployment.ts`). The program here is not deployed,
+so no live bytes depend on either; but a build of this folder is not a build of the engine's toolkit, and the
+market record it reads is pinned to the deployed engine's 464-byte layout instead.
+
 | File | What it holds |
 |---|---|
 | `onchain/PercChain/Layout.lean` | the records in bytes. `Proposal` is byte for byte the `GovProposal` of the test module (144 bytes), because Incentives accepts exactly that; the market readings are in a second record. `Market` is what this program reads of a market account of another program |

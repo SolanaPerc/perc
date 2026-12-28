@@ -7,22 +7,24 @@ Checked 28 December 2026. Every claim here names the file or the address that sh
 
 ## 1. Original PERC engineering
 
-Everything in this list was written for PERC and is in the public repository.
+Everything in this list was written for PERC. Every file named here is in the public repository except the ones
+marked *hosted*.
 
 | What | Where | State |
 | --- | --- | --- |
 | The rules of a market launch: leverages offered, fees offered, the engine's own parameter checks restated, and the stale-price band a launch must start above | `src/lib/perp-launch.ts` | Pure and tested. The band refusal is enforced in the launch builder. |
-| The launch transaction, built instruction by instruction and checked byte for byte against the engine's own client | `src/lib/perp-launch-tx.ts`, `src/test/perp-launch.test.ts` | Pure builders; byte equality is a test, not a claim. |
+| The launch transaction, built instruction by instruction and checked byte for byte against the engine's own client | `src/lib/perp-launch-tx.ts`, `src/test/perp-launch-guard.test.ts` | Pure builders; byte equality is a test, not a claim. |
 | Order building: deposit, long, short, close, withdraw, liquidate, take over and close | `src/lib/perp-trade.ts`, `src/lib/perp-trade-tx.ts` | Pure builders, byte-checked against the vendored client. |
-| The liquidation runner's rules: which accounts to act on, when a takeover is refused because it would leave the runner with a position or a loss | `src/lib/perp-keeper.ts`, `src/lib/perp-keeper.server.ts` | Ran once on mainnet with real money. Reaction time not measured. |
+| The liquidation runner's rules: which accounts to act on, when a takeover is refused because it would leave the runner with a position or a loss | `src/lib/perp-keeper.ts` | Pure and tested. The pass that signs and sends (`perp-keeper.server.ts`) is a hosted service and is not in the public repository. |
 | Fee destination rules and the burn builders | `src/lib/perp-fees.ts`, `src/lib/perp-burn-tx.ts` | Destination is fixed on chain at launch; the burn itself is a site runner. |
-| PERC's own price-account program, so a coin with no oracle can still have a market | `programs/perc-feed`, `src/lib/perc-meme.ts` | Deployed on mainnet at `83RJ…Yh`, no upgrade key. The price comes from a key the site holds. |
+| PERC's own price-account program, so a coin with no oracle can still have a market | `programs/perc-feed` (source, lockfile and build recipe), `src/lib/perc-meme.ts` | Deployed on mainnet at `83RJ…Yh`, no upgrade key. Rebuild it with `cargo-build-sbf 4.3.0 --tools-version v1.57 --arch v3` and compare the fingerprint. The price comes from a key the site holds. |
 | Shared-vault share accounting and Fair Launch allocation arithmetic, with 13 Lean theorems behind it | `src/lib/perc-vault.ts`, `programs/perc-vault` | Rules and theorems only. No program built from them. |
 | Lean governance: a decision-market model, its theorems, and an on-chain Lean program | `programs/perc-governance` | Compiles. Not deployed, not connected to a market. |
 | The deployment manifest: every program, its fingerprint, its source revision, and which rules the programs enforce versus which only the website applies | `src/lib/perc-deployment.ts`, `docs/perc-deployment.json` | Generated from the same constants the site uses. |
 | The upstream tracker: how far the deployed engine sits behind the engine's repository, and which of those commits touch the deployed files | `src/lib/perc-upstream.ts`, `scripts/perc-upstream/track.ts`, `docs/perc-upstream.md` | Title-based classification; the diff review is in `docs/perc-state.md`. |
+| The stale-price monitor: reads every market account of the core program and says whether its price has fallen into the engine's frozen or held band | `scripts/perc-stale-price/monitor.ts` (writes its reading to `docs/perc-stale-price-monitor.json` when run), `docs/perc-stale-price-migration.md` | Read-only, no keys. Exits non-zero when a market is inside a band. |
 | The read-only HTTP API, the dependency-free SDK, the MCP server for agents | `src/lib/perc-api.ts`, `src/lib/perc-sdk.ts`, `src/lib/perc-mcp.ts` | Public, no key, no writes. |
-| The whole consumer experience: launch factory, terminal, accounts, waiting orders, alerts, practice, proofs, status | `src/components/perc` | Live on solanapercolator.com. |
+| The whole consumer experience: launch factory, terminal, accounts, waiting orders, alerts, practice, proofs, status | `src/components/perc` — *hosted, not in the public repository* | Live on solanapercolator.com. The public repository holds the client rules these pages call, not the pages. |
 
 ## 2. Upstream Percolator components, used unchanged
 
@@ -79,7 +81,21 @@ Check them with `sh scripts/verify-programs.sh`, or read `docs/perc-deployment.j
 - Reaction times for the liquidation runner and the waiting-order runner are not measured.
 - There is no second chain provider.
 
-## 7. What PERC does not claim
+## 7. How much is tested, and which number you are looking at
+
+Two different counts, and they answer different questions.
+
+| Count | What it covers | How to repeat it |
+| --- | --- | --- |
+| **1,512 tests in 193 files** | the whole site: the client rules, the hosted passes, the pages, the archived projects | `bunx vitest run` in the site's own repository |
+| **306 tests in 37 files** | only what this public repository carries: the client rules, the account readers, the transaction builders, their fixtures | `bun install && bun run test` here |
+
+The public number is the one an outsider can reproduce. The larger number includes code that is not published —
+the hosted passes that hold keys, the pages, and the earlier projects the site still serves. Neither number is a
+security review, and neither says anything about the Lean proofs, which are checked by `lake build --wfail` and
+`programs/perc-governance/scripts/AxiomAudit.lean` instead.
+
+## 8. What PERC does not claim
 
 - That the whole system is formally verified.
 - That any deployment's proofs, certification, bounty or review apply to PERC.

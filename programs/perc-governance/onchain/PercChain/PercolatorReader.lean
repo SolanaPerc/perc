@@ -2,25 +2,47 @@ import PercChain.Layout
 import PercGov.ConnectedMachine
 
 /-!
-# Lean Percolator Core market view
+# Lean Percolator Core market view, at the layout that is actually deployed
 
-Pinned source: aeyakovenko/percolator-lean f13fe87c8ec181dae717e2c262d80cbbc3b2a324,
-Percolator/Records.lean. This is NOT the old PGMK stand-in format.
-The 456-byte view uses the actual Core offsets. The dispatch still uses PGMK until
-binding creation, authenticated byte-level admission, and conditional price economics are joined.
+Pinned source: aeyakovenko/percolator-lean a0f07682dd3add187260e7fa8e16fa7c1adcffb2 — the revision PERC built and
+deployed to mainnet. The offsets below are the ones the vendored engine client uses
+(`programs/pumpfolio-perps/client/lean/constants.ts`, `MktOff` and `MARKET_SIZE`), and that client parses the real
+market accounts on mainnet: `scripts/perc-stale-price/monitor.ts` reads every market account of the core program at
+464 bytes and decodes it with these same offsets.
+
+This replaces the earlier 456-byte view, which was pinned to a later upstream revision and does not match the bytes
+PERC runs. `src/test/perc-governance-layout.test.ts` fails if the offsets here and the offsets in the vendored client
+ever disagree.
+
+The dispatch still uses the PGMK stand-in until binding creation, authenticated byte-level admission and conditional
+price economics are joined; see `ObserveCore.lean`.
 -/
 namespace PercChain
 open LeanSVM LeanSVM.Verify
 
+/-- A market of the deployed Core (`464` bytes, magic "MKTP"). Only the fields governance reads are named; the
+record still has to be the whole account, so the tail fields fix its size. -/
 svm_struct PercolatorMarket where
-  magic : u32 @ 0
-  status : u8 @ 4
-  dex : pubkey @ 16
-  oracleAuth : pubkey @ 48
-  maxStaleness : u64 @ 264
-  markPrice : u64 @ 280
-  lastOracleSlot : u64 @ 288
-  fundingOwed : u64 @ 448
+  magic          : u32    @ 0
+  status         : u8     @ 4
+  marketId       : u64    @ 8
+  dex            : pubkey @ 16
+  oracleAuth     : pubkey @ 48
+  markPrice      : u64    @ 80
+  lastOracleSlot : u64    @ 88
+  maxStaleness   : u64    @ 112
+  imBps          : u64    @ 128
+  mmBps          : u64    @ 136
+  liqFeeBps      : u64    @ 144
+  tradeFeeBps    : u64    @ 152
+  maxMoveBps     : u64    @ 160
+  oiLong         : u64    @ 208
+  oiShort        : u64    @ 216
+  buffer         : u64    @ 400
+  bufferAuth     : pubkey @ 408
+  cumFronted     : u64    @ 440
+  cumRepaid      : u64    @ 448
+  cumBadDebtPaid : u64    @ 456
 
 /-- Keep prices in E6 exactly as Core stores them; never silently cap or divide one side differently. -/
 def PercolatorMarket.header (m : PercolatorMarket)
@@ -34,14 +56,18 @@ def PercolatorMarket.readCandidate (m : PercolatorMarket)
     (binding : PercGov.PercolatorPrice.Binding) (key owner dex oracle size now : Nat) : Option Nat :=
   PercGov.PercolatorPrice.read binding (m.header key owner dex oracle size) now
 
-example : PercolatorMarket.size = 456 := by decide
-example : PercolatorMarket.markPriceOff = 280 := by decide
-example : PercolatorMarket.lastOracleSlotOff = 288 := by decide
-example : PercolatorMarket.maxStalenessOff = 264 := by decide
+example : PercolatorMarket.size = 464 := by decide
+example : PercolatorMarket.markPriceOff = 80 := by decide
+example : PercolatorMarket.lastOracleSlotOff = 88 := by decide
+example : PercolatorMarket.maxStalenessOff = 112 := by decide
 example : PercolatorMarket.dexOff = 16 := by decide
 example : PercolatorMarket.oracleAuthOff = 48 := by decide
+example : PercolatorMarket.maxMoveBpsOff = 160 := by decide
+example : PercolatorMarket.oiLongOff = 208 := by decide
+example : PercolatorMarket.oiShortOff = 216 := by decide
 
 abbrev PAIR_MAGIC : UInt32 := 0x52504750 -- "PGPR"
+/-- The magic of a market account of the deployed Core, the same value the vendored client checks. -/
 abbrev CORE_MARKET_MAGIC : UInt32 := 0x50544B4D -- "MKTP"
 
 /-- The record of one conditional pair (`216` bytes). It belongs to the pair program, the realm's `marketProgram`,

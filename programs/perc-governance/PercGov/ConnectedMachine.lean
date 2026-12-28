@@ -34,7 +34,7 @@ def Mark64.header (h : Mark64) (key owner dex oracle size : Nat) : Header :=
 /-- K1. The words admit a market exactly when the reader of the rules does. -/
 theorem admits_spec (h : Mark64) (b : Binding) (key owner dex oracle size : Nat) (maxAge now : UInt64)
     (age : b.maxAge = maxAge.toNat) :
-    (h.admits maxAge now = true ∧ key = b.market ∧ owner = b.program ∧ size = 456 ∧ dex = b.dex ∧ oracle = b.oracle) ↔
+    (h.admits maxAge now = true ∧ key = b.market ∧ owner = b.program ∧ size = 464 ∧ dex = b.dex ∧ oracle = b.oracle) ↔
       Admissible b (h.header key owner dex oracle size) now.toNat := by
   have hc : CAP64.toNat = CAP := rfl
   have magic : h.magic = 0x50544B4D ↔ h.magic.toNat = 0x50544B4D := by
@@ -70,8 +70,8 @@ otherwise the words afterwards stand for the proposal after `Connected.observeMa
 theorem observeMarkets_rep (m : M64) (p : Proposal) (r : Rule64) (now maxAge : UInt64) (pass fail : Mark64)
     (b : Connected.Pairing) (kp op dp cp sp kf of df cf sf : Nat) (h : Rep m p) (ok : r.Ok)
     (ageP : b.pass.maxAge = maxAge.toNat) (ageF : b.fail.maxAge = maxAge.toNat)
-    (idP : kp = b.pass.market ∧ op = b.pass.program ∧ sp = 456 ∧ dp = b.pass.dex ∧ cp = b.pass.oracle)
-    (idF : kf = b.fail.market ∧ of = b.fail.program ∧ sf = 456 ∧ df = b.fail.dex ∧ cf = b.fail.oracle) :
+    (idP : kp = b.pass.market ∧ op = b.pass.program ∧ sp = 464 ∧ dp = b.pass.dex ∧ cp = b.pass.oracle)
+    (idF : kf = b.fail.market ∧ of = b.fail.program ∧ sf = 464 ∧ df = b.fail.dex ∧ cf = b.fail.oracle) :
     match m.observeMarkets r now maxAge pass fail,
         Connected.observeMarkets p r.spec b (pass.header kp op dp cp sp) (fail.header kf of df cf sf) now.toNat with
     | some m', some p' => Rep m' p'

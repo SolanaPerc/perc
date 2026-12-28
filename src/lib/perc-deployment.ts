@@ -44,7 +44,8 @@ export type PercDeployedProgram = {
   /** Null means nobody can replace the bytes at this address. */
   upgradeAuthority: null;
   origin: "upstream engine, deployed unchanged" | "PERC's own code";
-  source: { repository: string; revision: string; target: string } | null;
+  /** Where the bytes came from. `build` is the command that turns that source into these bytes. */
+  source: { repository: string; revision: string; target: string; build?: string } | null;
   deployedAt: string;
   status: string;
   verify: string;
@@ -74,6 +75,21 @@ export const PERC_DEPLOYMENT_FEED = {
   codeAccount: "4W3A8fSJVM7tC8A1m6ywrQoimM1WFw76gzqWA2YXvFjv",
   sha256: "1c8e2864e8392515a980c9983b3e0dc90878017aea2bd2ecb8b2fe112f843d6f",
   bytes: 67_432,
+} as const;
+
+/**
+ * The public commit that carries `programs/perc-feed`. It is set to the commit the source was published in, so the
+ * chain from these bytes back to their source has one named point. `src/test/perc-deployment.test.ts` refuses a
+ * placeholder, so this cannot be pushed unfilled.
+ */
+export const PERC_FEED_SOURCE_REVISION = "049b1a2e1b19c9a1adf83a71d5992af2a5660dde";
+
+/** Where the price-account program's source lives, and the command that rebuilds the deployed bytes from it. */
+export const PERC_FEED_SOURCE = {
+  repository: PERC_REPO,
+  revision: PERC_FEED_SOURCE_REVISION,
+  target: "programs/perc-feed",
+  build: "cargo-build-sbf 4.3.0 --tools-version v1.57 --arch v3",
 } as const;
 
 const upstream = (target: string) => ({ repository: PERC_ENGINE_SOURCE.repository, revision: PERC_ENGINE_SOURCE.revision, target });
@@ -108,16 +124,16 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     origin: "upstream engine, deployed unchanged", source: upstream("Percolator.PercolatorVault"),
     deployedAt: "2026-12-28",
     status: "Deployed and byte-matched, but unused: no vault has been opened, no deposit screen exists, and it must not take public deposits. Its author patched it on 22 Dec and removed it from his repository on 23 Dec; this is the 18 Dec revision.",
-    verify: "sh scripts/verify-programs.sh, then read the vault account at the address above",
+    verify: "sh scripts/verify-programs.sh",
   },
   {
     key: "feed", name: "Price accounts", role: "Holds a coin's price for a market that has no oracle; only the site's poster key may write it.",
     address: PERC_DEPLOYMENT_FEED.address, codeAccount: PERC_DEPLOYMENT_FEED.codeAccount,
     sha256: PERC_DEPLOYMENT_FEED.sha256, bytes: PERC_DEPLOYMENT_FEED.bytes, upgradeAuthority: null,
-    origin: "PERC's own code", source: null,
+    origin: "PERC's own code", source: PERC_FEED_SOURCE,
     deployedAt: "2026-12-27",
     status: "Live for coin markets. The price it holds comes from a key the site holds, so it is not an independent oracle.",
-    verify: "read the program account and its code account with the same method as scripts/verify-programs.sh",
+    verify: "sh scripts/verify-programs.sh",
   },
 ] as const;
 

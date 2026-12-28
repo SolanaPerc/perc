@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-12-28T15:51:24.641Z",
+  "slot": 487052509,
+  "rpc": "https://api.mainnet-beta.solana.com",
+  "coreProgram": "CD8iXoY6WgHvmmeULEcu1KdecKsEGucxD7YfkGEEnG4H",
+  "defect": "upstream aeyakovenko/percolator-lean#405, fixed upstream by ce7c2e34 after the revision PERC deployed",
+  "markets": [
+    {
+      "market": "3PAK7dqyJwfuVSHXFpEcbyqrGFmAqCGh3J5qpbkgZsF7",
+      "status": "Active",
+      "markPrice": "59563157",
+      "stepBps": "50",
+      "frozenLimit": "200",
+      "heldLimit": "400",
+      "risk": null,
+      "openInterestLong": "0",
+      "openInterestShort": "0"
+    },
+    {
+      "market": "KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT",
+      "status": "Active",
+      "markPrice": "59060195",
+      "stepBps": "50",
+      "frozenLimit": "200",
+      "heldLimit": "400",
+      "risk": null,
+      "openInterestLong": "0",
+      "openInterestShort": "0"
+    }
+  ],
+  "affected": []
+}

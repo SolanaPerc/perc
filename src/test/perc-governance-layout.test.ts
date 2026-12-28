@@ -1,0 +1,54 @@
+// @vitest-environment node
+// Binds the Lean governance program's view of a Percolator market to the layout the engine actually writes.
+// The vendored client is the ground truth: it is copied unchanged from the revision PERC deployed, and
+// `scripts/perc-stale-price/monitor.ts` decodes real mainnet market accounts with it. If the Lean struct and this
+// client ever disagree, the governance program would be reading the wrong bytes, so this test fails.
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { MARKET_SIZE, MktOff, MAGIC } from "../../programs/pumpfolio-perps/client/lean/constants";
+import { PERC_ENGINE_SOURCE } from "@/lib/perc-deployment";
+
+const lean = (relative: string) => readFileSync(new URL(relative, import.meta.url), "utf8");
+const reader = lean("../../programs/perc-governance/onchain/PercChain/PercolatorReader.lean");
+const price = lean("../../programs/perc-governance/PercGov/PercolatorPrice.lean");
+
+const body = /svm_struct PercolatorMarket where\n([\s\S]*?)\n\n/.exec(reader)?.[1] ?? "";
+const fields = [...body.matchAll(/^\s+(\w+)\s*:\s*(\w+)\s+@\s+(\d+)\s*$/gm)].map((m) => ({ name: m[1]!, type: m[2]!, off: Number(m[3]!) }));
+const width = (type: string) => type === "u32" ? 4 : type === "u64" ? 8 : type === "u8" ? 1 : type === "pubkey" ? 32 : 0;
+const offsetOf = (name: string) => fields.find((f) => f.name === name)?.off;
+
+describe("the Lean governance program reads the market layout the engine writes", () => {
+  it("finds the fields of the market struct in the Lean source", () => {
+    expect(fields.length).toBeGreaterThan(8);
+  });
+
+  it("gives the struct the size the engine's client uses", () => {
+    expect(Math.max(...fields.map((f) => f.off + width(f.type)))).toBe(MARKET_SIZE);
+  });
+
+  it("puts every field it reads at the offset the engine's client reads", () => {
+    for (const [name, off] of [
+      ["magic", MktOff.magic], ["status", MktOff.status], ["marketId", MktOff.marketId],
+      ["dex", MktOff.dex], ["oracleAuth", MktOff.oracleAuth], ["markPrice", MktOff.markPrice],
+      ["lastOracleSlot", MktOff.lastOracleSlot], ["maxStaleness", MktOff.maxStaleness],
+      ["imBps", MktOff.imBps], ["mmBps", MktOff.mmBps], ["liqFeeBps", MktOff.liqFeeBps],
+      ["tradeFeeBps", MktOff.tradeFeeBps], ["maxMoveBps", MktOff.maxMoveBps],
+      ["oiLong", MktOff.oiLong], ["oiShort", MktOff.oiShort],
+      ["buffer", MktOff.buffer], ["bufferAuth", MktOff.bufferAuth],
+      ["cumFronted", MktOff.cumFronted], ["cumRepaid", MktOff.cumRepaid],
+      ["cumBadDebtPaid", MktOff.cumBadDebtPaid],
+    ] as const) expect(offsetOf(name), name).toBe(off);
+  });
+
+  it("checks the same market magic the engine's client checks", () => {
+    expect(reader).toContain(`CORE_MARKET_MAGIC : UInt32 := 0x${MAGIC.MARKET.toString(16).toUpperCase().padStart(8, "0")}`);
+  });
+
+  it("admits a market of the size the engine's client uses", () => {
+    expect(price).toContain(`h.size = ${MARKET_SIZE}`);
+  });
+
+  it("pins the view to the revision PERC actually deployed", () => {
+    expect(reader).toContain(PERC_ENGINE_SOURCE.revision);
+  });
+});
