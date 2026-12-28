@@ -88,8 +88,8 @@ Two different counts, and they answer different questions.
 
 | Count | What it covers | How to repeat it |
 | --- | --- | --- |
-| **1,512 tests in 193 files** | the whole site: the client rules, the hosted passes, the pages, the archived projects | `bunx vitest run` in the site's own repository |
-| **306 tests in 37 files** | only what this public repository carries: the client rules, the account readers, the transaction builders, their fixtures | `bun install && bun run test` here |
+| **1,517 tests in 193 files** | the whole site: the client rules, the hosted passes, the pages, the archived projects | `bunx vitest run` in the site's own repository |
+| **311 tests in 37 files** | only what this public repository carries: the client rules, the account readers, the transaction builders, their fixtures | `bun install && bun run test` here |
 
 The public number is the one an outsider can reproduce. The larger number includes code that is not published —
 the hosted passes that hold keys, the pages, and the earlier projects the site still serves. Neither number is a
