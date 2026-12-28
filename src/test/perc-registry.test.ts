@@ -21,7 +21,7 @@ describe("proof registry", () => {
   });
   it("names only theorems that exist in the Lean source", () => {
     for (const t of PERC_THEOREMS) expect(readFileSync(`programs/perc-governance/PercGov/${t.file}`, "utf8")).toMatch(new RegExp(`^theorem ${t.name}\\b`, "m"));
-    for (const e of PERC_PROOF_REGISTRY.filter((x) => x.kind === "model")) { expect(e.where).toBe("Lean model"); expect(e.limits).toMatch(/not deployed/); expect(readFileSync(e.theorem!.file, "utf8")).toMatch(new RegExp(`^theorem ${e.theorem!.name}\\b`, "m")); }
+    for (const e of PERC_PROOF_REGISTRY.filter((x) => x.kind === "model")) { expect(e.where).toBe("Lean model"); expect(e.limits).toMatch(/not deployed|account handling is unproven/); expect(readFileSync(e.theorem!.file, "utf8")).toMatch(new RegExp(`^theorem ${e.theorem!.name}\\b`, "m")); }
   });
   it("keeps private-chain runs apart from mainnet receipts", () => {
     for (const e of PERC_PROOF_REGISTRY.filter((x) => x.kind === "tested")) {

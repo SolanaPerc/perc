@@ -127,7 +127,7 @@
       },
       "deployedAt": "2026-12-28",
       "status": "Deployed and byte-matched, but unused: no vault has been opened, no deposit screen exists, and it must not take public deposits. Its author patched it on 22 Dec and removed it from his repository on 23 Dec; this is the 18 Dec revision.",
-      "verify": "sh scripts/verify-programs.sh, then read the vault account at the address above"
+      "verify": "sh scripts/verify-programs.sh"
     },
     {
       "key": "feed",
@@ -139,10 +139,35 @@
       "bytes": 67432,
       "upgradeAuthority": null,
       "origin": "PERC's own code",
-      "source": null,
+      "source": {
+        "repository": "https://github.com/SolanaPerc/perc",
+        "revision": "049b1a2e1b19c9a1adf83a71d5992af2a5660dde",
+        "target": "programs/perc-feed",
+        "build": "cargo-build-sbf 4.3.0 --tools-version v1.57 --arch v3"
+      },
       "deployedAt": "2026-12-27",
       "status": "Live for coin markets. The price it holds comes from a key the site holds, so it is not an independent oracle.",
-      "verify": "read the program account and its code account with the same method as scripts/verify-programs.sh"
+      "verify": "sh scripts/verify-programs.sh"
+    },
+    {
+      "key": "governance",
+      "name": "Governance (Lean)",
+      "role": "PERC's decision-market governance written in Lean: a proposal, a pass/fail pair, readings of two engine markets, a decision and payout.",
+      "address": "EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n",
+      "codeAccount": "9JA4u5yEULZyrvK7gMGMFhzwHZkik62qR3J3MzJX8dJf",
+      "sha256": "1886a46d6e7825e5ba1593045f69a2c614c8c903f3211066dd35c74397c4191c",
+      "bytes": 20472,
+      "upgradeAuthority": "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
+      "origin": "PERC's own code",
+      "source": {
+        "repository": "https://github.com/SolanaPerc/perc",
+        "revision": "a5f2632327df14d16e77aeabc98d0366b983598a",
+        "target": "programs/perc-governance/onchain (PercChain.Core.dispatch)",
+        "build": "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov"
+      },
+      "deployedAt": "2026-12-28",
+      "status": "Deployed and byte-matched, but unused: no realm or proposal is open and the site has no entry to it. Unreviewed. Nine of its handlers have no proofs about accounts, fill prices are named by the two signers and checked against nothing, and the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
+      "verify": "sh scripts/verify-programs.sh"
     }
   ],
   "protections": {

@@ -41,7 +41,7 @@ Fee-funded positions and pools, gold and pool-priced Bitcoin markets, markets on
 
 ## Research prototype
 
-Lean governance (`programs/perc-governance`): rules and theorems build clean; the on-chain Lean program compiles. Not deployed, no signed integration test against the engine yet, not connected to markets. Fair Launch and shared-vault share accounting in Lean (13 theorems), with calculator pages.
+Lean governance (`programs/perc-governance`): rules and theorems build clean; the on-chain Lean program compiles and its Core variant is deployed on mainnet since 28 Dec 2026 (`EZdZ…5j9n`, bytes read back equal, upgradeable by PERC's deploy wallet). Unused, unreviewed, no mainnet transaction against the engine yet, not connected to PERC's markets. Fair Launch and shared-vault share accounting in Lean (13 theorems), with calculator pages.
 
 ## Frontend demonstration
 

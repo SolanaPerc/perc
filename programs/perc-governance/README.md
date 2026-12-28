@@ -1,6 +1,8 @@
 # PERC governance: decision markets for Percolator, in Lean
 
-**Research software. Not audited. Not deployed anywhere.**
+**Research software. Not audited. Not reviewed by anyone outside PERC.**
+
+Deployed on Solana mainnet on 28 Dec 2026 at `EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n` (20,472 bytes, read back equal to the recorded fingerprint), at the owner's decision and with the gaps described in this file unchanged. Unused: no realm or proposal is open and the site has no entry to it. PERC's deploy wallet can still replace it.
 
 Toly's Lean Percolator (`aeyakovenko/percolator-lean`) ships a test governance module: coin holders vote, more than
 half of all coins passes a proposal. This package is the start of the replacement he asked for: a proposal is decided
@@ -22,8 +24,8 @@ The rules and their proofs, as plain Lean 4 with no dependencies:
 The start of the Solana program, on Toly's toolkit `lean-svm` (folder `onchain`):
 
 The toolkit revision this folder pins (`dea58dfc`, in `onchain/lakefile.toml`) is **not** the revision the
-deployed engine pins (`d3694c16`, recorded in `src/lib/perc-deployment.ts`). The program here is not deployed,
-so no live bytes depend on either; but a build of this folder is not a build of the engine's toolkit, and the
+deployed engine pins (`d3694c16`, recorded in `src/lib/perc-deployment.ts`). The older program here is not deployed; the Core program is (see the top of this file), and its bytes come from
+this folder's pin. A build of this folder is not a build of the engine's toolkit, and the
 market record it reads is pinned to the deployed engine's 464-byte layout instead.
 
 | File | What it holds |

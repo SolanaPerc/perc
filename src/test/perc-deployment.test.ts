@@ -37,10 +37,11 @@ describe("PERC deployment manifest", () => {
     expect(PERC_DEPLOYED_PROGRAMS.find((p) => p.key === "feed")?.origin).toBe("PERC's own code");
   });
 
-  it("says every program cannot be replaced and gives a way to check it", () => {
-    expect(PERC_DEPLOYED_PROGRAMS).toHaveLength(5);
+  it("says which programs cannot be replaced, names the one that can, and gives a way to check each", () => {
+    expect(PERC_DEPLOYED_PROGRAMS).toHaveLength(6);
     for (const p of PERC_DEPLOYED_PROGRAMS) {
-      expect(p.upgradeAuthority).toBeNull();
+      if (p.key === "governance") { expect(p.upgradeAuthority).toBe("7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB"); expect(p.status).toMatch(/unused/); expect(p.status).toMatch(/Unreviewed/); expect(p.status).toMatch(/can still replace/); }
+      else expect(p.upgradeAuthority).toBeNull();
       expect(p.sha256).toMatch(/^[0-9a-f]{64}$/);
       expect(p.bytes).toBeGreaterThan(0);
       expect(p.verify.length).toBeGreaterThan(0);
@@ -84,7 +85,7 @@ describe("PERC deployment manifest", () => {
 
   it("writes a JSON file a machine can read back", () => {
     const text = JSON.stringify(manifest);
-    expect(JSON.parse(text).programs).toHaveLength(5);
+    expect(JSON.parse(text).programs).toHaveLength(6);
     expect(JSON.parse(text).marginCoins.length).toBeGreaterThan(0);
   });
 });

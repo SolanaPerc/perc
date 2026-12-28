@@ -9,7 +9,7 @@ Five kinds of claim are kept apart on this page:
 | Kind | What exists for the governance program |
 | --- | --- |
 | (a) Source matches binary | Yes, for both compiled programs: the build script compiles the source to the recorded size and SHA-256 (section 6). |
-| (b) Binary matches a deployed program | None. The governance program is not deployed anywhere. Only the engine's Core, used as a test fixture, is also the program PERC runs on mainnet. |
+| (b) Binary matches a deployed program | Yes, since 28 Dec 2026: `perc_governance_core.so` (sha256 `1886a46d…191c`) is at `EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n` on mainnet, read back equal; `sh scripts/verify-programs.sh` checks it. It is upgradeable by PERC's deploy wallet, unused and unreviewed. The engine's Core, used as a test fixture, is also the program PERC runs on mainnet. |
 | (c) Theorem about a Lean model | The rules and their 64-bit forms (`PercGov/`), checked by `lake build --wfail`. |
 | (d) Theorem about compiled execution | None of ours. `lean-svm --certify` certifies its own lowering, optimisation and refinement steps for these bytes; its read-bounds check gave **no certificate** for either program. |
 | (e) Independent audit | None. |

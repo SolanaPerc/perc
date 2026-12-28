@@ -41,8 +41,8 @@ export type PercDeployedProgram = {
   codeAccount: string;
   sha256: string;
   bytes: number;
-  /** Null means nobody can replace the bytes at this address. */
-  upgradeAuthority: null;
+  /** Null means nobody can replace the bytes at this address; otherwise the wallet that still can. */
+  upgradeAuthority: string | null;
   origin: "upstream engine, deployed unchanged" | "PERC's own code";
   /** Where the bytes came from. `build` is the command that turns that source into these bytes. */
   source: { repository: string; revision: string; target: string; build?: string } | null;
@@ -63,6 +63,21 @@ export const PERC_DEPLOYMENT_VAULT = {
   sha256: "abffc0196a2bdc86a626a7eb5907c8e02cafad9fe3747482a328303d870ec4e2",
   bytes: 69_120,
   deployTransaction: "26YNzETMveEyFEzpqHe8W1axr4fX9cA3ssmHeJ9MyK1kvPadBgX1pzNKLZsPm5fUVhcFPeMGGphPexYbiefBgReF",
+} as const;
+
+/**
+ * PERC's Lean governance program (`PercChain.Core.dispatch`) on mainnet, deployed 28 Dec 2026 at the owner's decision
+ * with its known gaps: nine handlers without account proofs, fill prices named by the signers, no read-bounds
+ * certificate, no outside review. PERC's deploy wallet may still replace it. No realm is open and the site has no
+ * entry to it.
+ */
+export const PERC_DEPLOYMENT_GOVERNANCE = {
+  address: "EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n",
+  codeAccount: "9JA4u5yEULZyrvK7gMGMFhzwHZkik62qR3J3MzJX8dJf",
+  sha256: "1886a46d6e7825e5ba1593045f69a2c614c8c903f3211066dd35c74397c4191c",
+  bytes: 20_472,
+  upgradeAuthority: "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
+  deployTransaction: "4KDNrDLgxs7sJgkAwkc71nLueak3MtP5MKmD2C67Tm5XxUk5AxhcNfZubZCGvvRdhnZfiWV4WtYpaXp6fnzec3PR",
 } as const;
 
 /**
@@ -133,6 +148,16 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     origin: "PERC's own code", source: PERC_FEED_SOURCE,
     deployedAt: "2026-12-27",
     status: "Live for coin markets. The price it holds comes from a key the site holds, so it is not an independent oracle.",
+    verify: "sh scripts/verify-programs.sh",
+  },
+  {
+    key: "governance", name: "Governance (Lean)", role: "PERC's decision-market governance written in Lean: a proposal, a pass/fail pair, readings of two engine markets, a decision and payout.",
+    address: PERC_DEPLOYMENT_GOVERNANCE.address, codeAccount: PERC_DEPLOYMENT_GOVERNANCE.codeAccount,
+    sha256: PERC_DEPLOYMENT_GOVERNANCE.sha256, bytes: PERC_DEPLOYMENT_GOVERNANCE.bytes, upgradeAuthority: PERC_DEPLOYMENT_GOVERNANCE.upgradeAuthority,
+    origin: "PERC's own code",
+    source: { repository: PERC_REPO, revision: "a5f2632327df14d16e77aeabc98d0366b983598a", target: "programs/perc-governance/onchain (PercChain.Core.dispatch)", build: "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov" },
+    deployedAt: "2026-12-28",
+    status: "Deployed and byte-matched, but unused: no realm or proposal is open and the site has no entry to it. Unreviewed. Nine of its handlers have no proofs about accounts, fill prices are named by the two signers and checked against nothing, and the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
     verify: "sh scripts/verify-programs.sh",
   },
 ] as const;
