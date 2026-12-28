@@ -1,6 +1,7 @@
 # PERC
 
 ![Client tests](https://github.com/SolanaPerc/perc/actions/workflows/client.yml/badge.svg)
+![Lean proofs](https://github.com/SolanaPerc/perc/actions/workflows/lean.yml/badge.svg)
 
 PERC is a launchpad for perpetual markets on Solana mainnet, built on Anatoly Yakovenko's Percolator engine.
 This repository holds its client: the rules, account readers and unsigned transaction builders the site uses, their tests, and conditional-market governance research in Lean 4.
@@ -21,6 +22,8 @@ This repository holds its client: the rules, account readers and unsigned transa
 | Review Phase 2 engineering and limits | [Phase 2](docs/perc-phase-2-engineering.md) · [Security review scope](docs/perc-security-review.md) |
 | Review liquidation and fee-burn rules | `src/lib/perp-keeper.ts` · `src/lib/perp-fees.ts` · `src/lib/perp-burn-tx.ts` |
 | Review the pump.fun fee burn | `src/lib/perc-pump-burn.ts` · `src/lib/perc-pump-burn.server.ts` |
+| Let an AI agent read PERC | [MCP server](docs/perc-mcp.md) |
+| See what is tested and what is not | [Engineering audit](docs/perc-audit.md) · [Proof registry](https://solanapercolator.com/proofs#registry) · `src/lib/perc-registry.ts` |
 | Read the governance proofs | [Lean research](docs/research.md) · `programs/perc-governance` |
 | Report a vulnerability | [Security](SECURITY.md) |
 | Contribute | [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) |
@@ -53,6 +56,7 @@ src/lib/                         client rules, account parsers and transaction b
 src/test/                        unit tests and public chain fixtures
 programs/pumpfolio-perps/client/  vendored upstream client and its license
 programs/perc-governance/         Lean decision rules and proofs
+programs/perc-governance/onchain/ the governance program in Lean on lean-svm, with its proofs (not deployed)
 ```
 
 `perp-launch-tx.ts` and `perp-trade-tx.ts` build unsigned wallet transactions. `perp-trade.ts` verifies pool, feed and account layouts. `perp-activity.ts` reads market-specific trades and liquidations from successful transactions. `perp-keeper.ts` contains liquidation eligibility rules, not the hosted signing service. `perp-live.ts` reads external reference data, not PERC executions.
@@ -76,8 +80,11 @@ Install Lean through elan. The package pins Lean 4.36.0.
 
 ```sh
 cd programs/perc-governance
-lake build
+lake build --wfail            # the rules and their proofs, no dependencies
+cd onchain && lake build --wfail   # the program on lean-svm, at the commit percolator-lean pins
 ```
+
+Both builds run in CI on every change (`.github/workflows/lean.yml`).
 
 `PercGov` includes TWAP observations, proposal decisions, conditional-market settlement and machine-word refinements. These proofs do not establish deployment safety or audit the full trading system.
 

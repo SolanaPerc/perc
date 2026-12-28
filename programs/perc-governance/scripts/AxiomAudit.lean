@@ -1,0 +1,57 @@
+import PercGov
+open PercGov
+#print axioms clamp_le
+#print axioms observe_sum_ignores_price
+#print axioms observe_bounded
+#print axioms passes_means
+#print axioms same_reading_fails
+#print axioms too_short_fails
+#print axioms margin_monotone
+#print axioms no_time_after_end
+#print axioms finalize_when
+#print axioms finalize_effect
+#print axioms decided_once
+#print axioms finalize_any_time
+#print axioms same_markets_fail
+#print axioms untouched_fails
+#print axioms observe_rep
+#print axioms passes64_spec
+#print axioms finalize_none
+#print axioms finalize_rep
+#print axioms open_rep
+#print axioms reports_rep
+#print axioms life_rep
+#print axioms life_passed
+#print axioms life_untouched_fails
+
+#print axioms PercolatorPrice.read_exact
+#print axioms PercolatorPrice.accepted_bounds
+#print axioms PercolatorPrice.accepted_identity
+#print axioms PercolatorPrice.accepted_fresh
+
+#print axioms Conditional.good_step
+#print axioms Conditional.good_settle
+#print axioms Conditional.settle_once
+#print axioms Conditional.redeem_works
+#print axioms Conditional.paid_out_is_empty
+#print axioms Conditional.other_side_is_void
+#print axioms Conditional.move_touches_two
+#print axioms Conditional.whole_set_is_money
+#print axioms Conditional.split_then_merge
+#print axioms ConditionalMark.one_fill_one_step
+#print axioms ConditionalMark.small_fill_ignored
+#print axioms ConditionalMark.mark_stays_positive
+#print axioms ConditionalMark.moving_costs_volume
+#print axioms ConditionalMark.dust_moves_nothing
+#print axioms Connected.reading_exact
+#print axioms Connected.one_bad_market_refuses
+#print axioms Connected.two_markets
+#print axioms Connected.reading_in_range
+#print axioms Connected.reading_decides_nothing
+#print axioms Connected.open_settles_nothing
+#print axioms Connected.settle_follows_decision
+#print axioms Connected.settled_once
+#print axioms Connected.unread_pays_fail_side
+#print axioms Connected.decided_then_paid
+#print axioms admits_spec
+#print axioms observeMarkets_rep

@@ -1,0 +1,6 @@
+[
+  {"entry": "PercChain.dispatch", "file": "perc_governance.so", "size": 13312,
+   "sha256": "3ca15c2a2155d8e30ce5e699079460bdc5edb376e9006f0afc22228110ab57d3",
+   "compiler": "lean-svm dea58dfc7b09bc3f39b1624c7b47a2e7fb626cc5 build --certify",
+   "note": "four handlers (op 0 opens a realm, op 3 opens a proposal, op 4 reads its two markets, op 5 decides it); run in LiteSVM (runner/tests/life.rs, 4 stories pass); not deployed to any network"}
+]

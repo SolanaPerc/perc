@@ -92,3 +92,7 @@ Home shortcuts use an explicit text-and-arrow layout after removing their decora
 ## Account workspace — 28 December 2026
 
 The account page now groups asset balances and money actions, with real SOL/USDC/PERC logos. Additional held SPL and Token-2022 tokens are read from both token programs; withdrawals use the chain-read source, decimals and program. Swap selection accepts held input tokens and an arbitrary output mint, subject to a real Jupiter route, exact input/outputs and a rehearsed minimum. Unknown token names are not invented. Perpetual trading still requires a launched PERC market. Private account signing remains outside this curated public export. This update is not a real-funded account test or website release.
+
+## Audit, verification and agents — 28 December 2026
+
+See `perc-audit.md` for the inventory. Added: a proof registry by kind of evidence with a separate list of what is not proved; API endpoints `/programs`, `/proofs`, `/research`, `/status`, `/transactions/{signature}`; a status page of measurements without uptime claims; a read-only MCP server for AI agents (`perc-mcp.md`); CI for both Lean packages, with the on-chain Lean sources now public. A PERC account completed a real-money round trip through the site's signing code; holders can export their key after re-entering their password. The site shows a note that a mobile app is planned; no app exists yet. Not a website release.

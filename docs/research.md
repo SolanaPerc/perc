@@ -8,8 +8,11 @@ Install Lean using elan, then run:
 
 ```sh
 cd programs/perc-governance
-lake build
+lake build --wfail
+cd onchain && lake build --wfail
 ```
+
+The second command builds `PercChain`, the governance program written on `lean-svm` at the commit `percolator-lean` pins, with its proofs and axiom audit. It is not deployed.
 
 The `lean-toolchain` file pins Lean 4.36.0. The `PercGov.lean` root imports the model and proof modules.
 

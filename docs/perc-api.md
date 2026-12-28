@@ -22,6 +22,11 @@ Interactive docs: `/developers` on the site. Machine-readable description: `/api
 | `/stats` | Whole-record totals per margin coin (markets, orders, liquidations, distinct wallets, recorded volume), the same record split between the project's own test wallets and all other wallets (`flows`), trader and pool deposits and withdrawals, fees claimed, and the liquidation runner's last finished check |
 | `/stream` | Confirmed orders and liquidations as they are saved, as server-sent events. `market`, `after` |
 | `/burns` | Total PERC burned and the newest 20 confirmed burns |
+| `/programs` | The three engine programs read from Solana now: bytes, SHA-256, upgrade key, and whether they match the published fingerprints. A match is not a source build |
+| `/proofs` | The proof registry: claims by kind of evidence (`kind=bytecode`, `lean`, `tested`, `assumption`, `research`) and what has not been proved |
+| `/research` | Open research problems and disclosure instructions. No bounty is funded, so none is listed |
+| `/status` | Measurements taken when asked: database and Solana reachability, liquidation runner checks, price-feed ages, recorded failed checks. No uptime percentage |
+| `/transactions/{signature}` | Whether Solana confirmed a transaction, whether it failed, and the PERC market events saved from it |
 | `/openapi.json` | OpenAPI 3.1 description |
 
 ## Live trades
@@ -81,3 +86,7 @@ one confirmed transaction at a time, and saved with the amount of the token tran
 - A cash figure is `null` until that history has been read to its end with every amount; `cashComplete` says so.
 - `projectTests` are the wallets in the published test receipts (`PERC_PROJECT_WALLETS`). `otherWallets` are
   every wallet not in that list, which says nothing about who owns them.
+
+## AI agents
+
+The same data is offered to MCP clients at `https://solanapercolator.com/mcp`: see [MCP server](perc-mcp.md).

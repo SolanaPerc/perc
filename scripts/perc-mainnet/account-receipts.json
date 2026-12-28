@@ -1,0 +1,21 @@
+{
+ "ranAt": "2026-12-28T05:05Z\u201305:08Z",
+ "network": "Solana mainnet",
+ "account": "BsXoH9VRwMv5oL9pxQubmPcEExmTWqvCoYRR36PyfrDg",
+ "username": "perc_e2e_my6tf1ot",
+ "market": "KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT",
+ "receiver": "BF6Gb4Hz4AHKviw3uoPLPmzvcVvrJJfCkKzXnco5aV98",
+ "fundedLamports": 50000000,
+ "returnedLamports": 46099355,
+ "note": "Every account signature came from the site's account signing code (rehearsed and recorded first). Driven by a script, not by browser clicks. Two rehearsals made right after the previous transaction were refused once and passed on retry; nothing was signed for a refused rehearsal.",
+ "receipts": {
+  "fund": "49nDtmaozooiSHPKjAHAD6KpruaozLi53pxqyDACa9gJfWQMrsBiroiGP5mUpbN75zHBUGHsgUNALR8VZx6knVRN",
+  "swap SOL to USDC": "B1gmXMbwXEYAPNBTBEffnDYnWe6D4R5tMLQjJiH4i9mqXTukTfjHp1benH6zsUfo3UwKNCVhefQK12pM7HQP7bc",
+  "deposit": "532hZN6WxPSZE32Go4EismwF6Vz3yJ8RKDDfsHQEe2SrPbiCYxWfq8ZsuvhmtJCwu1h1M4wvb5PMt1hnH7S9LBE",
+  "open long ~2x": "Ggo1thtnw5NUP48azQFHqGpbYpBmu8k3Lqz8uWFX1wjwwHSEAcMLXtneurzQ9GanHZY2GjrWd9hTFjXTTg2A6v2",
+  "close long": "54prbMWJ9s1oMRT3D6YzjAesmtbzGuSqUyGcppBviVW6DjyHqrZcxWKJLULMA7MtfHT15vKRX4WED5Y4bKpRi2h7",
+  "withdraw margin": "4mWbwqWe9z4k6FttBHAPeYzmYBpV6uWCWchCNpjJdMo6sm5CVhiHrykXNeSvSheP9TcaLfSvMhCY32g4CvugBLU1",
+  "swap USDC to SOL": "3siimTzgUvpkRB99TvTyptVgKsXmwfB4u4B1oBG3zhTeMWqbfsSC3PgeJeWhka7ZkLZ5933DHQKmW9mjBpGxnqax",
+  "withdraw": "wTjkFyA77UumfoSrCVJF6LfqtFKELbiu4nJuwA7cEGFn6nDxmr89qEnhDVbdZL6kLAjLgU3LNterWGCTGNGbcXi"
+ }
+}

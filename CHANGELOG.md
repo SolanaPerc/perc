@@ -4,6 +4,13 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+- Engineering audit (`docs/perc-audit.md`): what runs on mainnet, what ran only on a private chain, findings and what is not established.
+- Proof registry (`perc-registry.ts`): every claim by kind of evidence (deployed bytes, Lean theorems, tested behaviour, assumptions, in development), with a separate list of what has not been proved. Served at `/proofs` and on the Proofs page.
+- API: `/programs` reads the engine programs back from Solana and compares them with the published fingerprints; `/research`, `/status` and `/transactions/{signature}` are new. Status rules (`perc-status.ts`) never report a part that was not read as healthy.
+- Read-only MCP server for AI agents at `/mcp` over the public API (`docs/perc-mcp.md`, tool list in `perc-mcp.ts`).
+- The governance program in Lean (`programs/perc-governance/onchain`, on lean-svm) is now in this repository with its proofs and axiom audit; CI builds both Lean packages with `--wfail`.
+- A PERC account ran a full round trip with real money on mainnet (fund, swap, long, close, withdraw); receipts in `scripts/perc-mainnet/account-receipts.json`. The account signer now takes one second look at a refused rehearsal, and account holders can export their key after re-entering their password.
+
 - Account workspace rebuilt around asset balances, real token logos and dedicated swap/deposit/withdraw controls. Held SPL and Token-2022 token enumeration and withdrawals extend the former three-token scope; arbitrary swap pairs require a real route and a rehearsed minimum. Perpetuals still require an existing launched market.
 
 - In-site market and Analytics reads retain same-origin host sessions; the public SDK still omits credentials by default. Failed home-card refreshes now offer an explicit retry and label retained data as non-live.

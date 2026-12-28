@@ -1,0 +1,153 @@
+/**
+ * PERC's proof registry: every claim the site makes about itself, sorted by the kind of evidence behind it. Pure data,
+ * no network. The Proofs page, the public API (`/proofs`, `/research`) and the MCP tools all read this one list, so a
+ * claim cannot be worded more strongly in one place than in another. Kinds are never mixed: a matching fingerprint is
+ * not a source build, a Lean theorem is a statement about a model, and a test is one path in one environment.
+ */
+import { PERC_MAINNET_PROGRAMS } from "./perc-mainnet";
+import { PERC_FIRST_MARKET } from "./perc-first-market";
+
+export const PERC_REPO = "https://github.com/SolanaPerc/perc";
+const LEAN_ROOT = `${PERC_REPO}/blob/main/programs/perc-governance/PercGov/`;
+const tx = (sig: string) => `https://solscan.io/tx/${sig}`;
+const account = (address: string) => `https://solscan.io/account/${address}`;
+
+export const PERC_PROOF_KINDS = [
+  { id: "bytecode", title: "Deployed bytes", means: "The program bytes on Solana hash to a published fingerprint and no key can replace them. Says nothing about which source produced them or whether they are correct." },
+  { id: "lean", title: "Lean theorems", means: "A statement about a written model, checked by the Lean compiler under its stated assumptions. Not a statement about deployed programs or about the whole exchange." },
+  { id: "tested", title: "Tested behaviour", means: "One path that ran in one environment: Solana mainnet with real money, or a private copy of Solana. A passing run is not a guarantee for other paths." },
+  { id: "assumption", title: "Assumptions", means: "Things PERC relies on that nobody has verified. Stated so they are not mistaken for proofs." },
+  { id: "research", title: "In development", means: "Work that is not finished or not deployed. Nothing here is live." },
+] as const;
+export type PercProofKind = (typeof PERC_PROOF_KINDS)[number]["id"];
+
+export type PercProofEntry = {
+  id: string; kind: PercProofKind; title: string; statement: string;
+  /** Short, factual state of the evidence. */
+  status: string;
+  /** Where it applies. */
+  where: "Solana mainnet" | "Private chain" | "Lean model" | "Not deployed" | "Everywhere";
+  links: { label: string; url: string }[];
+  assumes: string | null; limits: string;
+  /** A command or page that lets a reader repeat the check, when there is one. */
+  reproduce: string | null;
+  program?: { address: string; sha256: string; bytes: number; upgradeAuthority: null };
+  theorem?: { name: string; file: string };
+};
+
+/** The three engine programs, with the byte lengths recorded when they were read back from mainnet on 27 Dec 2026. */
+export const PERC_PROGRAM_RECORDS = [
+  { key: "core", name: "Core", does: "Holds the money and enforces every market rule.", bytes: 113_664, ...PERC_MAINNET_PROGRAMS.core },
+  { key: "adapter", name: "Price link", does: "Passes the price feed to a market.", bytes: 25_152, ...PERC_MAINNET_PROGRAMS.adapter },
+  { key: "matcher", name: "Pool", does: "Quotes the pool's price for each order.", bytes: 35_472, ...PERC_MAINNET_PROGRAMS.matcher },
+] as const;
+
+export const PERC_THEOREMS = [
+  { name: "one_bad_market_refuses", file: "Connected.lean", title: "Both outcome markets must be admissible", claim: "If either market fails the model's admissibility check, the combined reading is refused.", assumes: "The supplied headers and pairing refer to the intended accounts; admissibility is defined by the model.", limit: "Does not authenticate real Solana accounts or prove an oracle's economic reliability." },
+  { name: "reading_in_range", file: "Connected.lean", title: "Accepted readings are bounded and fresh", claim: "Accepted prices are positive, no greater than CAP, and within each pairing's slot-age limit.", assumes: "observeMarkets returned a successful reading under the configured pairing and current slot.", limit: "Does not prove that an external source is honest or continuously available." },
+  { name: "open_settles_nothing", file: "Connected.lean", title: "An undecided proposal cannot settle", claim: "A proposal with OPEN status yields no settlement in the conditional-pair model.", assumes: "The model's OPEN status and settlement transition, not a deployed financial contract.", limit: "No live governance rights or payouts are provided by this research." },
+  { name: "settled_once", file: "Connected.lean", title: "A modelled pair settles only once", claim: "After a successful settlement, any later proposal yields no second settlement.", assumes: "The first transition returned the settled pair and later calls use that resulting state.", limit: "Does not by itself prove durable transaction reconciliation or replay protection in production." },
+  { name: "one_fill_one_step", file: "ConditionalMark.lean", title: "One accepted fill moves the mark by at most one step", claim: "The next mark stays within the configured step of the previous mark.", assumes: "Natural-number model, configured mark rule and the model's accepted fill input.", limit: "A movement bound is not a dollar cost of manipulation; repeated or wash trades remain an economic concern." },
+] as const;
+
+/** Further things that ran with real money on mainnet on 28 Dec 2026, each a confirmed transaction. */
+export const PERC_MORE_RECEIPTS = [
+  { label: "Market counted in PERC launched", note: "SOL-PERP, 10x, 10,000 PERC pool", sig: "5313m3ujjtjEVcdHwmRZZmzCSixpEuoatbK9KKBC5KVF1XwX1FN1StbGFyzduSwsBY6DhtndwyXX2aYgDZ76zUUX" },
+  { label: "Long opened in PERC", note: "1,000 PERC deposited, about 2x", sig: "2C7bejdDYhLvRCu1TS1THz4BKgDws8xGUHg5E1JHkKLGhgYxP3zCf1ZWtjgGqGiq89W3fqAC8s3QeatTxqB1WjDa" },
+  { label: "Closed and withdrawn in PERC", note: "993.14 PERC back after fees and spread", sig: "5fciUY58SGgj3QEgHP5DGaJZf8sCPyFZvAf9B745jo6f7iPMgZ48Zd1GFexs2PGyG7P4ipLcNbjeX1zrfs3XTDjb" },
+  { label: "Coin launched without a wallet, pump.fun", note: "paid to a one-time address", sig: "3tcnMedRWx5wFNCSv9WC4CcSnSBtxbbzYxsdq7kzzfGohV5wsLa8xY9S2dyTJzaTpwZQGSvL6tpEnAs9ABcKRePT" },
+  { label: "Its coins and leftover SOL handed over", note: "to the address named at the start", sig: "4u2dsSbNh7k5AmD4ho8Yr8heFCxqcMfTzf5tHFqQs2MyXfbUBF7ZgGwtb6oP1Y8R4XPG5Qa3RhJz13QudMsLNL3x" },
+  { label: "Unlaunched no-wallet order returned", note: "the SOL went back, less the network fee", sig: "2x56j7KWr4o6sp8ghHYXixvGw1ZQBkyrZ1v4eZxxTVVomyFSnNXTt9TFQH6hWecpBjgYnB1e9z2ocxmEqtGw39Ed" },
+  { label: "Coin launched without a wallet, Meteora", note: "paired with PERC, first buy inside the launch", sig: "5ct3d8BYoymmX4UjwsNXYrZa5LE9uuifeBgiRJTuYksepUM27EyZiYHNoAR5zwQtYJeQx9nTTV7fHUD8aM3TypFg" },
+  { label: "PERC account swapped SOL into USDC", note: "signed by the site for a username account, after a rehearsal", sig: "B1gmXMbwXEYAPNBTBEffnDYnWe6D4R5tMLQjJiH4i9mqXTukTfjHp1benH6zsUfo3UwKNCVhefQK12pM7HQP7bc" },
+  { label: "PERC account opened a long", note: "2 USDC of margin, about 2x", sig: "Ggo1thtnw5NUP48azQFHqGpbYpBmu8k3Lqz8uWFX1wjwwHSEAcMLXtneurzQ9GanHZY2GjrWd9hTFjXTTg2A6v2" },
+  { label: "PERC account closed and took its margin back", note: "1.98 USDC back after fees and spread", sig: "4mWbwqWe9z4k6FttBHAPeYzmYBpV6uWCWchCNpjJdMo6sm5CVhiHrykXNeSvSheP9TcaLfSvMhCY32g4CvugBLU1" },
+  { label: "PERC account withdrew to an outside wallet", note: "0.0461 SOL of the 0.05 SOL put in", sig: "wTjkFyA77UumfoSrCVJF6LfqtFKELbiu4nJuwA7cEGFn6nDxmr89qEnhDVbdZL6kLAjLgU3LNterWGCTGNGbcXi" },
+] as const;
+/** Built and passed on a private copy of Solana with the mainnet programs, but not yet run with real money. */
+export const PERC_PRACTICE_ONLY = [
+  "Burning PERC with a market’s trade fees",
+  "A coin’s fees opening a position or funding a pool",
+  "Gold and pool-priced Bitcoin markets",
+  "Markets on pump.fun coins",
+  "Trading at 100x",
+  "A liquidation in a market counted in PERC",
+] as const;
+
+/** What nobody has established. Shown as its own section so it cannot be missed. */
+export const PERC_NOT_PROVED = [
+  { title: "That the running programs were built from the published source", detail: "The mainnet programs are byte-for-byte copies of a devnet deployment. The revision, compiler and settings that produced those bytes are not recorded, and no rebuild has reproduced the fingerprints." },
+  { title: "That the engine is safe", detail: "No outside security review has been done. Programs that cannot be changed can still contain mistakes, and those mistakes cannot be patched." },
+  { title: "That the whole exchange is formally verified", detail: "The Lean theorems listed here are about a governance model that is not deployed. They say nothing about the trading programs, the website or the site-held keys." },
+  { title: "That price feeds are honest or always available", detail: "Markets follow a Pyth account, an Orca pool or a price the site itself posts. A stale feed pauses a market; a wrong feed would misprice it." },
+  { title: "That site-held keys cannot misbehave", detail: "The liquidation runner, burn wallets, price poster and PERC account wallets are keys the site holds. Their rules are code on a server, not locks on Solana." },
+  { title: "That the account screens were clicked through with real funds", detail: "On 28 Dec 2026 a PERC account was funded, swapped, traded and emptied with real money through the site's own signing and withdrawal code, driven by a script. The same journey has not been clicked through in a browser with funds." },
+  { title: "That anyone has endorsed PERC", detail: "PERC uses Anatoly Yakovenko's open Percolator engine. He, Solana Labs and the Solana Foundation have not reviewed or endorsed it." },
+] as const;
+
+/** Open questions for researchers. None carries a funded reward: PERC advertises no bounty it has not funded. */
+export const PERC_RESEARCH_PROBLEMS = [
+  { id: "rebuild", area: "Verification", title: "Reproduce the engine bytes from source", ask: "Find the upstream Percolator revision, Lean toolchain and build settings that produce the three published SHA-256 fingerprints, in a clean container, and publish the recipe.", why: "It would turn the source-to-bytes assumption into a check anyone can repeat." },
+  { id: "takeover", area: "Liquidation", title: "Loss bounds of takeover-and-close", ask: "State and check the conditions under which a liquidator that takes over a position and closes it against the pool in one transaction can end with a position or a loss.", why: "The runner refuses such moves by rehearsal; a stated bound would not depend on the rehearsal." },
+  { id: "leverage", area: "Risk", title: "Offered leverage against price-step limits", ask: "For the engine's price step and maintenance margin, find the largest leverage at which an account is always liquidatable before its margin is exhausted, across feed delays up to the pause limit.", why: "Offered leverage is measured on a private chain today, not derived." },
+  { id: "pool-price", area: "Oracles", title: "Cost to move a pool-priced market", ask: "For a market priced from one Orca pool, bound the cost of moving the pool price far enough to drain the market's pool, as a function of pool depth and market size.", why: "It decides which coins may be listed without an independent feed." },
+  { id: "conditional-binding", area: "Lean governance", title: "Authenticated bindings for conditional markets", ask: "Specify and prove how two outcome markets are bound to one proposal so that a reader cannot be handed unrelated accounts.", why: "The candidate reader stays out of the program until this exists." },
+  { id: "wash", area: "Lean governance", title: "Economic cost of moving a trade-derived mark", ask: "The model bounds a mark's movement per fill by volume. Give a cost bound that accounts for wash trading where only fees are paid.", why: "A volume bound alone is not a cost of manipulation." },
+  { id: "vault", area: "Liquidity", title: "Share accounting for a shared vault", ask: "Review the shared vault design: share price under open positions, loss allocation, withdrawal queue and unsettled debt. Find an input that breaks conservation.", why: "No shared vault will be deployed before its accounting is reviewed." },
+] as const;
+export const PERC_DISCLOSURE = {
+  how: `Report a vulnerability privately through ${PERC_REPO}/security/advisories/new. Do not open a public issue for it.`,
+  rules: "Test only against your own accounts, a local validator or devnet. Do not attack production users, drain pools you do not own or take funds. No reward is promised: no bounty is funded today.",
+} as const;
+
+const receipt = (id: string, title: string, note: string, sig: string): PercProofEntry => ({
+  id, kind: "tested", title, statement: `${title}: ${note}.`, status: "Confirmed transaction, real money", where: "Solana mainnet",
+  links: [{ label: "Transaction on Solscan", url: tx(sig) }], assumes: null,
+  limits: "Shows that this one transaction succeeded. It is a project-funded test, not outside usage.", reproduce: "Open the transaction and read its accounts, instructions and result.",
+});
+
+export const PERC_PROOF_REGISTRY: PercProofEntry[] = [
+  ...PERC_PROGRAM_RECORDS.map((p): PercProofEntry => ({
+    id: `program-${p.key}`, kind: "bytecode", title: `${p.name} program`, statement: `${p.does} The ${p.bytes.toLocaleString("en-US")} bytes at this address hash to the published fingerprint and the program has no upgrade key.`,
+    status: "Read live at the top of this page", where: "Solana mainnet",
+    links: [{ label: "Program on Solscan", url: account(p.address) }, { label: "Provenance statement", url: `${PERC_REPO}/blob/main/docs/perc-build-provenance.md` }],
+    assumes: "The published fingerprint is the one recorded when the program was deployed on 27 Dec 2026.",
+    limits: "Not a reproducible build: nobody has rebuilt these bytes from a named source revision. Says nothing about correctness.",
+    reproduce: "sh scripts/verify-programs.sh (public repository, no keys) or GET /api/public/v1/programs",
+    program: { address: p.address, sha256: p.elf, bytes: p.bytes, upgradeAuthority: null },
+  })),
+  ...PERC_THEOREMS.map((t): PercProofEntry => ({
+    id: `lean-${t.name}`, kind: "lean", title: t.title, statement: t.claim, status: "Lean 4 source, checked by lake build", where: "Lean model",
+    links: [{ label: `${t.name} in ${t.file}`, url: `${LEAN_ROOT}${t.file}` }], assumes: t.assumes,
+    limits: `${t.limit} The governance model is research and is not deployed.`,
+    reproduce: "cd programs/perc-governance && lake build --wfail (Lean 4.36.0, no dependencies)", theorem: { name: t.name, file: `programs/perc-governance/PercGov/${t.file}` },
+  })),
+  receipt("mainnet-launch", "Market launched", "SOL-PERP at 10x with a 100 USDC pool", PERC_FIRST_MARKET.launch),
+  receipt("mainnet-long", "Long opened and closed", "2 USDC of margin", PERC_FIRST_MARKET.long),
+  receipt("mainnet-short", "Short opened and closed", "on the same account", PERC_FIRST_MARKET.short),
+  receipt("mainnet-withdraw", "Margin withdrawn", "back to the trader's wallet", PERC_FIRST_MARKET.withdraw),
+  receipt("mainnet-liquidation", "Position liquidated", "by the liquidation runner at 10x", PERC_FIRST_MARKET.liquidation),
+  ...PERC_MORE_RECEIPTS.map((r, i) => receipt(`mainnet-more-${i + 1}`, r.label, r.note, r.sig)),
+  ...PERC_PRACTICE_ONLY.map((title, i): PercProofEntry => ({
+    id: `private-${i + 1}`, kind: "tested", title, statement: `${title}: the whole path passed on a private copy of Solana running the mainnet programs.`, status: "Private chain only, not yet run with real money", where: "Private chain",
+    links: [{ label: "How these runs are made", url: `${PERC_REPO}/blob/main/docs/verification.md` }], assumes: "The private chain behaves like mainnet for this path.",
+    limits: "No mainnet transaction exists for this. Outside services such as swap routes were not part of every run.", reproduce: null,
+  })),
+  ...PERC_NOT_PROVED.map((n, i): PercProofEntry => ({
+    id: `assumed-${i + 1}`, kind: "assumption", title: n.title.replace(/^That /, "").replace(/^./, (c) => c.toUpperCase()), statement: n.detail, status: "Not established", where: "Everywhere", links: [], assumes: null,
+    limits: "This is something PERC relies on or has not shown. Treat it as unverified.", reproduce: null,
+  })),
+  { id: "research-governance", kind: "research", title: "Lean governance program", statement: "Decision-market rules written in Lean for Toly's Lean Percolator, with a candidate on-chain program that computes only functions proved equal to those rules.", status: "Research, not deployed", where: "Not deployed", links: [{ label: "Lean sources", url: `${PERC_REPO}/tree/main/programs/perc-governance` }], assumes: null, limits: "Gives no governance rights and is not connected to PERC trading. Any deployment needs its own review.", reproduce: "cd programs/perc-governance && lake build --wfail" },
+  { id: "research-rebuild", kind: "research", title: "Reproducible engine build", statement: "A pinned upstream revision, toolchain and container that rebuild the three programs to the published fingerprints.", status: "Not started: the producing revision is unknown", where: "Not deployed", links: [{ label: "What is needed", url: `${PERC_REPO}/blob/main/docs/perc-build-provenance.md` }], assumes: null, limits: "Until it exists, source-to-bytes stays an assumption.", reproduce: null },
+  { id: "research-vault", kind: "research", title: "Shared liquidity vault", statement: "A design for pools that many depositors can share, with share accounting, a withdrawal queue and loss allocation.", status: "Design document only", where: "Not deployed", links: [{ label: "Design", url: `${PERC_REPO}/blob/main/docs/perc-shared-vault-design.md` }], assumes: null, limits: "No vault program exists. Pools today belong to their launcher.", reproduce: null },
+];
+
+/** Entries matching a search text and an optional kind. Matching is on visible words, addresses and theorem names. */
+export function percProofSearch(entries: readonly PercProofEntry[], text: string, kind: PercProofKind | "all" = "all"): PercProofEntry[] {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  return entries.filter((e) => {
+    if (kind !== "all" && e.kind !== kind) return false;
+    const hay = [e.title, e.statement, e.status, e.where, e.limits, e.assumes ?? "", e.program?.address ?? "", e.program?.sha256 ?? "", e.theorem?.name ?? "", e.theorem?.file ?? ""].join(" ").toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}

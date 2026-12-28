@@ -1,0 +1,49 @@
+name: Lean proofs
+
+on:
+  push:
+    branches: [main]
+    paths: ["programs/perc-governance/**", ".github/workflows/lean.yml"]
+  pull_request:
+    paths: ["programs/perc-governance/**", ".github/workflows/lean.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rules:
+    name: Rules and proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build with warnings as errors
+        working-directory: programs/perc-governance
+        run: lake build --wfail
+
+  program:
+    name: Program on lean-svm
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: programs/perc-governance/onchain/.lake
+          key: lean-svm-${{ hashFiles('programs/perc-governance/onchain/lakefile.toml', 'programs/perc-governance/onchain/lean-toolchain') }}
+      - name: Build with warnings as errors
+        working-directory: programs/perc-governance/onchain
+        run: lake build --wfail

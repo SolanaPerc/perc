@@ -1,0 +1,17 @@
+name = "perc-governance-onchain"
+version = "0.1.0"
+defaultTargets = ["PercChain"]
+
+# The toolkit, at the commit that percolator-lean pins.
+[[require]]
+name = "lean-svm"
+git = "https://github.com/aeyakovenko/lean-svm.git"
+rev = "dea58dfc7b09bc3f39b1624c7b47a2e7fb626cc5"
+
+# The rules and their proofs.
+[[require]]
+name = "perc-governance"
+path = ".."
+
+[[lean_lib]]
+name = "PercChain"
