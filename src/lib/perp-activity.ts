@@ -148,3 +148,25 @@ export function percCandles(points: { time: number; value: number }[], seconds: 
   }
   return out;
 }
+
+/** At most this many buckets are filled in, so a huge quiet span can never build an unbounded chart. */
+const PERC_FILL_MAX = 20_000;
+/**
+ * Candles of `seconds` each with every bucket between the first and the last present: a bucket with no reading
+ * carries the previous close as a flat candle, so the chart's spacing matches real time instead of collapsing the
+ * quiet minutes. Nothing is added before the first or after the last reading, and a span wider than
+ * `PERC_FILL_MAX` buckets is left exactly as it came.
+ */
+export function percCandlesFill(candles: PercCandle[], seconds: number): PercCandle[] {
+  if (!(seconds > 0) || candles.length < 2) return [...candles];
+  const first = candles[0]!.time, last = candles[candles.length - 1]!.time;
+  if ((last - first) / seconds > PERC_FILL_MAX) return [...candles];
+  const out: PercCandle[] = [];
+  for (let t = first, i = 0; t <= last; t += seconds) {
+    const c = candles[i];
+    if (c && c.time === t) { out.push(c); i += 1; continue; }
+    const prev = out[out.length - 1]!;
+    out.push({ time: t, open: prev.close, high: prev.close, low: prev.close, close: prev.close });
+  }
+  return out;
+}
