@@ -87,10 +87,10 @@ The hosted services' operational code and configuration are private. This reposi
 
 ## Not built
 
-Cross-margin, the vault and Fair Launch programs themselves (the vault must own a pool on the engine; that program is not written, so nothing is deployed), server-side alerts that reach a closed browser, an npm release of the SDK, passkeys, and funded bounties.
+Cross-margin, an open vault with a deposit screen (the vault program is deployed and unused, see `perc-vault-test.md`), the Fair Launch escrow program, server-side alerts that reach a closed browser, an npm release of the SDK, passkeys, and funded bounties.
 
 ## Order of work from here
 
-1. The vault program: own a market's pool on the engine, keep the share ledger, pass a full private-chain run with the mainnet engine, then deploy. Fair Launch escrow after it.
+1. Shared vault: the engine author's vault passed a full private-chain run and is deployed on mainnet (`perc-vault-test.md`), unused. It is a superseded version. Before any deposit screen: exercise the untested instructions, read the author's later fixes against it, and decide whether to open vaults on it at all. Fair Launch escrow after that.
 2. Alerts that reach a closed browser.
 3. A paid price-update source for ETH.

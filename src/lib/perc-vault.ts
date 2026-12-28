@@ -4,7 +4,7 @@
  * No program runs these rules on Solana yet; pages may show them as rules and as a calculator, never as a product
  * that takes deposits.
  */
-/** False until a vault program is on Solana mainnet and has held real deposits. Pages quote this. */
+/** False until a vault is opened on mainnet and the site takes deposits into it. The vault program being deployed does not make this true. Pages quote this. */
 export const PERC_VAULT_LIVE = false;
 /** Shares locked for good out of the first deposit, so the first depositor cannot inflate the share price to round later ones to zero. */
 export const PERC_VAULT_LOCKED_SHARES = 1_000n;

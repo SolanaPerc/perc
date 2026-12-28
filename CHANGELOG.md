@@ -4,6 +4,7 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+- Shared vault: the engine author's vault program, compiled from the engine's own revision, passed a full private-chain run with the unchanged mainnet engine (79 checks; `docs/perc-vault-test.md`, builders in `perc-vault-tx.ts`). Deployed to mainnet at `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp` with no upgrade key; its author later patched and withdrew that version, no vault is open and no deposits are taken.
 - Waiting orders for PERC accounts (`perc-triggers.ts`): limit, stop and take-profit rules. The level is compared with the fresh feed price; a stop or take-profit only reduces a position and ends when the position is gone; a limit never accepts a price past its own. A stop placed on the trade screen was filled on mainnet on 28 Dec 2026 (`scripts/perc-mainnet/ui-click-receipts.json`).
 - Shared vault and Fair Launch rules proved in Lean (`programs/perc-vault`, 13 theorems, no dependencies) with the same arithmetic in `perc-vault.ts`. Rules only: no program is deployed and no deposits are taken.
 - Practice trading (`perc-practice.ts`): simulated fills on real market prices with the market's own fee and margin rules; never touches Solana.
