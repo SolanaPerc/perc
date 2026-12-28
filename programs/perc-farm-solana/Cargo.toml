@@ -1,0 +1,30 @@
+[package]
+name = "perc-farm-solana"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Local prototype of a single, prefunded PERC staking round"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+solana-program = "=2.3.0"
+solana-system-interface = { version = "1.0.0", features = ["bincode"] }
+spl-token = { version = "=8.0.0", features = ["no-entrypoint"] }
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+# solana-program 2.3.0 entrypoint! expands these selectors in this crate.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(feature, values("custom-heap", "custom-panic"))'] }

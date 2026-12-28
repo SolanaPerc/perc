@@ -1,6 +1,6 @@
 #!/bin/sh
 # Read-only check of every program PERC runs on Solana mainnet: the three engine programs, the trading vault,
-# PERC's own price-account program and PERC's Lean governance program (the only one that can still be replaced). Needs curl, jq, base64, od and sha256sum; no keys, no wallet and no Solana tools.
+# PERC's own price-account program and PERC's Lean governance program and PERC's farm program (the two that can still be replaced). Needs curl, jq, base64, od and sha256sum; no keys, no wallet and no Solana tools.
 # For each program it reads the account that holds the code, hashes the code past the 45-byte loader header, reads
 # whether anybody may still change it, and compares all three with the fingerprints in src/lib/perc-deployment.ts
 # (the same values are published in docs/perc-deployment.json).
@@ -39,4 +39,5 @@ check matcher 7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg 5dvAUUMjxs5RtfwexN8kY
 check vault   37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp Cb8ZA6FAg7472wtS4XtXhyCSDaiN5cDY2JbLgs8VjPqb abffc0196a2bdc86a626a7eb5907c8e02cafad9fe3747482a328303d870ec4e2 69120
 check feed    83RJbxVc5AViAdedES6B3njfScLHN9WJzHZeBQLYiYMh 4W3A8fSJVM7tC8A1m6ywrQoimM1WFw76gzqWA2YXvFjv 1c8e2864e8392515a980c9983b3e0dc90878017aea2bd2ecb8b2fe112f843d6f 67432
 check governance EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n 9JA4u5yEULZyrvK7gMGMFhzwHZkik62qR3J3MzJX8dJf 1886a46d6e7825e5ba1593045f69a2c614c8c903f3211066dd35c74397c4191c 20472 7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB
-[ "$fail" = 0 ] && echo "All six programs match their published fingerprints and byte lengths. Five cannot be changed; governance can still be replaced by PERC's deploy wallet." || exit 1
+check farm 5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT GRXpTkhh3yYrjWC1hDq4e5aknNhJdRorKqa2NBMPM66m 71e1048821eef842d72266d6a78822558711089dc3764feb06c80552395f326d 96232 7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB
+[ "$fail" = 0 ] && echo "All seven programs match their published fingerprints and byte lengths. Five cannot be changed; governance and the farm can still be replaced by PERC's deploy wallet." || exit 1
