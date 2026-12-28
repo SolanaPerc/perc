@@ -66,6 +66,9 @@ for the engine's own governance module.
   `"PGMK"` record.
 - No audit proofs over the reader that matches the deployed engine's 464-byte market layout.
 - No test that loads the engine's own compiled bytes.
+- The compiled entry point does not reach the pinned reader at all: `PercChain.dispatch` imports `OpenRealm`,
+  `Propose`, `Observe` and `Finalize` only, so the 13,312 bytes that run read the stand-in `"PGMK"` market, not the
+  464-byte engine record.
 - No Incentives distributor initialized for PERC's program and realm — there is no PERC governance program to
   initialize one for.
 
@@ -80,6 +83,10 @@ bunx vitest run src/test/perc-governance-layout.test.ts  # both records, against
 The engine's own gate is `scripts/build-and-test.sh` in `aeyakovenko/percolator-lean`; it builds the programs,
 audits axioms, compiles each with `--certify`, checks the emitted bytes against `programs.json`, and runs the
 LiteSVM tests.
+
+Reproduced 28 Dec 2026: the recipe in `programs/perc-governance/README.md` produced the 13,312-byte binary with
+the fingerprint `programs.json` records (`3ca15c2a…ab57d3`), and its four LiteSVM stories passed against those
+bytes. The compiler's read-bounds check gave no certificate, as it does for most programs of percolator-lean.
 
 ## 6. Revision pins
 

@@ -63,6 +63,12 @@ sha256sum build/perc_governance.so       # compare with programs.json
 cd ../runner && cargo test               # runs build/perc_governance.so in LiteSVM
 ```
 
+Reproduced 28 Dec 2026: that recipe produced `build/perc_governance.so` at 13,312 bytes with SHA-256
+`3ca15c2a2155d8e30ce5e699079460bdc5edb376e9006f0afc22228110ab57d3` — the fingerprint `programs.json` records —
+and `cargo test` ran those bytes in LiteSVM with all four stories passing. The compiled entry point is
+`PercChain.dispatch`, whose table imports `OpenRealm`, `Propose`, `Observe` and `Finalize` only: the pinned
+`PercolatorReader` is not reachable from it, so the bytes that run still read the stand-in `PGMK` market.
+
 ## Chosen market integration (27 Dec 2026)
 
 The owner chose **Toly's Lean Percolator Core markets** for both conditional sides.
@@ -72,8 +78,9 @@ The pinned local source is `f13fe87c8ec181dae717e2c262d80cbbc3b2a324`.
 market/program/DEX/oracle identity, freshness, and exact price preservation. Twelve executable Lean examples
 cover success, expiry, future timestamps, zero/oversized marks, wrong keys/owners/oracles/DEX, inactive status,
 wrong length, and the market's own shorter freshness limit.
-`onchain/PercChain/PercolatorReader.lean` implements a typed view of the actual 456-byte `MKTP` Core record;
-Lean checks its field offsets against the inspected upstream layout. This is a **candidate reader**, not a handler
+`onchain/PercChain/PercolatorReader.lean` implements a typed view of the deployed engine's 464-byte `MKTP` Core record;
+Lean checks its field offsets against the inspected upstream layout, and `src/test/perc-governance-layout.test.ts`
+binds them to the vendored engine client. This is a **candidate reader**, not a handler
 installed in the compiled dispatch. Keys in its numeric model must eventually be supplied by authenticated
 account comparisons, never by the instruction caller. No new compiled artifact is claimed.
 
@@ -92,7 +99,7 @@ without a separately proved common normalization. No normalization is silently s
 | `PercGov/Connected.lean` | the join. A reading counts only when both markets of the pair are admitted by `PercolatorPrice.read` in the same slot, and then the proposal takes exactly the two marks (`reading_exact`, `one_bad_market_refuses`, `two_markets`, `reading_in_range`). The pair takes its outcome only from the decided proposal (`settle_follows_decision`, `open_settles_nothing`, `settled_once`); an unread proposal fails and pays the fail side (`unread_pays_fail_side`); after the decision every account can be paid (`decided_then_paid`) |
 | `PercGov/ConnectedMachine.lean` | the joined reading in 64-bit words, proved to admit exactly what the rules admit (`admits_spec`) and to be the rules' step (`observeMarkets_rep`) |
 | `onchain/PercChain/PercolatorReader.lean` | the `Pair` record (216 bytes) that names a proposal, its two Lean Percolator markets, their program, exchange, price key and age limit |
-| `onchain/PercChain/ObserveCore.lean` | a **candidate** for op 4 that reads the pair record and the two 456-byte Core markets and checks them with `Mark64.admits`. It type-checks as a declared handler. It is **not** in the table of handlers and not in the compiled program |
+| `onchain/PercChain/ObserveCore.lean` | a **candidate** for op 4 that reads the pair record and the two 464-byte Core markets and checks them with `Mark64.admits`. It type-checks as a declared handler. It is **not** in the table of handlers and not in the compiled program |
 
 What this does **not** give yet:
 
