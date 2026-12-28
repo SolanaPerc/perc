@@ -84,15 +84,21 @@ export function percBurnProblem(s: { enabled: boolean; real: boolean; lamports: 
   return null;
 }
 
-export type PercBurnStep = { kind: "burn"; units: bigint } | { kind: "buy"; units: bigint } | { kind: "claim"; market: string; units: bigint };
+/** `perc` marks a claim from a market margined in PERC itself: its fees arrive as PERC and are burned without a purchase. */
+export type PercBurnStep = { kind: "burn"; units: bigint } | { kind: "buy"; units: bigint } | { kind: "claim"; market: string; units: bigint; perc?: boolean };
+/** The smallest PERC claim worth a transaction. */
+export const PERC_BURN_MIN_PERC = 10_000_000_000n;
 /**
  * The one thing the runner does next, read from what the chain holds: PERC in the wallet is burned first, then USDC
  * in the wallet buys PERC, then the fullest burn market is claimed. Null when nothing is worth a transaction.
  */
-export function percBurnNext(s: { perc: bigint; usdc: bigint; markets: readonly { market: string; accrued: bigint }[] }): PercBurnStep | null {
+export function percBurnNext(s: { perc: bigint; usdc: bigint; markets: readonly { market: string; accrued: bigint; perc?: boolean }[] }): PercBurnStep | null {
   if (s.perc > 0n) return { kind: "burn", units: s.perc };
   if (s.usdc >= PERC_BURN_MIN_UNITS) return { kind: "buy", units: s.usdc > PERC_BURN_MAX_BUY ? PERC_BURN_MAX_BUY : s.usdc };
-  const best = [...s.markets].sort((a, b) => (b.accrued > a.accrued ? 1 : b.accrued < a.accrued ? -1 : 0))[0];
+  const fullest = (list: typeof s.markets) => [...list].sort((a, b) => (b.accrued > a.accrued ? 1 : b.accrued < a.accrued ? -1 : 0))[0];
+  const own = fullest(s.markets.filter((m) => m.perc));
+  if (own && own.accrued >= PERC_BURN_MIN_PERC) return { kind: "claim", market: own.market, units: own.accrued, perc: true };
+  const best = [...s.markets.filter((m) => !m.perc)].sort((a, b) => (b.accrued > a.accrued ? 1 : b.accrued < a.accrued ? -1 : 0))[0];
   return best && best.accrued >= PERC_BURN_MIN_UNITS ? { kind: "claim", market: best.market, units: best.accrued } : null;
 }
 
@@ -118,6 +124,7 @@ export type PercBurnHoldings = { lamports: bigint; usdc: bigint; perc: bigint };
 export function percBurnMoveProblem(step: PercBurnStep, before: PercBurnHoldings, after: PercBurnHoldings, o: { atLeast?: bigint; newAccounts?: number } = {}): string | null {
   const spent = before.lamports - after.lamports;
   if (spent > PERC_BURN_MAX_FEE + BigInt(o.newAccounts ?? 0) * PERC_BURN_ACCOUNT_RENT) return "The transaction would cost the burn wallet more SOL than network fees.";
+  if (step.kind === "claim" && step.perc) return after.perc - before.perc === step.units && after.usdc === before.usdc ? null : "The claim would not bring exactly the market's fees.";
   if (step.kind === "claim") return after.usdc - before.usdc === step.units && after.perc === before.perc ? null : "The claim would not bring exactly the market's fees.";
   if (step.kind === "buy") {
     if (before.usdc - after.usdc !== step.units) return "The purchase would not spend exactly the fees.";

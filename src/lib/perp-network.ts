@@ -27,8 +27,23 @@ export const PERC_NETS = {
   },
 } as const;
 export type PercNetId = keyof typeof PERC_NETS;
+/** The PERC coin: six decimals, the classic token program, nobody can mint or freeze it (read from Solana 27 Dec 2026). */
+export const PERC_MARGIN_PERC = "2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc";
 export const PERC_NET_ID: PercNetId = "mainnet";
 export const PERC_NET: (typeof PERC_NETS)[PercNetId] = PERC_NETS[PERC_NET_ID];
+
+/**
+ * The coins a market can be margined in. A launcher picks one; it is fixed in the market's exchange for good, and the
+ * market's pool, deposits, fees, profits and losses are all counted in it. In a PERC-margined market the price number
+ * is the same feed, so a position gains and loses the coin's percentage move, paid in PERC.
+ */
+export type PercMargin = { coin: string; name: string; freezable: boolean; poolSizes: readonly bigint[] };
+export const PERC_MARGINS: readonly PercMargin[] = [
+  { coin: PERC_NET.coin, name: PERC_NET.coinName, freezable: PERC_NET.coinFreezable, poolSizes: PERC_NET.poolSizes },
+  ...(PERC_NET.real ? [{ coin: PERC_MARGIN_PERC, name: "PERC", freezable: false, poolSizes: [1_000_000n * USD, 10_000_000n * USD, 100_000_000n * USD] }] : []),
+];
+export const percMargin = (coin: string): PercMargin | null => PERC_MARGINS.find((m) => m.coin === coin) ?? null;
+export const percMarginName = (coin: string): string => percMargin(coin)?.name ?? "coins";
 
 /** A page on a public explorer for an address or a transaction on the chosen network. */
 export const percExplorer = (net: PercNetId, address: string, kind: "address" | "tx" = "address") =>

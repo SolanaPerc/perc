@@ -6,6 +6,7 @@
  * the site, so the burn is run by PERC, not locked on chain.
  */
 import { z } from "zod";
+import { percFuelSchema } from "./perc-fuel";
 
 /** The pump fee wallet, derived from the sealed mainnet seed with `PERC_PUMP_TAG`. Public address only. */
 export const PERC_PUMP_FEE_WALLET = "FRSMefEiyVicsqrnh2JMGDf2soivjknXgr9YQQCivaTh";
@@ -46,6 +47,7 @@ export const percCoinSchema = z.object({
   telegram: link(["t.me"]),
   website: link(null),
   image: z.string().min(100, "Add a picture.").max(Math.ceil(PERC_PUMP_PICTURE_BYTES * 1.37), "The picture is too large."),
+  fuel: percFuelSchema.optional(),
 });
 export type PercCoinInput = z.infer<typeof percCoinSchema>;
 
@@ -77,3 +79,28 @@ export function percCoinProblem(s: { failed: boolean; signers: readonly string[]
 }
 
 export const percSol = (lamports: bigint | string | number) => { const n = Number(BigInt(lamports)) / 1e9; return n >= 100 ? n.toFixed(1) : n >= 1 ? n.toFixed(2) : n.toFixed(4); };
+
+// ---------------------------------------------------------------- the launcher's first buy
+/** Every coin launch includes the launcher's own first buy of about this much SOL, right after the coin is created. */
+export const PERC_FIRST_BUY_LAMPORTS = 10_000_000n;
+/** The most the first buy may cost when others buy in between: twice the amount. */
+export const PERC_FIRST_BUY_MAX_LAMPORTS = 20_000_000n;
+const PUMP_BUY = [0x66, 0x06, 0x3d, 0x12, 0x01, 0xda, 0xeb, 0xea];
+/** The coins bought and the most SOL spent by a pump.fun buy instruction, or null when the bytes are not one. */
+export function percPumpBuyRead(data: Uint8Array): { tokens: bigint; maxLamports: bigint } | null {
+  if (data.length < 24 || !PUMP_BUY.every((b, i) => data[i] === b)) return null;
+  const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  return { tokens: v.getBigUint64(8, true), maxLamports: v.getBigUint64(16, true) };
+}
+/**
+ * Why a prepared first-buy transaction is not one the wallet should sign, or null: it may only set its compute budget,
+ * open the buyer's own token account and make one pump.fun buy that costs at most `PERC_FIRST_BUY_MAX_LAMPORTS`.
+ */
+export function percFirstBuyProblem(steps: readonly { program: string; data: Uint8Array }[]): string | null {
+  const allowed = ["ComputeBudget111111111111111111111111111111", "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL", PERC_PUMP_PROGRAM], bad = "The prepared first buy was not the one asked for. Nothing was sent.";
+  if (steps.some((s) => !allowed.includes(s.program))) return bad;
+  const buys = steps.filter((s) => s.program === PERC_PUMP_PROGRAM);
+  const buy = buys.length === 1 ? percPumpBuyRead(buys[0]!.data) : null;
+  return buy && buy.tokens > 0n && buy.maxLamports > 0n && buy.maxLamports <= PERC_FIRST_BUY_MAX_LAMPORTS ? null : bad;
+}
+

@@ -3,7 +3,7 @@
  * Account layouts are the Percolator engine's (`programs/pumpfolio-perps/client/lean`), checked against its own
  * parsers in `src/test/perp-trade.test.ts`. Transactions are built in `perp-trade-tx.ts`.
  */
-import { PERC_NET, percPoolParts } from "./perp-network";
+import { PERC_NET, percMargin, percPoolParts } from "./perp-network";
 
 export const PERC_ADAPTER: string = PERC_NET.adapter;
 export const PERC_MATCHER: string = PERC_NET.matcher;
@@ -16,9 +16,10 @@ const UNIT = 1_000_000n;
 
 /**
  * Coins with a Pyth price account on Solana (BTC, ETH and SOL at the same address on devnet and mainnet, read on both
- * 27 Dec 2026). Only these can be traded, and only while the account is fresh. JUP, JTO and PYTH were added after
+ * 27 Dec 2026). These Pyth coins can be traded only while their account is fresh; custom-feed coin markets use their own slot-based check. JUP, JTO and PYTH were added after
  * `scripts/perc-mainnet/scan-feeds.ts` read about 70 top coins on mainnet: these were the ones whose price was under a
  * minute old. Most other top coins have no account or one that stopped months ago, and the site cannot refresh one.
+ * Custom-feed coin markets are checked separately by their own price account.
  */
 export const PERC_FEEDS = [
   { symbol: "BTC", name: "Bitcoin", feed: "4cSM2e6rvbGQUFiJbqytoVMi5GgghSMr8LwVrT9VPSPo", feedId: "e62df6c8b4a85fe1a67db44dc12de5db330f7ac66b72dc658afedf0f4a415b43" },
@@ -27,6 +28,8 @@ export const PERC_FEEDS = [
   { symbol: "JUP", name: "Jupiter", feed: "7dbob1psH1iZBS7qPsm3Kwbf5DzSXK8Jyg31CTgTnxH5", feedId: "0a0408d619e9380abad35060f9192039ed5042fa6f82301d0e48bb52be830996" },
   { symbol: "JTO", name: "Jito", feed: "7ajR2zA4MGMMTqRAVjghTKqPPn4kbrj3pYkAVRVwTGzP", feedId: "b43660a5f790c69354b0729a5ef9d50d68f1df92107540210b9cccba1f947cc2" },
   { symbol: "PYTH", name: "Pyth Network", feed: "8vjchtMuJNY4oFQdTi8yCe6mhCaNBFaUbktT482TpLPS", feedId: "0bbf28e9a841a1cc788f6a361b17ca072d0ea3098a1e5df1c3922d06719579ff" },
+  // Gold: read by `scripts/perc-mainnet/scan-metals.ts` on 27 Dec 2026, 21 seconds old. Silver's account had stopped months earlier and copper has none, so neither is offered. The gold price pauses when its market is closed (weekends).
+  { symbol: "XAU", name: "Gold", feed: "2uPQGpm8X4ZkxMHxrAW1QuhXcse1AHEgPih6Xp9NuEWW", feedId: "765d2ba906dbc32ca17cc11f5310a89e9ee1f6420508c63861f2f8ba4ee34bb2" },
 ] as const;
 export type PercFeed = (typeof PERC_FEEDS)[number];
 export const percFeed = (symbol: string): PercFeed | undefined => PERC_FEEDS.find((f) => f.symbol === symbol);
@@ -202,20 +205,22 @@ export function percRefusalCode(error: unknown): number | null {
 export type PercChainAccount = { owner: string; data: Uint8Array } | null;
 /**
  * Why a market's pool cannot be listed as tradable, or null. Everything is read from the accounts on chain: the
- * market is priced only by the Pyth feed of its own ticker, the pool belongs to the market's launcher, and the pool's
+ * major market is priced only by the Pyth feed of its own ticker, or a custom market by its supplied custom feed; the pool belongs to the market's launcher, and the pool's
  * rules quote for that pool and that market from the same feed. `priceAuthority` and `pool` are derived by the caller
  * from `cfg` and from the launcher.
  */
 // A price link with a second (quote) feed or a hybrid price (flag bits 1 and 8) is refused: the price would not be the ticker's feed alone.
 export function percPoolProblem(p: { engine: string; market: string; dex: string; launcher: string; /** The key the market pays its fees to when that is not the launcher (a burn market). */ feesTo?: string; coin: string; symbol: string; cfg: string; rules: string; pool: string; priceAuthority: string;
+  feed?: { symbol: string; feed: string; custom?: unknown };
   accounts: { market: PercChainAccount; cfg: PercChainAccount; rules: PercChainAccount; pool: PercChainAccount } }): string | null {
-  const feed = percFeed(p.symbol), a = p.accounts;
+  const pyth = p.feed ? null : percFeed(p.symbol), feed = p.feed ?? pyth, a = p.accounts;
   if (!feed) return `${p.symbol} has no live price feed on ${PERC_NET.name}, so it cannot be traded.`;
-  if (p.coin !== PERC_TEST_COIN) return `This market is not margined in ${PERC_NET.coinName}.`;
+  if (!percMargin(p.coin)) return `This market is not margined in a coin ${PERC_NET.name} markets here accept.`;
   const market = a.market?.owner === p.engine ? percReadMarket(a.market.data) : null;
   if (!market || market.dex !== p.dex || market.launcher !== (p.feesTo ?? p.launcher)) return `The market was not found on ${PERC_NET.name}.`;
   const link = a.cfg?.owner === PERC_ADAPTER ? percReadPriceLink(a.cfg.data) : null;
-  if (!link || link.market !== p.market || link.feed !== feed.feed || link.feedId !== feed.feedId || link.feedType !== 1 || (link.flags & 9) !== 0 || market.oracleAuth !== p.priceAuthority) return `The market is not priced by the ${p.symbol} price feed.`;
+  const feedOk = pyth ? link?.feedId === pyth.feedId && link.feedType === 1 : link?.feedType === 0;
+  if (!link || link.market !== p.market || link.feed !== feed.feed || !feedOk || (link.flags & 9) !== 0 || market.oracleAuth !== p.priceAuthority) return `The market is not priced by the ${p.symbol} price feed.`;
   const rules = a.rules?.owner === PERC_MATCHER ? percReadPoolRules(a.rules.data) : null;
   if (!rules || rules.pool !== p.pool || rules.dex !== p.dex || rules.marketId !== market.marketId || rules.feed !== feed.feed) return "The pool's rules do not belong to this market.";
   const pool = a.pool?.owner === p.engine ? percReadPortfolio(a.pool.data) : null;

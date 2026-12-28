@@ -98,10 +98,16 @@ describe("PERC pool listing", () => {
   const good = () => ({ engine: k.engine, market: k.market, dex: k.dex, launcher: k.launcher, coin: PERC_TEST_COIN, symbol: "SOL", cfg: k.cfg, rules: k.rules, pool: k.pool, priceAuthority: k.priceAuthority,
     accounts: { market: raw("market"), cfg: raw("cfg"), rules: raw("rules"), pool: raw("pool") } });
   it("lists a pool whose market, price link, rules and pool account all agree on chain", () => { expect(percPoolProblem(good())).toBeNull(); });
+  it("accepts a custom coin feed even when its ticker is SOL", () => {
+    const feed = Keypair.generate().publicKey, cfg = raw("cfg"), rules = raw("rules");
+    const cfgData = Uint8Array.from(cfg.data), rulesData = Uint8Array.from(rules.data);
+    cfgData[5] = 0; cfgData.set(feed.toBytes(), 72); rulesData.set(feed.toBytes(), 424);
+    expect(percPoolProblem({ ...good(), feed: { symbol: "SOL", feed: feed.toBase58(), custom: { slots: 150n } }, accounts: { ...good().accounts, cfg: { ...cfg, data: cfgData }, rules: { ...rules, data: rulesData } } })).toBeNull();
+  });
   it("refuses a ticker priced by another coin's feed, so a market named BTC cannot follow SOL", () => { expect(percPoolProblem({ ...good(), symbol: "BTC" })).toMatch(/BTC price feed/); });
   it("refuses a coin with no live feed, another margin coin, someone else's pool, and accounts owned by another program", () => {
     expect(percPoolProblem({ ...good(), symbol: "HYPE" })).toMatch(/no live price feed/);
-    expect(percPoolProblem({ ...good(), coin: k.dex })).toMatch(/not margined in USDC/);
+    expect(percPoolProblem({ ...good(), coin: k.dex })).toMatch(/not margined in a coin/);
     expect(percPoolProblem({ ...good(), launcher: k.traderWallet })).not.toBeNull();
     expect(percPoolProblem({ ...good(), accounts: { ...good().accounts, pool: raw("trader") } })).toMatch(/not open to traders/);
     expect(percPoolProblem({ ...good(), accounts: { ...good().accounts, rules: { ...raw("rules"), owner: k.engine } } })).toMatch(/rules/);

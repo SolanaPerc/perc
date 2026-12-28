@@ -89,6 +89,18 @@ A market's trade fee (0%, 0.1%, 0.3% or 1%) and the one key that may claim it ar
 
 `perp-fees.ts` holds the rules of the burn: what the runner does next, which swap quote it accepts and how its balances may move in a rehearsed transaction. `perp-burn-tx.ts` builds the claim and the burn. The runner that signs them is a hosted service and is not in this repository; the burn wallet's key is held by the site, so the fee destination is fixed on chain while the purchase and burn are not an on-chain lock. The path has passed end to end on a private copy of Solana with the mainnet engine builds; it has not run on mainnet.
 
+### Margin coin
+
+A market is margined in one coin, fixed at launch: USDC, or PERC (`2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc`, 6 decimals, no mint or freeze authority). `perp-network.ts` lists the accepted coins and pool sizes; `perp-trade.ts` refuses a pool in any other coin. Fees of a PERC-margined burn market are burned as they are, with no swap.
+
+### Coin markets
+
+`perc-meme.ts` holds the rules for markets on coins without a Pyth feed: the price read from a pump.fun curve or, for listed pool coins, from an Orca pool against USDC (`percWhirlpoolPrice`), and the lot size per unit.
+
+### Coins launched on Meteora
+
+A coin launched from the site on a Meteora curve trades against PERC. Its curve names the coin's own wallet as fee claimer, with the creator's share at zero and the migrated liquidity locked; `percMeteoraProblem` in `perc-meteora.ts` checks this from chain accounts before a coin is listed. The fees arrive as PERC and are never swapped: `percFuelPercNext` in `perc-fuel.ts` chooses the single next step, either a burn or margin for a position on a PERC-margined market. Every launch includes the launcher's own first buy, delivered to the launcher's wallet; `percFirstBuyProblem` in `perc-pump.ts` limits what that transaction may contain.
+
 ### pump.fun coins
 
 Coins launched from the site on pump.fun name `FRSMefEiyVicsqrnh2JMGDf2soivjknXgr9YQQCivaTh` as their creator, so pump.fun pays their creator fees to that wallet. Its runner does three things: collects the fees into the wallet itself, swaps the SOL above a 0.02 SOL reserve for PERC, and burns the PERC.

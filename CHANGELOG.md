@@ -11,6 +11,11 @@ Notable changes to the public client. Dates are UTC.
 - `scripts/verify-programs.sh` and `perc-verify.ts`: read-only check that the deployed programs match their fingerprints and have no upgrade authority.
 - `docs/trust.md`: trust assumptions, keys held by the hosted site, and measured leverage.
 - pump.fun fee burn: rules (`perc-pump-burn.ts`), the simulate-then-sign pass (`perc-pump-burn.server.ts`) and coin launch checks (`perc-pump.ts`), with tests.
+- Markets can be margined in PERC as well as USDC; pool sizes and the accepted coins live in `perp-network.ts`.
+- Gold (XAU) joins the priced markets through its Pyth feed.
+- Coin markets: prices read from a pump.fun curve or a listed Orca pool (`perc-meme.ts`).
+- Coins launched on Meteora pay their fees to the coin's own wallet, burned or used as margin (`perc-meteora.ts`, `perc-fuel.ts`).
+- Every coin launch includes the launcher's first buy, limited by `percFirstBuyProblem`.
 
 ### Changed
 - 500x is no longer an offered leverage: measured on a private chain with the mainnet programs, no order fills on a 500x market.
