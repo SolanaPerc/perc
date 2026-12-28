@@ -240,3 +240,11 @@ export function percPoolProblem(p: { engine: string; market: string; dex: string
   if (!pool || pool.owner !== p.launcher || pool.dex !== p.dex || pool.matcher !== p.rules) return "The launcher's pool is not open to traders.";
   return null;
 }
+
+/**
+ * Where the pool starts quoting each side from a feed price: the base spread above it for a buy, below it for a sell.
+ * The engine widens this as the pool's own position grows, so these are the best prices, not a promise.
+ */
+export function percPoolQuote(feed: bigint, spreadBps: bigint): { buy: bigint; sell: bigint } {
+  return { buy: feed + (feed * spreadBps + 9_999n) / 10_000n, sell: feed - (feed * spreadBps) / 10_000n };
+}
