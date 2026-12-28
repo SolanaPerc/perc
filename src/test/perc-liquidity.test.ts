@@ -1,0 +1,11 @@
+import { describe, expect, it } from "vitest";
+import { percLiquidityMarketProblem, percLiquidityRequestSchema } from "@/lib/perc-liquidity";
+
+const valid = { id: "00000000-0000-4000-8000-000000000001", wallet: "2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc", contact: "@holder", market: "", currency: "PERC" as const, amount: "10000", message: "", acceptsRisks: true, trap: "" };
+describe("liquidity access requests", () => {
+  it("accepts a request with contact details without requiring a deposit or signature", () => { expect(percLiquidityRequestSchema.safeParse(valid).success).toBe(true); expect(percLiquidityRequestSchema.safeParse({ ...valid, contact: "holder@example.com" }).success).toBe(true); });
+  it("requires a valid wallet and contact, not a key or arbitrary contact link", () => { for (const change of [{ wallet: "bad" }, { contact: "https://example.com" }, { contact: "@waytoolonghandleforx" }]) expect(percLiquidityRequestSchema.safeParse({ ...valid, ...change }).success).toBe(false); });
+  it("requires a positive bounded amount and risk acknowledgement", () => { for (const amount of ["0", "-1", "1e6", "1.1234567", "1000000000000"]) expect(percLiquidityRequestSchema.safeParse({ ...valid, amount }).success).toBe(false); expect(percLiquidityRequestSchema.safeParse({ ...valid, acceptsRisks: false }).success).toBe(false); });
+  it("bounds messages and accepts only the two offered currencies", () => { expect(percLiquidityRequestSchema.safeParse({ ...valid, message: "a".repeat(1001) }).success).toBe(false); expect(percLiquidityRequestSchema.safeParse({ ...valid, currency: "SOL" }).success).toBe(false); });
+  it("accepts future-pool interest but refuses missing pools or a mismatched currency", () => { expect(percLiquidityMarketProblem(valid, null, "PERC_MINT")).toBeNull(); const selected = { ...valid, market: valid.wallet }; expect(percLiquidityMarketProblem(selected, null, "PERC_MINT")).toMatch(/verified pool/); expect(percLiquidityMarketProblem(selected, { coin: "USDC_MINT", pool: "POOL" }, "PERC_MINT")).toMatch(/currency/); expect(percLiquidityMarketProblem(selected, { coin: "PERC_MINT", pool: "POOL" }, "PERC_MINT")).toBeNull(); });
+});
