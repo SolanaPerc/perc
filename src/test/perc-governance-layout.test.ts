@@ -52,3 +52,42 @@ describe("the Lean governance program reads the market layout the engine writes"
     expect(reader).toContain(PERC_ENGINE_SOURCE.revision);
   });
 });
+
+// The proposal record is the one thing the engine's Incentives module reads from a governance program, so its
+// offsets come from the engine's own source at the deployed revision, kept in a fixture rather than fetched.
+const gov = JSON.parse(readFileSync(new URL("./fixtures/perc-gov-proposal.json", import.meta.url), "utf8")) as {
+  revision: string;
+  size: number;
+  magic: string;
+  fields: Record<string, number>;
+  passedVocabulary: Record<string, string>;
+};
+const layout = lean("../../programs/perc-governance/onchain/PercChain/Layout.lean");
+const propBody = /svm_struct Proposal where\n([\s\S]*?)\n\n/.exec(layout)?.[1] ?? "";
+const propFields = [...propBody.matchAll(/^\s+(\w+)\s*:\s*(\w+)\s+@\s+(\d+)\s*$/gm)]
+  .map((m) => ({ name: m[1]!, type: m[2]!, off: Number(m[3]!) }));
+const propOffsetOf = (name: string) => propFields.find((f) => f.name === name)?.off;
+
+describe("the Lean governance program's proposal record matches the engine's", () => {
+  it("carries every field the engine's Incentives module reads, at the engine's offset", () => {
+    for (const [name, off] of Object.entries(gov.fields)) expect(propOffsetOf(name), name).toBe(off);
+  });
+
+  it("is the size the engine's Incentives module requires", () => {
+    expect(Math.max(...propFields.map((f) => f.off + width(f.type)))).toBe(gov.size);
+  });
+
+  it("opens with the engine's own magic", () => {
+    expect(layout).toContain(`PROP_MAGIC     : UInt32 := ${gov.magic}`);
+  });
+
+  it("pins the record to the revision whose bytes are deployed", () => {
+    expect(gov.revision).toBe(PERC_ENGINE_SOURCE.revision);
+  });
+
+  it("writes a passed value the engine's own vocabulary does not contain", () => {
+    const machine = lean("../../programs/perc-governance/PercGov/Machine.lean");
+    expect(machine).toContain("then 1 else 3");
+    expect(Object.keys(gov.passedVocabulary)).not.toContain("3");
+  });
+});

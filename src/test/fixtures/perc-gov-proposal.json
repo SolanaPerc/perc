@@ -1,0 +1,25 @@
+{
+  "source": "aeyakovenko/percolator-lean",
+  "revision": "a0f07682dd3add187260e7fa8e16fa7c1adcffb2",
+  "file": "Percolator/GovernanceModule.lean",
+  "lines": "95-110",
+  "note": "Read from the revision whose bytes are deployed on mainnet. The engine's own comment on this struct says: 'This is the canonical layout that IncentivesModule reads directly.'",
+  "size": 144,
+  "magic": "0x50525647",
+  "passedVocabulary": { "0": "open", "1": "passed", "2": "vetoed" },
+  "actionKindVocabulary": { "0": "AddTarget", "1": "SetTargetWeight", "2": "SetMintRateBps", "3": "VetoProposal" },
+  "fields": {
+    "magic": 0,
+    "passed": 4,
+    "actionKind": 5,
+    "targetKind": 6,
+    "realm": 8,
+    "proposalId": 40,
+    "targetKey": 48,
+    "receiptProgram": 80,
+    "newValue": 112,
+    "votingEndSlot": 120,
+    "snapshotSupply": 128,
+    "yesVotes": 136
+  }
+}
