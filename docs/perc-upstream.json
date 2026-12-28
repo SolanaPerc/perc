@@ -1,0 +1,632 @@
+{
+  "generatedAt": "2026-12-28T07:13:48.379Z",
+  "upstream": "aeyakovenko/percolator-lean",
+  "deployedRevision": "a0f07682dd3add187260e7fa8e16fa7c1adcffb2",
+  "deployedRevisionDate": "2026-12-18",
+  "upstreamHead": {
+    "sha": "26b0e06d26e6dd5a732229a7dab22d486603645c",
+    "date": "2026-12-27T14:16:15Z"
+  },
+  "commitsBehind": 2106,
+  "commitsWithDeployedAreaTitle": 624,
+  "watchList": {
+    "rule": "Title names an area PERC's programs were built from and contains a fix-like word. Titles only; diffs not read.",
+    "count": 54,
+    "reviewedLineByLine": 0,
+    "commits": [
+      {
+        "sha": "1eb77f724f5f28374634e9428c2bec110a9d423e",
+        "date": "2026-12-27T06:30:54Z",
+        "title": "Core: the offer loops advance with AccountView.nextPassed, which checks the account address first (lean-svm#173)",
+        "area": "core"
+      },
+      {
+        "sha": "cbd0b939abc76858a00c3c3f0d3b90ae48f8890e",
+        "date": "2026-12-24T13:32:17Z",
+        "title": "Core examples: three owners leave after the crash, two of them to one account (#428)",
+        "area": "coreexamples"
+      },
+      {
+        "sha": "ce7c2e3465c5d56fbfe47c92df367d15e9ca9bcc",
+        "date": "2026-12-24T09:12:11Z",
+        "title": "Oracle adapter: refuse a crank that cannot move the mark (percolator-lean#405, percolator-lean#415)",
+        "area": "oracleadapter"
+      },
+      {
+        "sha": "cd29021e6f1f6260aa4fdbd5d1739fc099edfe55",
+        "date": "2026-12-24T06:13:09Z",
+        "title": "Core: one history on which the premises of Headline, Never, Exit and Program hold together (#386)",
+        "area": "core"
+      },
+      {
+        "sha": "76b85736e70d4c232a772848af3133e2a587cf12",
+        "date": "2026-12-24T05:48:08Z",
+        "title": "Oracles: one example each for a used, an after-hours and a refused feed (#386)",
+        "area": "oracles"
+      },
+      {
+        "sha": "584c768a936d98465e511a09f90e1bc480ea7b89",
+        "date": "2026-12-24T05:29:05Z",
+        "title": "Core: an unused name, which the gate refuses",
+        "area": "core"
+      },
+      {
+        "sha": "ebba6589a93813cab39cfa1728f709e7913f348c",
+        "date": "2026-12-24T04:06:20Z",
+        "title": "Core: takeover examples use the trade fixtures; theorem where the other pages have it; counts",
+        "area": "core"
+      },
+      {
+        "sha": "0d7b195eaf0929a7ff14842d383050f11ebfbd32",
+        "date": "2026-12-24T01:54:50Z",
+        "title": "Core: the never page says the markets count exactly what the portfolios hold, in every history (#386)",
+        "area": "core"
+      },
+      {
+        "sha": "b620865fd7a7251eb60240c85fc6762a102a9173",
+        "date": "2026-12-24T01:08:11Z",
+        "title": "Core: Op 23 proofs that were never built: premises and the token condition as the page has them (#386)",
+        "area": "core"
+      },
+      {
+        "sha": "adf5f03fd89a04893f6d2578910800949c6a5063",
+        "date": "2026-12-23T22:59:19Z",
+        "title": "Core: what the handlers of Op 11, 23 and 15 show the table, and from it Never 6 and headline 1a (#270, #386)",
+        "area": "core"
+      },
+      {
+        "sha": "84e38850f2aff3fbf7c733692a9a458b86fd6930",
+        "date": "2026-12-23T22:48:50Z",
+        "title": "Core: an accepted Op 11 is Done, and both owners signed (#386)",
+        "area": "core"
+      },
+      {
+        "sha": "acec6287190029ec6d64860a52c51090d1b376d7",
+        "date": "2026-12-23T22:28:26Z",
+        "title": "Core: a trade and a takeover keep every market with its rules, keys and status (Never 2 for Op 11, 23, 15) (#270, #386)",
+        "area": "core"
+      },
+      {
+        "sha": "3a28ea0932bc14dbeee7d08a72c9e7c7e792015c",
+        "date": "2026-12-23T22:27:37Z",
+        "title": "Core: a trade and a takeover lend within the limit and move no price (Never 7 and 8 for Op 11, 23, 15) (#270, #386)",
+        "area": "core"
+      },
+      {
+        "sha": "6fb8787ab87bc82305f4a1a6a0a5f88531642562",
+        "date": "2026-12-23T22:07:14Z",
+        "title": "Core: the matcher's account is looked at by owner before the call only; Done.stranger is about the answer marker (#386)",
+        "area": "core"
+      },
+      {
+        "sha": "f4b376d0c7de2168f28a4b844f9c09376938d5ee",
+        "date": "2026-12-23T22:02:33Z",
+        "title": "core: whole refuses a credit sum above 2^64, as the program does; it always fits",
+        "area": "core"
+      },
+      {
+        "sha": "69f57982afa893f32ac1ec86fbed6356fc9d39c3",
+        "date": "2026-12-23T21:54:47Z",
+        "title": "Core: a market's liquidation fee is at most its maintenance margin, in Sane (#270, #386)",
+        "area": "core"
+      },
+      {
+        "sha": "2c5afb1ed7c8e59747c2f125662537296bf82fee",
+        "date": "2026-12-23T21:46:00Z",
+        "title": "Core: only the owner takes money out and names a matcher, never 3, for every row, a trade and a takeover (#270, #386)",
+        "area": "core"
+      },
+      {
+        "sha": "45f3f48f23668e06ef8d8251189d272ee7af34a9",
+        "date": "2026-12-23T21:45:23Z",
+        "title": "Core: an allowed takeover is never refused by the calculation: the numbers of sentence 2 (#270, #386)",
+        "area": "core"
+      },
+      {
+        "sha": "03da7ff88156d22ad040f07a30842d11ad061285",
+        "date": "2026-12-23T21:43:25Z",
+        "title": "Core: the matcher's answer is its data; owner and lamports are checked before the call (#386)",
+        "area": "core"
+      },
+      {
+        "sha": "6d865c84262b845ebf85bfb878ee3fc45667ea97",
+        "date": "2026-12-23T21:28:52Z",
+        "title": "Core: the never page says that only sentence 3 is open",
+        "area": "core"
+      },
+      {
+        "sha": "674c06ec48d5468ad46e2fea6366068cacf0372f",
+        "date": "2026-12-23T21:25:14Z",
+        "title": "Core: two DEXes are apart, and a vault falls only for its signers",
+        "area": "core"
+      },
+      {
+        "sha": "245c9e45b9577e0f2c85c2b9851240b440b873f0",
+        "date": "2026-12-23T21:17:28Z",
+        "title": "core: two traders who can trade never need more than 16 markets passed",
+        "area": "core"
+      },
+      {
+        "sha": "f3a7e46637ab2c399ecc52d91389c94b58af5ad2",
+        "date": "2026-12-23T21:16:33Z",
+        "title": "core: CanTrade as in the sentences (count and margin bounds); an only-reduce order never opens",
+        "area": "core"
+      },
+      {
+        "sha": "ebade4a1e76873aebe828afe637b01b2f053f651",
+        "date": "2026-12-23T20:38:39Z",
+        "title": "core: never sentence 7, a market lends only up to its limit, for every operation of the table (lean-svm#386)",
+        "area": "core"
+      },
+      {
+        "sha": "2bc83c62dc1c12c3f8ab97a05cae408cde8fcf11",
+        "date": "2026-12-23T20:27:19Z",
+        "title": "core: the margin windows cannot be longer, one slot more is not covered",
+        "area": "core"
+      },
+      {
+        "sha": "dbd1563e28416e785a2f9a88249b1b8e84cb5875",
+        "date": "2026-12-23T20:26:26Z",
+        "title": "core: never 2a to 2d stated without assumptions; import the trade sentence files (lean-svm#386)",
+        "area": "core"
+      },
+      {
+        "sha": "4368e68935ab8c66f33cdaee173c62450a05cc95",
+        "date": "2026-12-23T20:01:21Z",
+        "title": "core: never sentence 2d, a market stays until it has ended, from MarketOpStep (lean-svm#386)",
+        "area": "core"
+      },
+      {
+        "sha": "5d4e621f938862f164e32d1dd15af7bec06d4bb2",
+        "date": "2026-12-23T19:59:29Z",
+        "title": "core: never sentence 5, what the program records rises by at most the tokens that arrived (lean-svm#386)",
+        "area": "core"
+      },
+      {
+        "sha": "118c1b69be3e7f55840d2aa495854383920ecd30",
+        "date": "2026-12-23T19:48:02Z",
+        "title": "core: every payment, owner operation, new market, resolve and claim keeps the DEX sane along a history (#386)",
+        "area": "core"
+      },
+      {
+        "sha": "45e1268989f0b1823c93a164f5e4fd1d6063af9e",
+        "date": "2026-12-23T19:30:52Z",
+        "title": "core: every operation but refresh and liquidate keeps ExactCounts in histories",
+        "area": "core"
+      },
+      {
+        "sha": "ee02e38206368fcf65e722ec7e9ee76d1a6efb80",
+        "date": "2026-12-23T19:19:57Z",
+        "title": "core: Limits says lent insurance and pool are never both nonzero, limit 0 lends nothing, payout ratio at most 100% (#386)",
+        "area": "core"
+      },
+      {
+        "sha": "a780a9646ffcbe62bc1ea349079eaa51b4c5c1a4",
+        "date": "2026-12-23T19:07:40Z",
+        "title": "core: SaneOpStep for refresh, liquidate and ClearPosition (#386)",
+        "area": "core"
+      },
+      {
+        "sha": "321af553d5efdd518a8fdbe725f8d1e515beafe0",
+        "date": "2026-12-23T18:57:01Z",
+        "title": "core: the history step of refresh, mode 0 of liquidate and ClearPosition (#386)",
+        "area": "core"
+      },
+      {
+        "sha": "b32e610bc03b0ebaa790e784231b279fd4e0ae5a",
+        "date": "2026-12-23T19:00:00Z",
+        "title": "Core trade: close_in_band with its rounding bound, refused attack pinned to its error, needs naming",
+        "area": "coretrade"
+      },
+      {
+        "sha": "13995d297cc2d3ae2fc6c42bafd82d301234a32e",
+        "date": "2026-12-23T17:53:35Z",
+        "title": "PropAMM: a context keeps its owner and list of markets over any history; shared proof facts in Declared",
+        "area": "propamm"
+      },
+      {
+        "sha": "38dd92557ea7893240b9602401f3187b391df19f",
+        "date": "2026-12-23T17:05:02Z",
+        "title": "PropAMM: say who the request's maker fields come from, and what an update does not fix",
+        "area": "propamm"
+      },
+      {
+        "sha": "cd63034fa37100d332a1da835ec076ddb8ead9e6",
+        "date": "2026-12-23T17:00:03Z",
+        "title": "PropAMM: after an update the quote has no settings left to refuse; who fills makerSide",
+        "area": "propamm"
+      },
+      {
+        "sha": "c0df471b5f939ffefacdfb2201222424882a5079",
+        "date": "2026-12-23T16:11:21Z",
+        "title": "PropAMM: UpdatePropAmm refuses settings with which a quote could overflow; impact at most 10000",
+        "area": "propamm"
+      },
+      {
+        "sha": "279fc87ef7db59d586d6587de9ffa36512de60fa",
+        "date": "2026-12-23T18:41:18Z",
+        "title": "Core Ops 2 and 7: what each does to the records, for the sentences of what never happens (#188, #386)",
+        "area": "coreops2and7"
+      },
+      {
+        "sha": "838b3557a4e6e4eeebedd246e992f7b16d7e64af",
+        "date": "2026-12-23T18:36:30Z",
+        "title": "core: what never happens, and what every operation may do to the records, on the final records (#188, #386)",
+        "area": "core"
+      },
+      {
+        "sha": "b353a01c48fe0bbea1451a88cc56f6e97e78194f",
+        "date": "2026-12-23T18:33:24Z",
+        "title": "Core Op 23: a trade over several markets that both can afford is never refused, with credit for unpaid gains (#386)",
+        "area": "coreop23"
+      },
+      {
+        "sha": "193d4345a727824eeafc19e8a31d499ab925bb56",
+        "date": "2026-12-23T18:24:59Z",
+        "title": "Core trade: only reduce never turns a position, losses are not hidden, gains both or none, no money is made",
+        "area": "coretrade"
+      },
+      {
+        "sha": "85886cd3dcc089b2d38130b8e547a1900734f3b7",
+        "date": "2026-12-23T18:24:50Z",
+        "title": "core: a keyless buffer goes to the reward recipient as before; the table refuses what it does not list",
+        "area": "core"
+      },
+      {
+        "sha": "e5791f1f00d80c84294b69eb9a0214a8f1acbb4a",
+        "date": "2026-12-23T18:13:52Z",
+        "title": "Core Op 7: the owner takes out free money: one declared handler and nine proved sentences (#270)",
+        "area": "coreop7"
+      },
+      {
+        "sha": "6b3808680e520f15c09d2cb8f84a6172ac194542",
+        "date": "2026-12-23T17:00:45Z",
+        "title": "Core trade: booking never lowers what a market can pay, or both gains are paid (for credit)",
+        "area": "coretrade"
+      },
+      {
+        "sha": "3d0bdc2dbe623c24931fbfd6e2ac68821f35675f",
+        "date": "2026-12-23T16:50:51Z",
+        "title": "Core trade: an order that both can afford is never refused (sentence 17 on the calculation)",
+        "area": "coretrade"
+      },
+      {
+        "sha": "f016dc0e7513cb081eac17613c7d3437a8f46784",
+        "date": "2026-12-23T15:01:50Z",
+        "title": "Core: say what the compiler cannot do about a choice between two records (#270)",
+        "area": "core"
+      },
+      {
+        "sha": "e1f6f77582af9a1c5c573c3524df54db7500916d",
+        "date": "2026-12-23T14:38:54Z",
+        "title": "Core: whoever can be taken over is never blocked, whatever the size of the position (#270, #386)",
+        "area": "core"
+      },
+      {
+        "sha": "3bf29d710f1d8b777a0a0caf709adc2233709e75",
+        "date": "2026-12-23T14:32:55Z",
+        "title": "Core: a takeover for everything needed, the parts that never refuse (#270, #386)",
+        "area": "core"
+      },
+      {
+        "sha": "4920c7f96134ef3581d9d287d8269b6504dfb5f5",
+        "date": "2026-12-23T14:19:53Z",
+        "title": "Core: a market that never had a price has no young price (#270, #384)",
+        "area": "core"
+      },
+      {
+        "sha": "7bc9513e140619649f45cc816a0fd8e729d7aa17",
+        "date": "2026-12-23T13:54:00Z",
+        "title": "Core: taking a position over in pieces never costs more fee (#270, #384)",
+        "area": "core"
+      },
+      {
+        "sha": "c2a306779f1ffc114e53c0368e89cf958e7e397e",
+        "date": "2026-12-23T06:21:03Z",
+        "title": "Vault withdraw: a queued withdrawal is refused for money only when the vault is short (lean-svm#188)",
+        "area": "vaultwithdraw"
+      },
+      {
+        "sha": "cca95d454933052a4be8215ce876a03be479f26c",
+        "date": "2026-12-23T05:55:24Z",
+        "title": "Vault pause: say which way the index points, and that an AMM that never quotes takes no positions either (lean-svm#188)",
+        "area": "vaultpause"
+      },
+      {
+        "sha": "59efd19bc2d0d3a29ecfbbf0251674fd4da66c81",
+        "date": "2026-12-23T05:15:12Z",
+        "title": "vault: a pause takes the markets of the open positions and is refused while a gain is unbooked (lean-svm#188)",
+        "area": "vault"
+      }
+    ]
+  },
+  "programs": [
+    {
+      "name": "core",
+      "upstreamFile": "percolator.so",
+      "address": "CD8iXoY6WgHvmmeULEcu1KdecKsEGucxD7YfkGEEnG4H",
+      "sha256": "a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26",
+      "upstreamHeadSha256": "66e481611c5b5c295e50e5b0b9704564c3973d0c4a5dd17260407e4a7f498ccd",
+      "upstreamHeadSize": 253872,
+      "sameBytesAsUpstreamHead": false
+    },
+    {
+      "name": "adapter",
+      "upstreamFile": "oracle_adapter.so",
+      "address": "5iwrujMGjp2v1JvYuAnEmEn29BZaaN16E2qN63zSHLFV",
+      "sha256": "2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182",
+      "upstreamHeadSha256": "045b7e752a45d9603f54d25feb020be74d6ebf9ca6a2c79051946a1ae5d2bc91",
+      "upstreamHeadSize": 64976,
+      "sameBytesAsUpstreamHead": false
+    },
+    {
+      "name": "matcher",
+      "upstreamFile": "propamm.so",
+      "address": "7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg",
+      "sha256": "763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc",
+      "upstreamHeadSha256": "14b7c4ad7c496d0c9cfcadc3e1867f7834c814d29ee15f79153c246630a3ffe3",
+      "upstreamHeadSize": 19584,
+      "sameBytesAsUpstreamHead": false
+    },
+    {
+      "name": "vault",
+      "upstreamFile": null,
+      "address": "37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp",
+      "sha256": null,
+      "upstreamHeadSha256": null,
+      "upstreamHeadSize": null,
+      "sameBytesAsUpstreamHead": null
+    }
+  ],
+  "commitsByArea": {
+    "other": 779,
+    "core": 405,
+    "wip": 202,
+    "incentives": 49,
+    "reward": 45,
+    "ops.md": 39,
+    "vault": 33,
+    "propamm": 27,
+    "docs": 20,
+    "build": 18,
+    "governance": 14,
+    "coretrade": 14,
+    "rewardhistory": 14,
+    "oracles": 11,
+    "verify": 10,
+    "insurance": 10,
+    "coreops9and25": 10,
+    "adapterinit": 8,
+    "audit.md": 8,
+    "percolator.core": 7,
+    "adapter": 7,
+    "ops": 7,
+    "ewmaoracle": 7,
+    "coreexamples": 7,
+    "limitquote": 6,
+    "history": 6,
+    "coretrades": 6,
+    "keepers": 6,
+    "coreops6": 5,
+    "vaultwithdraw": 5,
+    "scripts": 5,
+    "limitbook": 5,
+    "tradepage": 5,
+    "proofs": 4,
+    "vaultpause": 4,
+    "percolator": 4,
+    "corerefreshandmode0": 4,
+    "initdex": 4,
+    "runner": 4,
+    "readme": 4,
+    "corepages": 4,
+    "layout": 4,
+    "gate.sh": 4,
+    "latekeeper": 4,
+    "propammwithcore": 4,
+    "propammpages": 4,
+    "incentivesaudit": 3,
+    "coreaudit": 3,
+    "coreop21": 3,
+    "corepayments": 3,
+    "oracleadapter": 3,
+    "matchers": 3,
+    "mergemain": 3,
+    "coreop15": 3,
+    "oldrefreshderivation": 3,
+    "certifiedindex": 3,
+    "limitbookexample": 3,
+    "coreauditpages": 3,
+    "propammpage": 3,
+    "phase6oracles": 2,
+    "vaultop1": 2,
+    "corerefresh": 2,
+    "coremode0": 2,
+    "records": 2,
+    "rewardstartepoch": 2,
+    "coreop2": 2,
+    "coreop23": 2,
+    "trade_works": 2,
+    "adapterswap": 2,
+    "headline0": 2,
+    "coreop11": 2,
+    "percolator.lean": 2,
+    "typedcertifiedcore": 2,
+    "derivations": 2,
+    "derivationheader": 2,
+    "adapteroldpromises": 2,
+    "axiomaudit": 2,
+    "coretakeoverpage": 2,
+    "adapterexample": 2,
+    "op23example": 2,
+    "names": 2,
+    "op11": 2,
+    "ewmacrankexample": 2,
+    "stories": 2,
+    "audit": 2,
+    "coregoal": 2,
+    "insurancedeposit": 2,
+    "pages": 2,
+    "core4g": 2,
+    "sharequeue": 1,
+    "printexpandeddispatchtables": 1,
+    "insurancemoduleop3": 1,
+    "restorevaultop3backwardstrength": 1,
+    "p33h2b": 1,
+    "p34h1": 1,
+    "p34h2a": 1,
+    "p35h1": 1,
+    "p35h2": 1,
+    "p36h1": 1,
+    "p36h2": 1,
+    "rewardmodulehalf2a": 1,
+    "rewardmodulehalf2b": 1,
+    "phase6oraclesh1": 1,
+    "phase6oracleshalf2": 1,
+    "oraclesaudit.md": 1,
+    "governanceaudit.md": 1,
+    "matchersp6h2a": 1,
+    "readme.md": 1,
+    "insuranceh1": 1,
+    "insuranceh1b": 1,
+    "insuranceh2a": 1,
+    "ztsh2b": 1,
+    "ztsh2c": 1,
+    "coredslwave4": 1,
+    "rewardh1": 1,
+    "oraclesaudit": 1,
+    "abi": 1,
+    "coreop5initportfolio": 1,
+    "vaultqueue": 1,
+    "propamminitasonedeclaredhandler": 1,
+    "ewma": 1,
+    "ewmasettlement": 1,
+    "oracleammnewcontext": 1,
+    "coreops9": 1,
+    "oraclefeeds": 1,
+    "rewardsubmitbid": 1,
+    "rewardclaimquote": 1,
+    "rewardinitreward": 1,
+    "invariantsrow24": 1,
+    "oraclerecords": 1,
+    "limitproofs": 1,
+    "incentivesonetargetperproposal": 1,
+    "mergemainintothecorerebuild": 1,
+    "coreop7": 1,
+    "coreops2and7": 1,
+    "initdexonthenewrecords": 1,
+    "typedhygienecheck": 1,
+    "whatcoresendsamatcher": 1,
+    "propammquote": 1,
+    "limitbookpromises": 1,
+    "propamminit": 1,
+    "oraclereadsinthefinallayout": 1,
+    "governanceinstance": 1,
+    "fromcantradetothecalculation": 1,
+    "portfolio16": 1,
+    "never2b": 1,
+    "initpool": 1,
+    "initpoolpromises": 1,
+    "nobodyearnsforearliertime": 1,
+    "earningpreamble": 1,
+    "initpoolrefuseswrappedsol": 1,
+    "ewmaoracleinit": 1,
+    "mergew137": 1,
+    "insuranceport": 1,
+    "mergeb4c39c4f": 1,
+    "mergea2c83ad7": 1,
+    "settleepochpage": 1,
+    "wipcore": 1,
+    "rewardwitness": 1,
+    "sane": 1,
+    "thepinis3b6a6e2again": 1,
+    "coreandinsurancewithdraw": 1,
+    "typedcertifiedinsurancemodule": 1,
+    "derivetheoldrefresh": 1,
+    "oldrefresh": 1,
+    "tradederivation": 1,
+    "architecture": 1,
+    "ops.mdandops_table.pyforthenewcore": 1,
+    "crankpages": 1,
+    "adapterhistory": 1,
+    "takeover": 1,
+    "coreops16": 1,
+    "certifiedleaves": 1,
+    "core.check": 1,
+    "mergeaf1ef5eb": 1,
+    "merge0d7b195e": 1,
+    "merge4399d90e": 1,
+    "nowipfolders": 1,
+    "orphans": 1,
+    "deletepromiserewardclaimfwd": 1,
+    "mergecfd65cbf": 1,
+    "deletenamesthatnopageuses": 1,
+    "portfoliokeeps": 1,
+    "pastepoch": 1,
+    "takeouttheoldoracleadapter.lean": 1,
+    "ewmalatch": 1,
+    "oneguide": 1,
+    "oracleformats": 1,
+    "oracleaccounts": 1,
+    "governanceexamples": 1,
+    "oracleelfpins": 1,
+    "oracle": 1,
+    "ewmaexample": 1,
+    "tradeaffords": 1,
+    "tradesentences": 1,
+    "ops_table.py": 1,
+    "testmatcher": 1,
+    "comments": 1,
+    "governance.abi": 1,
+    "trade17and18": 1,
+    "cushion": 1,
+    "trade8": 1,
+    "limitorderbook": 1,
+    "trade11b": 1,
+    "examples": 1,
+    "trade": 1,
+    "oraclesserveonemarket": 1,
+    "oracleadapterinit": 1,
+    "fundinginindexunits": 1,
+    "oraclesproofs": 1,
+    "coreexitpage": 1,
+    "corecrankspage": 1,
+    "corepagespayin": 1,
+    "coreportfoliopage": 1,
+    "coreclearpositionpage": 1,
+    "coretradepage": 1,
+    "premiuminpartsofprem_full": 1,
+    "ewmaoraclepage": 1,
+    "insurancemodule": 1,
+    "ewmainitproof": 1,
+    "sizesandhashesofpercolator.so": 1,
+    "headline1aand2a": 1,
+    "thepropammwithcore": 1,
+    "headline1b": 1,
+    "funding": 1,
+    "shareloan": 1,
+    "takeoverfill": 1,
+    "takeoverexamplefloor": 1,
+    "storyprices": 1,
+    "portfolioandcleardeadlegexamples": 1,
+    "makerissafeexample": 1,
+    "insurancewithdraw": 1,
+    "incentivesclaim": 1,
+    "rewardsettleepoch": 1,
+    "propammquotesfromtherealpricetoo": 1,
+    "propammstories": 1,
+    "examplesoutsidecore": 1,
+    "positionproofs": 1,
+    "insurancewithdrawalarrives": 1,
+    "rewardclaimarrives": 1,
+    "governancevault": 1,
+    "insuranceproofsandreward": 1,
+    "fourexampleproofs": 1,
+    "vaultpays": 1
+  },
+  "limits": [
+    "Classification uses commit titles only; a relevant change with an unrelated title is not flagged.",
+    "No flagged commit has been reviewed against PERC's deployed bytes yet; the watch list is a reading list, not a list of confirmed vulnerabilities.",
+    "PERC's mainnet programs have no upgrade key and cannot take any of these changes; a new deployment and migration would be a separate, authorized decision."
+  ]
+}
