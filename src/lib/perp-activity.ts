@@ -134,3 +134,17 @@ export function percChartPoints(points: { time: number; price: string }[]): { ti
   for (const p of points) { const v = Number(p.price) / 1e6; if (Number.isFinite(v) && v > 0 && Number.isFinite(p.time)) seen.set(Math.floor(p.time), v); }
   return [...seen.entries()].sort((a, b) => a[0] - b[0]).map(([time, value]) => ({ time, value }));
 }
+
+/** A candle built only from recorded readings: first, highest, lowest and last price inside one time bucket. */
+export type PercCandle = { time: number; open: number; high: number; low: number; close: number };
+/** Groups chart points into candles of `seconds` each, oldest first. A bucket with no reading gets no candle. */
+export function percCandles(points: { time: number; value: number }[], seconds: number): PercCandle[] {
+  if (!(seconds > 0)) return [];
+  const out: PercCandle[] = [];
+  for (const p of [...points].sort((a, b) => a.time - b.time)) {
+    const time = Math.floor(p.time / seconds) * seconds, last = out[out.length - 1];
+    if (last && last.time === time) { last.high = Math.max(last.high, p.value); last.low = Math.min(last.low, p.value); last.close = p.value; }
+    else out.push({ time, open: p.value, high: p.value, low: p.value, close: p.value });
+  }
+  return out;
+}
