@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { percEntry, percFeedSay, percFeedState, percFindCoins, percFindMarkets, percPnl } from "@/lib/perc-discover";
+import { percEntry, percFeedSay, percFeedState, percFindCoins, percFindMarkets, percPnl, percSortMarkets } from "@/lib/perc-discover";
 
 describe("price-feed status", () => {
   it("is live up to the engine's limit, stale past it, and unread without a reading", () => {
@@ -72,5 +72,20 @@ describe("sizing an order by the amount behind it and a chosen leverage", () => 
     expect(percLeverageChoices(7)).toEqual([1, 2, 3, 4, 5, 7]);
     expect(percLeverageChoices(1)).toEqual([1]);
     expect(Math.max(...percLeverageChoices(20))).toBe(20);
+  });
+});
+
+describe("percSortMarkets", () => {
+  const ms = [{ market: "a", symbol: "SOL", coin: "usdc" }, { market: "b", symbol: "BTC", coin: "perc" }, { market: "c", symbol: "ETH", coin: "usdc" }, { market: "d", symbol: "XAU", coin: "perc" }];
+  const trades: Record<string, number> = { a: 2, b: 9, c: 2 }, pools: Record<string, bigint> = { a: 100n, b: 10_000n, c: 1_000n };
+  const read = { trades: (k: string) => trades[k] ?? null, pool: (k: string) => pools[k] ?? null, coinRank: (c: string) => (c === "usdc" ? 0 : 1) };
+  it("puts the most traded first, keeps ties in place and unread markets last", () => {
+    expect(percSortMarkets(ms, "traded", read).map((m) => m.market)).toEqual(["b", "a", "c", "d"]);
+  });
+  it("compares pools only inside one native coin, USDC first, unread last", () => {
+    expect(percSortMarkets(ms, "pool", read).map((m) => m.market)).toEqual(["c", "a", "b", "d"]);
+  });
+  it("sorts by ticker", () => {
+    expect(percSortMarkets(ms, "name", read).map((m) => m.symbol)).toEqual(["BTC", "ETH", "SOL", "XAU"]);
   });
 });

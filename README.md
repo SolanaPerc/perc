@@ -25,9 +25,10 @@ This repository holds its client: the rules, account readers and unsigned transa
 
 ## Status
 
-The PERC core, oracle adapter and matcher are deployed on Solana mainnet. Markets use USDC collateral and creator-funded pools. The first SOL market has confirmed launch, long, short, withdrawal and liquidation transactions.
+The PERC core, oracle adapter and matcher are deployed on Solana mainnet. Markets use USDC or PERC collateral, fixed per market, and creator-funded pools. The first SOL market (USDC) has confirmed launch, long, short, withdrawal and liquidation transactions. On 28 Dec 2026 a SOL market counted in PERC was launched and traded (deposit, long, close, withdrawal), and coins were launched from the site on pump.fun and Meteora, including through the no-wallet flow. These were the project's own tests, not outside trading.
 
 - [First SOL market](https://solscan.io/account/KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT)
+- [First market counted in PERC](https://solscan.io/account/3PAK7dqyJwfuVSHXFpEcbyqrGFmAqCGh3J5qpbkgZsF7)
 - [First mainnet liquidation](https://solscan.io/tx/4AyfyT6cyEMJPiMFzS2FSUKfeq182burVuLNKi8nQmY6AtFViUojGoWEzHpE8qLToim7NhQEA2BSavf7NCY489Xp)
 
 The deployed engine is experimental and has not had an independent security review. The completed real-money trading test used 10x; 100x has not been traded with real money, and 500x was withdrawn after a private-chain measurement in which no order filled. Governance is research software, not deployed or connected to trading. Resting orders and scheduled funding are not implemented. No market with the burn fee destination exists on mainnet yet, so nothing has been burned there.

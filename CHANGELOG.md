@@ -19,6 +19,8 @@ Notable changes to the public client. Dates are UTC.
 - Coin launches paid from a one-time address instead of a wallet, on pump.fun and Meteora: the order's steps, what its key may sign and what the first-buy swap may cost (`perc-walletless.ts`). The pump.fun flow ran on mainnet on 2026-12-28.
 - Search for markets and coins, price-feed status and a position's entry and profit from the wallet's own confirmed orders (`perc-discover.ts`).
 - Orders can be sized by the amount put behind them and a chosen leverage (`percSizeFor`, `percLeverageChoices`).
+- A 10,000 PERC pool is the smallest PERC pool size. A SOL market counted in PERC was launched and traded on mainnet on 2026-12-28 (deposit, long, close, withdrawal), and the Meteora no-wallet launch ran on mainnet the same day.
+- Markets can be ordered by confirmed trades in the last day, by pool size within one margin coin, or by ticker (`percSortMarkets`).
 
 ### Changed
 - The first buy inside a Meteora coin's creation pays the coin's normal fee instead of the opening anti-sniper fee.

@@ -43,7 +43,7 @@ describe("PERC margin coins", () => {
     const built = await percTradableLaunch(brief, feed, keys, rents, margin.poolSizes[0]!, undefined, margin), all = [...built.market, ...built.pool, ...built.open];
     expect(uses(all, perc)).toBe(true); expect(uses(all, new PublicKey(PERC_NET.coin))).toBe(false);
     await expect(percTradableLaunch(brief, feed, keys, rents, 1_000n * 1_000_000n, undefined, margin)).rejects.toThrow(/pool size/);
-    await expect(percTradableLaunch(brief, feed, keys, rents, margin.poolSizes[0]!)).rejects.toThrow(/pool size/);
+    await expect(percTradableLaunch(brief, feed, keys, rents, margin.poolSizes[1]!)).rejects.toThrow(/pool size/);
     void [PERC_AMM_CTX_SIZE, PERC_ADAPTER_CFG_SIZE, PERC_PORTFOLIO_SIZE, PERC_FUEL_GAS];
   });
   it("burns a PERC market's fees without buying: the claim brings PERC and the next step burns it", () => {

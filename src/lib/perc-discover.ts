@@ -22,6 +22,23 @@ export function percFindMarkets<M extends PercFindMarket>(markets: readonly M[],
   const q = (f.text ?? "").trim().toLowerCase();
   return markets.filter((m) => (!f.coin || m.coin === f.coin) && (!f.tradable || m.tradable) && (!q || m.symbol.toLowerCase().includes(q) || m.name.toLowerCase().includes(q) || m.market.toLowerCase() === q || (m.underlying ?? "").toLowerCase() === q));
 }
+export type PercMarketSort = "traded" | "pool" | "name";
+/**
+ * Markets in the chosen order: most confirmed trades in the last day, biggest pool, or by ticker. Pools are compared
+ * only inside one native coin (a USDC pool and a PERC pool are different money), USDC first; a market with no reading
+ * sorts last. Ties keep the order they came in.
+ */
+export function percSortMarkets<M extends { market: string; symbol: string; coin: string }>(markets: readonly M[], by: PercMarketSort, read: { trades: (market: string) => number | null; pool: (market: string) => bigint | null; coinRank: (coin: string) => number }): M[] {
+  const at = new Map(markets.map((m, i) => [m.market, i] as const)), keep = (a: M, b: M) => at.get(a.market)! - at.get(b.market)!;
+  return [...markets].sort((a, b) => {
+    if (by === "name") return a.symbol.localeCompare(b.symbol) || keep(a, b);
+    if (by === "traded") return (read.trades(b.market) ?? -1) - (read.trades(a.market) ?? -1) || keep(a, b);
+    const rank = read.coinRank(a.coin) - read.coinRank(b.coin);
+    if (rank) return rank;
+    const pa = read.pool(a.market), pb = read.pool(b.market);
+    return pa === pb ? keep(a, b) : pa === null ? 1 : pb === null ? -1 : pa > pb ? -1 : pa < pb ? 1 : keep(a, b);
+  });
+}
 export type PercFindCoin = { mint: string; name: string; symbol: string; venue: "pump" | "meteora" };
 /** Coins matching the typed text (ticker with or without $, name, or the exact address) and the venue. */
 export function percFindCoins<C extends PercFindCoin>(coins: readonly C[], f: { text?: string; venue?: "pump" | "meteora" | null }): C[] {

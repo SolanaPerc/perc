@@ -40,7 +40,7 @@ export const PERC_NET: (typeof PERC_NETS)[PercNetId] = PERC_NETS[PERC_NET_ID];
 export type PercMargin = { coin: string; name: string; freezable: boolean; poolSizes: readonly bigint[] };
 export const PERC_MARGINS: readonly PercMargin[] = [
   { coin: PERC_NET.coin, name: PERC_NET.coinName, freezable: PERC_NET.coinFreezable, poolSizes: PERC_NET.poolSizes },
-  ...(PERC_NET.real ? [{ coin: PERC_MARGIN_PERC, name: "PERC", freezable: false, poolSizes: [1_000_000n * USD, 10_000_000n * USD, 100_000_000n * USD] }] : []),
+  ...(PERC_NET.real ? [{ coin: PERC_MARGIN_PERC, name: "PERC", freezable: false, poolSizes: [10_000n * USD, 1_000_000n * USD, 10_000_000n * USD, 100_000_000n * USD] }] : []),
 ];
 export const percMargin = (coin: string): PercMargin | null => PERC_MARGINS.find((m) => m.coin === coin) ?? null;
 export const percMarginName = (coin: string): string => percMargin(coin)?.name ?? "coins";
