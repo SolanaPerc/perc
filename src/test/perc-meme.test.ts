@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { Keypair, PublicKey } from "@solana/web3.js";
-import { PERC_FEED_MAGIC, PERC_MEME_AMM, PERC_MEME_FEED_SLOTS, percFeedOpenData, percFeedPostData, percFeedRead, percMemeFresh, percMemeMarketNames, percMemeMetadata, percMemePrice, percMemeLink } from "@/lib/perc-meme";
+import { PERC_FEED_MAGIC, PERC_MEME_AMM, PERC_MEME_FEED_SLOTS, percFeedOpenData, percFeedPostData, percFeedRead, percMemeFresh, percMemeMarketNames, percMemeMetadata, percMemePrice, percMemeLink, percPoolCoin } from "@/lib/perc-meme";
 import { PERC_AMM, PERC_FEED_AGE, percFeed } from "@/lib/perp-trade";
 import { percInitPoolRules, percInitPriceLink } from "@/lib/perp-trade-tx";
 import { adapterInit, oracleAmmInit } from "../../programs/pumpfolio-perps/client/lean/instructions";
@@ -82,5 +82,11 @@ describe("pool-priced coins (RUSH)", () => {
     expect(percMemeLot(rush.mint)).toBe(1n);
     expect(percMemeLot("H2PGsomepumpcoin")).toBe(PERC_MEME_LOT);
     expect(percMemeLot(null)).toBe(PERC_MEME_LOT);
+  });
+  it("lists Bitcoin by its wrapped coin and its USDC pool, one coin per unit", () => {
+    const btc = percPoolCoin("cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij");
+    expect(btc?.pool).toBe("HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM");
+    expect(percMemeLot("cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij")).toBe(1n);
+    expect(percFeed(btc!.symbol)).toBeUndefined(); // its ticker never borrows Pyth's BTC account
   });
 });

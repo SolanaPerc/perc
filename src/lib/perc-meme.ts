@@ -77,6 +77,10 @@ export function percFeedRead(data: Uint8Array | null | undefined): { price: bigi
 export const PERC_USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", PERC_WHIRLPOOL_PROGRAM = "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc";
 export const PERC_POOL_COINS = [
   { mint: "SATqS9DYpLQsM2z51P4QCoqJRHa5wboV4qjJerJRUSH", name: "Sat Rush", symbol: "RUSH", pool: "AFdizLL2M716aPcV8gu4azEL3JxFpT7wWFgjVwNU3RNm", venue: "orca", lot: 1n },
+  // Bitcoin as Coinbase's wrapped coin on Solana: its Orca pool against USDC held about $4.1M on 28 Dec 2026. It is priced
+  // here so a Bitcoin market keeps trading while Pyth's BTC account stops updating. Wrapped ether's USDC pool held only
+  // about $130k then, too little to price a market on, so ether stays on its Pyth feed.
+  { mint: "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij", name: "Bitcoin (cbBTC)", symbol: "CBBTC", pool: "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM", venue: "orca", lot: 1n },
 ] as const;
 export type PercPoolCoin = (typeof PERC_POOL_COINS)[number];
 export const percPoolCoin = (mint: string): PercPoolCoin | undefined => PERC_POOL_COINS.find((c) => c.mint === mint);
