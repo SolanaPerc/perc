@@ -10,3 +10,6 @@ import PercGov.ConditionalMark
 import PercGov.Connected
 import PercGov.ConnectedMachine
 import PercGov.ConditionalMachine
+import PercGov.Pool
+import PercGov.PoolMarket
+import PercGov.PoolExample

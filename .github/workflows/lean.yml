@@ -66,7 +66,7 @@ jobs:
           path: ${{ runner.temp }}/perc-gov/lean-svm
           key: lean-svm-tool-${{ hashFiles('programs/perc-governance/scripts/build-onchain.sh', 'programs/perc-governance/onchain/lean-toolchain') }}
       - name: Compile every entry with --certify and compare with programs.json
-        run: programs/perc-governance/scripts/build-onchain.sh "$RUNNER_TEMP/perc-gov"
+        run: bash programs/perc-governance/scripts/build-onchain.sh "$RUNNER_TEMP/perc-gov"
       - name: The engine fixtures are the recorded bytes
         working-directory: programs/perc-governance/runner/fixtures/engine
         run: sha256sum -c SHA256SUMS

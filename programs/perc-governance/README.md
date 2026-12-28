@@ -132,6 +132,28 @@ What this does **not** give yet:
   per slot). If the key posts another number, or nothing, there is no reading.
 - The vault is lamports of the pair account. Core's collateral is a token.
 
+## A pool for each side (28 Dec 2026, rules only, not in any program)
+
+The fills above let two signers name a price for nothing. The replacement is written and proved as rules; no program
+computes it yet and nothing on Solana changed.
+
+| File | What it holds |
+|---|---|
+| `PercGov/Pool.lean` | one pool per side holding that side's claims on the governed coin and on money; the price is `quote / base` of what it holds. Proved: a trade never empties the pool and never lowers `base * quote` (`out_lt`, `k_buy`, `k_sell`); whatever happens inside a slot leaves that slot's reading unchanged, so money that comes and goes in one slot moves nothing (`step_keeps_reading`, `flash_moves_nothing`), and a new slot reads the price left standing before it (`reading_is_last_close`); while the proposal is open nothing accepted lowers depth or shares and removing is refused (`locked_while_open`, `remove_refused_while_open`, `depth_kept`); shares are charged rounded up and paid rounded down (`add_fair`, `remove_fair`, `last_out_takes_all`); a price that is read needs `quote² ≥ P * k / 10⁶` in the pool (`price_needs_money`); one observation moves the counted price by one step (`one_observation_one_step`) |
+| `PercGov/PoolMarket.lean` | the pools as accounts 0 and 1 of two `Conditional.Pair` vaults (coin and money). Proved: a trade keeps both vaults good, takes nothing out of them and changes the pool exactly by `Pool.lean`'s arithmetic (`buy_is_pool_math`, `sell_is_pool_math`); the other side is untouched (`buy_leaves_other_side`); the decision moves no money (`settle_good`); a pool's owner is paid only after the decision, only from the side that happened, never more than the pool's claim, and exactly that amount leaves the vault (`pay_good`, `no_pay_while_open`) |
+| `PercGov/PoolExample.lean` | the attacks on numbers, checked by the kernel: a one-slot push that quadruples the price and reads as nothing, a push left across a slot counted one step at a time, a refused removal |
+| `scripts/PoolCost.lean` | what a push costs on the pool's own arithmetic; the table in `docs/perc-governance-pools.md` is its output |
+
+What these rules do **not** give, stated in full in `docs/perc-governance-pools.md`:
+
+- No program. No handler, no 64-bit version of the arithmetic, no run in LiteSVM. These are theorems about Lean
+  functions on natural numbers.
+- No proof that pushing a price loses money. A push on the side that ends up void is returned to the pusher at
+  settlement (`Conditional.other_side_is_void`); so is the money of whoever traded against it.
+- Resistance to borrowed money is per slot. Money that stays for longer than a slot is read.
+- Depth has to come from somebody. A shallow pool is cheap to move; the rules only keep the depth that was put in.
+- No independent review. The owner's rule: none of this goes to mainnet before one.
+
 ## What is NOT here yet
 
 - One statement that at every time every proposal "stands for" a proposal of the rules. Proved for the older

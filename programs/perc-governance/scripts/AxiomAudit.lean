@@ -63,3 +63,24 @@ open PercGov
 #print axioms move64_spec
 #print axioms outcome64_spec
 #print axioms payout64_spec
+
+#print axioms Pool.out_lt
+#print axioms Pool.k_buy
+#print axioms Pool.k_sell
+#print axioms Pool.price_needs_money
+#print axioms Pool.step_keeps_reading
+#print axioms Pool.flash_moves_nothing
+#print axioms Pool.reading_is_last_close
+#print axioms Pool.locked_while_open
+#print axioms Pool.remove_refused_while_open
+#print axioms Pool.depth_kept
+#print axioms Pool.add_fair
+#print axioms Pool.remove_fair
+#print axioms Pool.last_out_takes_all
+#print axioms Pool.one_observation_one_step
+#print axioms PoolMarket.buy_is_pool_math
+#print axioms PoolMarket.sell_is_pool_math
+#print axioms PoolMarket.buy_leaves_other_side
+#print axioms PoolMarket.settle_good
+#print axioms PoolMarket.pay_good
+#print axioms PoolMarket.no_pay_while_open
