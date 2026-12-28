@@ -4,6 +4,10 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+- In-site market and Analytics reads retain same-origin host sessions; the public SDK still omits credentials by default. Failed home-card refreshes now offer an explicit retry and label retained data as non-live.
+
+- Fixed home shortcut text collapsing into icon-sized columns after navigation icons were removed; text and arrows now use a two-column layout on desktop and mobile.
+
 - Home presentation replaces the pixel sea with realistic blue mountain artwork. The small home attribution reads “Inspired by Toly’s Percolator. Built on Lean.” PERC’s core message, live trading card and financial rules are unchanged.
 
 - Exchange workspace documentation updated for text-only mobile navigation, compact markets, chart-led trading, separate launch configuration/summary panels and owner-only Earn disclosures. PERC/USDC collateral choices and Lean identity are unchanged.

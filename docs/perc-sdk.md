@@ -1,6 +1,6 @@
 # PERC TypeScript HTTP SDK
 
-Version 0.2.0 targets `/api/public/v1`. The dependency-free HTTP client is `src/lib/perc-sdk.ts` in the public source export. It is not an npm-published package. Copy that module and its type dependencies from the repository, or use the HTTP API directly. It works in modern browsers and runtimes with Fetch, AbortController and BigInt. It never imports a signer, uses credentials or places orders.
+Version 0.2.0 targets `/api/public/v1`. The dependency-free HTTP client is `src/lib/perc-sdk.ts` in the public source export. It is not an npm-published package. Copy that module and its type dependencies from the repository, or use the HTTP API directly. It works in modern browsers and runtimes with Fetch, AbortController and BigInt. It never imports a signer or places orders. Public clients omit credentials by default.
 
 ```ts
 import { PercClient, PercApiError, percDecimalUnits } from "./src/lib/perc-sdk";
@@ -20,7 +20,7 @@ for (const pool of pools.data) {
 
 ## Methods
 
-`index`, `markets`, `market`, `pools`, `coins`, `trades`, `prices`, `positions`, `poolHistory`, `stats`, `burns` preserve the API's `{ data, meta }` envelope. All requests are GET with credentials omitted. Address-taking methods reject malformed addresses before requesting anything. Response types describe v1; runtime validation checks the envelope, not every nested field.
+`index`, `markets`, `market`, `pools`, `coins`, `trades`, `prices`, `positions`, `poolHistory`, `stats`, `burns` preserve the API's `{ data, meta }` envelope. All requests are GET with credentials omitted by default. In-site clients may select `credentials: "same-origin"` to retain a same-origin host session; cross-origin credentials are never enabled. Address-taking methods reject malformed addresses before requesting anything. Response types describe v1; runtime validation checks the envelope, not every nested field.
 
 Amounts remain exact six-decimal strings. `percDecimalUnits` converts them to BigInt micro-units without floating-point rounding. Never add PERC balances to USDC balances; USD feed prices are not PERC collateral values. `null` stays null. Position snapshots have their own `snapshotAt`, independent of response `readAt`.
 

@@ -85,3 +85,5 @@ Site-held PERC accounts coexist with external-wallet connections. Username/passw
 The four temporary sign-up accounts used for browser checks were removed after confirming zero finalized SOL, no token accounts, no transaction history and no saved signing records. No funds moved. This presentation update is not itself a website publication.
 
 The home background now uses realistic blue mountain artwork instead of the pixel sea. The small home attribution reads “Inspired by Toly’s Percolator. Built on Lean.” The core PERC message, live market card, navigation and financial rules are unchanged. Independence and risk explanations remain elsewhere.
+
+Home shortcuts use an explicit text-and-arrow layout after removing their decorative icons, preventing the text from occupying the former icon column on desktop and mobile.

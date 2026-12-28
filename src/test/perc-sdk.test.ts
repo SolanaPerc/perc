@@ -5,6 +5,11 @@ import { PercApiError, PercClient, percDecimalUnits } from "@/lib/perc-sdk";
 const market = "3PAK7dqyJwfuVSHXFpEcbyqrGFmAqCGh3J5qpbkgZsF7";
 const answer = (data: unknown, extra: object = {}) => new Response(JSON.stringify({ data, meta: { network: "mainnet", readAt: "2026-12-28T02:37:00Z", ...extra } }));
 describe("read-only PERC SDK", () => {
+  it("supports same-origin sessions for in-site reads without enabling cross-origin credentials", async () => {
+    const transport = vi.fn<typeof fetch>().mockResolvedValue(answer([]));
+    await new PercClient({ fetch: transport, credentials: "same-origin" }).markets();
+    expect(transport.mock.calls[0]?.[1]).toMatchObject({ method: "GET", credentials: "same-origin" });
+  });
   it("does not bind a browser Fetch call to the client instance", async () => {
     let receiver: unknown = "unset";
     const transport: typeof fetch = async function (this: unknown) { receiver = this; return answer([]); };

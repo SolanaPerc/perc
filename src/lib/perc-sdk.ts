@@ -1,4 +1,4 @@
-/** Read-only HTTP client. No wallet, credentials, retries, signing or server imports. */
+/** Read-only HTTP client. No wallet, signing or server imports; credentials omitted by default. */
 import type { percApiMarket, percApiPool, percApiTrade } from "./perc-api";
 
 export const PERC_SDK_VERSION = "0.2.0";
@@ -39,11 +39,13 @@ export class PercClient {
   private readonly base: string;
   private readonly fetcher: typeof fetch;
   private readonly timeoutMs: number;
-  constructor(options: { baseUrl?: string; fetch?: typeof fetch; timeoutMs?: number } = {}) {
+  private readonly credentials: "omit" | "same-origin";
+  constructor(options: { baseUrl?: string; fetch?: typeof fetch; timeoutMs?: number; credentials?: "omit" | "same-origin" } = {}) {
     const url = new URL(options.baseUrl ?? "https://solanapercolator.com/api/public/v1");
     if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.search || url.hash) throw new TypeError("Use an HTTP API base URL without credentials, query or fragment.");
     this.base = url.href.replace(/\/+$/, ""); this.fetcher = options.fetch ?? fetch;
     this.timeoutMs = options.timeoutMs ?? 15_000;
+    this.credentials = options.credentials ?? "omit";
     if (!Number.isFinite(this.timeoutMs) || this.timeoutMs <= 0 || this.timeoutMs > 120_000) throw new TypeError("timeoutMs must be between 1 and 120000.");
   }
   private async read<T>(path: string, query: object = {}, options: PercRequest = {}): Promise<PercResponse<T>> {
@@ -55,7 +57,7 @@ export class PercClient {
     const timer = setTimeout(() => controller.abort(new Error("PERC API request timed out.")), this.timeoutMs);
     try {
       const fetcher = this.fetcher;
-      const response = await fetcher(url, { method: "GET", headers: { accept: "application/json" }, credentials: "omit", signal: controller.signal });
+      const response = await fetcher(url, { method: "GET", headers: { accept: "application/json" }, credentials: this.credentials, signal: controller.signal });
       let body: unknown;
       try { body = await response.json(); } catch { throw new PercApiError(response.status, "invalid_response", "PERC API did not return JSON."); }
       if (!response.ok) {
