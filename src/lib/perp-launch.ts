@@ -69,6 +69,53 @@ export function percParamsProblem(m: PercParams): string | null {
   return null;
 }
 
+/** A 6-decimal engine amount as a dollar figure, for copy that has to name a price out loud. */
+export const percDollar = (units: bigint) => `$${percUnits(units)}`;
+
+/**
+ * The stale-price band of a market's settings, in units of a millionth of a dollar.
+ *
+ * One price update may move the market price by at most `floor(price x step / 10000)` units, with the step halved
+ * one slot after the previous update. Measured 28 Dec 2026 on a private copy of Solana running the mainnet
+ * programs (`programs/pumpfolio-perps/trading/rehearse-stale-price.ts`); upstream issue #405, fixed upstream by
+ * `ce7c2e34` after the revision PERC deployed. PERC's programs cannot be upgraded, so they keep the defect.
+ *
+ * `frozen` is the price at or below which no update can ever move the market; `held` is the price at or below which
+ * one update per slot can hold it still while resetting its age.
+ */
+export function percStalePriceBand(stepBps: bigint): { frozen: bigint; held: bigint } {
+  const step = stepBps > 0n ? stepBps : 1n;
+  return { frozen: 10_000n / step, held: 20_000n / step };
+}
+
+/**
+ * Why the engine's stale-price defect would apply to a market launched at these settings, or null when the starting
+ * price sits above the band. The site refuses such a launch: the deployed programs cannot be patched, and a market
+ * inside the band pays no gains and liquidates no losses while its price still reads as fresh.
+ */
+export function percStalePriceProblem(params: PercParams): string | null {
+  const step = params.maxMoveBps;
+  if (step <= 0n) return null;
+  const band = percStalePriceBand(step);
+  if (params.initPrice * step < 10_000n)
+    return `A market starting at ${percDollar(params.initPrice)} sits below the engine's frozen-price limit of ${percDollar(band.frozen)}: one price update can move it by less than one unit, so the price never moves while its age resets. Gains would go unpaid and losing positions would never be liquidated. PERC's deployed programs cannot be patched, so this market is not launched.`;
+  if (params.initPrice * step < 20_000n)
+    return `A market starting at ${percDollar(params.initPrice)} sits inside the engine's stale-price band, which reaches ${percDollar(band.held)} at this leverage: one price update per slot can hold the price still while its age resets. Gains would go unpaid and losing positions would not be liquidated. PERC's deployed programs cannot be patched, so this market is not launched.`;
+  return null;
+}
+
+/**
+ * Whether a live market's current price has fallen into the engine's stale-price band. `price` is the market's own
+ * 6-decimal mark and `stepBps` its configured price step, both read from the chain.
+ */
+export function percMarketStalePriceRisk(live: { price: string; stepBps: number }): "frozen" | "held" | null {
+  const price = BigInt(live.price), step = BigInt(live.stepBps);
+  if (step <= 0n) return null;
+  if (price * step < 10_000n) return "frozen";
+  if (price * step < 20_000n) return "held";
+  return null;
+}
+
 export const percMemo = (brief: Pick<PercBrief, "name" | "symbol">) => `perc:1:${brief.symbol}:${brief.name.trim()}`;
 /** The name and ticker a launch transaction carries, or null when the note is not a PERC launch note. */
 export function percMemoRead(text: string): { name: string; symbol: string } | null {

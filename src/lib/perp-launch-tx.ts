@@ -5,7 +5,7 @@
  */
 import { Buffer } from "buffer";
 import { PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
-import { PERC_DECIMALS, PERC_DEX_SIZE, PERC_MARKET_SIZE, PERC_MEMO_PROGRAM, PERC_MINT_SIZE, PERC_PROGRAM, PERC_TEST_SUPPLY, percMemo, percParams, percParamsProblem, type PercBrief, type PercParams } from "./perp-launch";
+import { PERC_DECIMALS, PERC_DEX_SIZE, PERC_MARKET_SIZE, PERC_MEMO_PROGRAM, PERC_MINT_SIZE, PERC_PROGRAM, PERC_TEST_SUPPLY, percMemo, percParams, percParamsProblem, percStalePriceProblem, type PercBrief, type PercParams } from "./perp-launch";
 
 // The token instructions are written out here because the token library needs a global Buffer, which browsers lack.
 const TOKEN_PROGRAM_ID = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), ATA_PROGRAM = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
@@ -36,7 +36,9 @@ export function percInitDex(a: { dex: PublicKey; payer: PublicKey; mint: PublicK
 
 /** Engine op 2: a new market. `feesTo` (the launcher when left out) is the only key that may collect its trade fees, for good; `priceBy` (the launcher when left out) is the only key that may post its price. */
 export function percCreateMarket(a: { dex: PublicKey; market: PublicKey; mint: PublicKey; launcher: PublicKey; feesTo?: PublicKey; priceBy?: PublicKey; params: PercParams }): TransactionInstruction {
-  const problem = percParamsProblem(a.params);
+  // The engine's own checks, then PERC's own: a market starting inside the stale-price band would pay no gains and
+  // liquidate no losses, and the deployed programs cannot be patched. Every launch path builds through here.
+  const problem = percParamsProblem(a.params) ?? percStalePriceProblem(a.params);
   if (problem) throw new Error(problem);
   const m = a.params, d = Buffer.alloc(113);
   d.writeUInt8(2, 0);

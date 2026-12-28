@@ -10,7 +10,7 @@ describe("proof registry", () => {
       expect(kinds.has(e.kind)).toBe(true);
       expect(ids.has(e.id)).toBe(false); ids.add(e.id);
       expect(e.limits.length).toBeGreaterThan(20);
-      for (const l of e.links) expect(l.url).toMatch(/^https:\/\/(solscan\.io|github\.com\/SolanaPerc\/perc)\//);
+      for (const l of e.links) expect(l.url).toMatch(/^https:\/\/(solscan\.io|github\.com\/SolanaPerc\/perc|solanapercolator\.com)\//);
     }
   });
   it("lists the three engine programs with the published fingerprints and with the rebuild stated as PERC's own", () => {
@@ -21,7 +21,7 @@ describe("proof registry", () => {
   });
   it("names only theorems that exist in the Lean source", () => {
     for (const t of PERC_THEOREMS) expect(readFileSync(`programs/perc-governance/PercGov/${t.file}`, "utf8")).toMatch(new RegExp(`^theorem ${t.name}\\b`, "m"));
-    for (const e of PERC_PROOF_REGISTRY.filter((x) => x.kind === "lean")) { expect(e.where).toBe("Lean model"); expect(e.limits).toMatch(/not deployed/); expect(readFileSync(e.theorem!.file, "utf8")).toMatch(new RegExp(`^theorem ${e.theorem!.name}\\b`, "m")); }
+    for (const e of PERC_PROOF_REGISTRY.filter((x) => x.kind === "model")) { expect(e.where).toBe("Lean model"); expect(e.limits).toMatch(/not deployed/); expect(readFileSync(e.theorem!.file, "utf8")).toMatch(new RegExp(`^theorem ${e.theorem!.name}\\b`, "m")); }
   });
   it("keeps private-chain runs apart from mainnet receipts", () => {
     for (const e of PERC_PROOF_REGISTRY.filter((x) => x.kind === "tested")) {
@@ -34,11 +34,22 @@ describe("proof registry", () => {
     expect(PERC_PROOF_REGISTRY.filter((e) => e.kind === "assumption")).toHaveLength(PERC_NOT_PROVED.length);
     expect(JSON.stringify(PERC_RESEARCH_PROBLEMS)).not.toMatch(/reward|prize|\$/i);
   });
+  it("separates the kinds of evidence a reader needs to tell apart", () => {
+    const ids = PERC_PROOF_KINDS.map((k) => k.id);
+    for (const need of ["model", "source", "compiled", "build", "bytecode", "tested", "review"]) expect(ids).toContain(need);
+    // PERC has no compiled-execution proof and no independent review: those classes stay empty rather than being
+    // filled with something weaker and counted toward them.
+    expect(PERC_PROOF_REGISTRY.filter((e) => e.kind === "compiled")).toHaveLength(0);
+    expect(PERC_PROOF_REGISTRY.filter((e) => e.kind === "review")).toHaveLength(0);
+    expect(PERC_PROOF_REGISTRY.filter((e) => e.kind === "build").length).toBeGreaterThan(0);
+    expect(PERC_PROOF_REGISTRY.filter((e) => e.kind === "source").length).toBeGreaterThan(0);
+  });
+
   it("searches by words, address, theorem name and kind", () => {
     expect(percProofSearch(PERC_PROOF_REGISTRY, "settled_once").map((e) => e.id)).toEqual(["lean-settled_once"]);
     expect(percProofSearch(PERC_PROOF_REGISTRY, PERC_MAINNET_PROGRAMS.core.address).map((e) => e.id)).toEqual(["program-core"]);
     expect(percProofSearch(PERC_PROOF_REGISTRY, "", "bytecode")).toHaveLength(3);
-    expect(percProofSearch(PERC_PROOF_REGISTRY, "liquidated runner", "lean")).toHaveLength(0);
+    expect(percProofSearch(PERC_PROOF_REGISTRY, "liquidated runner", "model")).toHaveLength(0);
     expect(percProofSearch(PERC_PROOF_REGISTRY, "no-such-word-xyz")).toHaveLength(0);
   });
 });

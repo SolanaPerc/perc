@@ -14,10 +14,14 @@ const tx = (sig: string) => `https://solscan.io/tx/${sig}`;
 const account = (address: string) => `https://solscan.io/account/${address}`;
 
 export const PERC_PROOF_KINDS = [
-  { id: "bytecode", title: "Deployed bytes", means: "The program bytes on Solana hash to a published fingerprint and no key can replace them. Says nothing about which source produced them or whether they are correct." },
-  { id: "lean", title: "Lean theorems", means: "A statement about a written model, checked by the Lean compiler under its stated assumptions. Not a statement about deployed programs or about the whole exchange." },
-  { id: "tested", title: "Tested behaviour", means: "One path that ran in one environment: Solana mainnet with real money, or a private copy of Solana. A passing run is not a guarantee for other paths." },
-  { id: "assumption", title: "Assumptions", means: "Things PERC relies on that nobody has verified. Stated so they are not mistaken for proofs." },
+  { id: "model", title: "Mathematical model", means: "A theorem about a written model, checked by the Lean compiler under its stated assumptions. Not a statement about deployed programs or about the whole exchange." },
+  { id: "source", title: "Lean source", means: "Lean code that compiles to a program, with theorems proved about that code. Compiling is not deploying, and a theorem about the source is not a theorem about the running bytes." },
+  { id: "compiled", title: "Compiled execution", means: "A property established about the compiled program's execution rather than about a model. PERC has none." },
+  { id: "build", title: "Reproducible build", means: "A pinned source revision and toolchain that rebuild to the deployed bytes. Says which source produced the bytes, not that they are correct." },
+  { id: "bytecode", title: "Mainnet program identity", means: "The program bytes on Solana hash to a published fingerprint and no key can replace them. Says nothing about which source produced them or whether they are correct." },
+  { id: "tested", title: "Transaction receipt", means: "One path that ran in one environment: Solana mainnet with real money, or a private copy of Solana. A passing run is not a guarantee for other paths." },
+  { id: "review", title: "Independent review", means: "A security or economic review by someone outside PERC. PERC has none." },
+  { id: "assumption", title: "Assumption", means: "Things PERC relies on that nobody has verified. Stated so they are not mistaken for proofs." },
   { id: "research", title: "In development", means: "Work that is not finished or not deployed. Nothing here is live." },
 ] as const;
 export type PercProofKind = (typeof PERC_PROOF_KINDS)[number]["id"];
@@ -121,13 +125,13 @@ export const PERC_PROOF_REGISTRY: PercProofEntry[] = [
     program: { address: p.address, sha256: p.elf, bytes: p.bytes, upgradeAuthority: null },
   })),
   ...PERC_THEOREMS.map((t): PercProofEntry => ({
-    id: `lean-${t.name}`, kind: "lean", title: t.title, statement: t.claim, status: "Lean 4 source, checked by lake build", where: "Lean model",
+    id: `lean-${t.name}`, kind: "model", title: t.title, statement: t.claim, status: "Lean 4 source, checked by lake build", where: "Lean model",
     links: [{ label: `${t.name} in ${t.file}`, url: `${LEAN_ROOT}${t.file}` }], assumes: t.assumes,
     limits: `${t.limit} The governance model is research and is not deployed.`,
     reproduce: "cd programs/perc-governance && lake build --wfail (Lean 4.36.0, no dependencies)", theorem: { name: t.name, file: `programs/perc-governance/PercGov/${t.file}` },
   })),
   ...PERC_VAULT_THEOREMS.map((t): PercProofEntry => ({
-    id: `lean-vault-${t.name}`, kind: "lean", title: t.title, statement: t.claim, status: "Lean 4 source, checked by lake build", where: "Lean model",
+    id: `lean-vault-${t.name}`, kind: "model", title: t.title, statement: t.claim, status: "Lean 4 source, checked by lake build", where: "Lean model",
     links: [{ label: `${t.name} in ${t.file}`, url: `${PERC_REPO}/blob/main/programs/perc-vault/PercVault/${t.file}` }], assumes: "Whole-unit arithmetic on the vault's value and shares as given; the vault's value itself comes from the engine's pool and is not modelled.",
     limits: "A statement about share and allocation arithmetic only. The vault and Fair Launch programs are not deployed, so nothing on Solana runs these rules yet.",
     reproduce: "cd programs/perc-vault && lake build --wfail (Lean 4.36.0, no dependencies)", theorem: { name: t.name, file: `programs/perc-vault/PercVault/${t.file}` },
@@ -147,8 +151,18 @@ export const PERC_PROOF_REGISTRY: PercProofEntry[] = [
     id: `assumed-${i + 1}`, kind: "assumption", title: n.title.replace(/^That /, "").replace(/^./, (c) => c.toUpperCase()), statement: n.detail, status: "Not established", where: "Everywhere", links: [], assumes: null,
     limits: "This is something PERC relies on or has not shown. Treat it as unverified.", reproduce: null,
   })),
+  { id: "source-governance", kind: "source", title: "On-chain Lean governance program", statement: "PERC's governance handlers written in Lean for the Lean Percolator: the program compiles, and theorems are proved about the same code it builds from.", status: "Compiles with lake build --wfail; not deployed", where: "Not deployed",
+    links: [{ label: "On-chain Lean sources", url: `${PERC_REPO}/tree/main/programs/perc-governance/onchain` }],
+    assumes: "The pinned Lean toolchain and the lean-svm compiler behave as recorded.",
+    limits: "Compiling is not deploying. Nothing at a Solana address runs this code, and no signed transaction has exercised it against the engine.",
+    reproduce: "cd programs/perc-governance/onchain && lake build --wfail" },
+  { id: "build-manifest", kind: "build", title: "Machine-readable deployment manifest", statement: "Every program PERC runs, with its address, code account, SHA-256, byte length, upgrade authority, the upstream revision and toolchain pins behind it, and which rules the programs enforce versus which only the website applies.", status: "Written from the same constants the site uses", where: "Solana mainnet",
+    links: [{ label: "docs/perc-deployment.json", url: `${PERC_REPO}/blob/main/docs/perc-deployment.json` }, { label: "API endpoint", url: "https://solanapercolator.com/api/public/v1/deployment" }],
+    assumes: "The fingerprints recorded when each program was deployed are the ones still on chain; /programs reads them back now.",
+    limits: "A manifest records what is deployed. It does not show that the source is correct or that anyone outside has rebuilt it.",
+    reproduce: "bun scripts/perc-deployment/manifest.ts, then sh scripts/verify-programs.sh" },
   { id: "research-governance", kind: "research", title: "Lean governance program", statement: "Decision-market rules written in Lean for Toly's Lean Percolator, with a candidate on-chain program that computes only functions proved equal to those rules.", status: "Research, not deployed", where: "Not deployed", links: [{ label: "Lean sources", url: `${PERC_REPO}/tree/main/programs/perc-governance` }], assumes: null, limits: "Gives no governance rights and is not connected to PERC trading. Any deployment needs its own review.", reproduce: "cd programs/perc-governance && lake build --wfail" },
-  { id: "research-rebuild", kind: "research", title: "Reproducible engine build", statement: "A pinned upstream revision, toolchain and container that rebuild the three programs to the published fingerprints.", status: "Done once by PERC on 28 Dec 2026: revision a0f07682 rebuilds to the three mainnet fingerprints", where: "Not deployed", links: [{ label: "Recipe and result", url: `${PERC_REPO}/blob/main/docs/perc-build-provenance.md` }], assumes: null, limits: "One machine, run by PERC, no published container image; not repeated by an outside party.", reproduce: "bash scripts/rebuild-engine.sh (public repository, about ten minutes, no keys)" },
+  { id: "research-rebuild", kind: "build", title: "Reproducible engine build", statement: "A pinned upstream revision, toolchain and container that rebuild the three programs to the published fingerprints.", status: "Done once by PERC on 28 Dec 2026: revision a0f07682 rebuilds to the three mainnet fingerprints", where: "Not deployed", links: [{ label: "Recipe and result", url: `${PERC_REPO}/blob/main/docs/perc-build-provenance.md` }], assumes: null, limits: "One machine, run by PERC, no published container image; not repeated by an outside party.", reproduce: "bash scripts/rebuild-engine.sh (public repository, about ten minutes, no keys)" },
   { id: "research-vault", kind: "research", title: "Shared liquidity vault and Fair Launch", statement: "Pools that many depositors can share and fund together: share accounting, a withdrawal queue, loss allocation, and a raise with one ratio for everyone and refunds.", status: "Vault program on mainnet (37e2…SmTp, no upgrade key) after a full private-chain run; no vault opened, no deposits", where: "Solana mainnet", links: [{ label: "Design", url: `${PERC_REPO}/blob/main/docs/perc-shared-vault-design.md` }, { label: "Lean rules", url: `${PERC_REPO}/tree/main/programs/perc-vault` }, { label: "Private-chain run", url: `${PERC_REPO}/blob/main/docs/perc-vault-test.md` }], assumes: null, limits: "No vault has been opened and no deposits are taken. The deployed vault is the upstream revision of 18 Dec 2026; its author patched it on 22 Dec and removed it from his repository on 23 Dec until it is ported. No Fair Launch escrow program is written. Pools today belong to their launcher.", reproduce: "cd programs/perc-vault && lake build --wfail; the private-chain run is programs/pumpfolio-perps/trading/rehearse-vault.ts" },
 ];
 

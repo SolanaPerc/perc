@@ -81,3 +81,13 @@ Upstream issue #405, fixed upstream by `ce7c2e34` (24 Dec 2026), after the revis
 - One order per account is in flight at a time; each is rehearsed and saved with its signature before it is sent.
 - Not guaranteed: the position can change in the seconds between the reading and the transaction landing, for example a manual close. The engine's order has no reduce-only flag, so in that window an exit could open a small opposite position. The practice run narrows the window; it does not close it.
 - These are triggers held by the site and checked every five minutes. They are not orders resting on Solana and they are not instant.
+
+## Added 28 December 2026, 15:36–15:45 UTC (Phase 4 start)
+
+- **A market cannot be launched inside the engine's stale-price band.** `percStalePriceProblem` refuses it, the launch builder calls it, the launch form shows it before approval, and the rule is tested. This is a website rule: anyone building the instruction themselves can still create such a market.
+- **A machine-readable deployment manifest** at `docs/perc-deployment.json` and `/api/public/v1/deployment`: five programs with address, code account, SHA-256, byte length and upgrade authority; the upstream revision and toolchain pins; and the split between what the deployed programs enforce and what only the website applies.
+- **The price-account program's fingerprint is now recorded**: `83RJbxVc5AViAdedES6B3njfScLHN9WJzHZeBQLYiYMh`, 67,432 bytes, SHA-256 `1c8e2864e8392515a980c9983b3e0dc90878017aea2bd2ecb8b2fe112f843d6f`, no upgrade key, read back from mainnet with the same method as `scripts/verify-programs.sh`.
+- **The proof registry now separates nine kinds of evidence** — mathematical model, Lean source, compiled execution, reproducible build, mainnet program identity, transaction receipt, independent review, assumption, in development. PERC has nothing in the compiled-execution and independent-review classes, and the page says so rather than filling them with something weaker.
+- **`docs/perc-built.md`** splits PERC's own engineering from upstream components, third-party services, deployed programs, research software and what is still missing.
+- **Contradictions fixed**: `programs/perc-vault/README.md` and `docs/perc-phase-2-engineering.md` said no vault program exists on Solana while one is deployed and unused; the engineering note said "reduce-only exits" while the engine has no reduce-only flag.
+- **`scripts/rebuild-engine.sh` and `scripts/verify-programs.sh` were missing from the working project** while the docs, the API and the public repository all referenced them. Both are back.

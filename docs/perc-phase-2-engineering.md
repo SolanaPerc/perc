@@ -23,11 +23,11 @@ PERC: Toly’s Lean Percolator, open to everyone. Extend the existing engine and
 
 ## Added 28 December 2026, 05:25–06:20 UTC
 
-- Waiting orders (limit, stop, take-profit) for PERC accounts: pure rules, a five-minute runner that compares with the fresh feed price, saved-before-send, reduce-only exits. A stop filled with real money.
+- Waiting orders (limit, stop, take-profit) for PERC accounts: pure rules, a five-minute runner that compares with the fresh feed price, saved-before-send, and exits cut to the position read from the chain. The engine's order has no reduce-only flag, so an exit can open a small opposite position if the position changes before it lands (`docs/perc-state.md`). A stop filled with real money.
 - Two-step sign-in for PERC accounts, enforced on the server for signing, withdrawing, key export and saving a waiting order.
 - Practice trading, alerts, favourites and recent markets, full-screen chart, liquidation estimate before sending: device-side, no signing.
 - PERC coin page read from the mint account.
-- Shared vault and Fair Launch: 13 Lean theorems (`programs/perc-vault`) and matching tested arithmetic, calculator pages. No program and no deployment; the vault program that must own a pool on the engine is unwritten.
+- Shared vault and Fair Launch: 13 Lean theorems (`programs/perc-vault`) and matching tested arithmetic, calculator pages. No program built from those rules and no deployment of them. Separately, the engine author's `PercolatorVault` program is deployed on mainnet at `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp`, byte-matched with no upgrade key, and unused: no vault opened, no deposits, and it must not take public deposits.
 - Engine rebuild: upstream revision `a0f07682` compiled to the three mainnet fingerprints byte for byte (`docs/perc-build-provenance.md`). Not repeated by an outside party.
 - Real-money click-through of the site's screens with receipts; one live call to the agent endpoint.
 

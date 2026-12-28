@@ -1,0 +1,191 @@
+/**
+ * PERC's machine-readable deployment manifest: every program PERC runs on Solana, the source it came from, what the
+ * deployed programs themselves refuse, and what only the website applies. Pure data built from the same constants the
+ * app uses, so a page, an API response and a downloaded file cannot disagree with each other.
+ *
+ * Nothing here is a security claim. `programEnforced` lists rules the engine checks on chain; `siteEnforced` lists
+ * rules the website applies before it builds a transaction — a visitor who builds their own transaction is not bound
+ * by them. The whole system has not been independently audited.
+ */
+import { PERC_MAINNET_DEPLOYER, PERC_MAINNET_GENESIS, PERC_MAINNET_PROGRAMS, PERC_MAINNET_READ_RPC } from "./perc-mainnet";
+import { PERC_MARGINS, PERC_NET, percExplorer } from "./perp-network";
+import { PERC_REPO } from "./perc-registry";
+
+export const PERC_DEPLOYMENT_SCHEMA = "perc-deployment/v1";
+
+/** The upstream source the engine bytes came from, and the toolchain pins that produced them. */
+export const PERC_ENGINE_SOURCE = {
+  repository: "https://github.com/aeyakovenko/percolator-lean",
+  revision: "a0f07682dd3add187260e7fa8e16fa7c1adcffb2",
+  revisionDate: "2026-12-18",
+  toolchain: {
+    lean: "4.36.0",
+    leanSvm: "d3694c162d7f2921cbada334524c6052174c962c",
+    irisLean: "40e6418437a794dcd0429bfbe4d6b60fdafb2ecd",
+    batteries: "b4b25a3886a16daacaf6615c2eea7170a6e8f458",
+    quote4: "ff055a2fcc835935e0ae607339b455a5f5896b4b",
+  },
+  buildScript: "scripts/rebuild-engine.sh",
+  verifyScript: "scripts/verify-programs.sh",
+  provenance: `${PERC_REPO}/blob/main/docs/perc-build-provenance.md`,
+  /** PERC rebuilt this revision to the mainnet fingerprints on 28 Dec 2026; nobody outside PERC has reported doing the same. */
+  independentlyRepeated: false,
+} as const;
+
+export type PercDeployedProgram = {
+  key: string;
+  name: string;
+  role: string;
+  address: string;
+  /** The account that holds the program's code; the fingerprint covers its bytes past the 45-byte loader header. */
+  codeAccount: string;
+  sha256: string;
+  bytes: number;
+  /** Null means nobody can replace the bytes at this address. */
+  upgradeAuthority: null;
+  origin: "upstream engine, deployed unchanged" | "PERC's own code";
+  source: { repository: string; revision: string; target: string } | null;
+  deployedAt: string;
+  status: string;
+  verify: string;
+};
+
+/**
+ * The vault program on mainnet. Its author wrote it for this engine; PERC compiled it from the same revision as the
+ * engine it runs, deployed it with no upgrade key and read it back byte for byte. No vault has been opened with it
+ * and the site takes no deposits. Kept here as plain values so the manifest stays free of Solana libraries;
+ * `src/test/perc-deployment.test.ts` fails if these drift from `perc-vault-tx.ts`.
+ */
+export const PERC_DEPLOYMENT_VAULT = {
+  address: "37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp",
+  codeAccount: "Cb8ZA6FAg7472wtS4XtXhyCSDaiN5cDY2JbLgs8VjPqb",
+  sha256: "abffc0196a2bdc86a626a7eb5907c8e02cafad9fe3747482a328303d870ec4e2",
+  bytes: 69_120,
+  deployTransaction: "26YNzETMveEyFEzpqHe8W1axr4fX9cA3ssmHeJ9MyK1kvPadBgX1pzNKLZsPm5fUVhcFPeMGGphPexYbiefBgReF",
+} as const;
+
+/**
+ * PERC's own price-account program, which lets a market follow a coin that has no oracle. Read back from mainnet on
+ * 28 Dec 2026 with the same method as `scripts/verify-programs.sh`. `src/test/perc-deployment.test.ts` fails if the
+ * address drifts from `perc-meme.ts`.
+ */
+export const PERC_DEPLOYMENT_FEED = {
+  address: "83RJbxVc5AViAdedES6B3njfScLHN9WJzHZeBQLYiYMh",
+  codeAccount: "4W3A8fSJVM7tC8A1m6ywrQoimM1WFw76gzqWA2YXvFjv",
+  sha256: "1c8e2864e8392515a980c9983b3e0dc90878017aea2bd2ecb8b2fe112f843d6f",
+  bytes: 67_432,
+} as const;
+
+const upstream = (target: string) => ({ repository: PERC_ENGINE_SOURCE.repository, revision: PERC_ENGINE_SOURCE.revision, target });
+
+export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
+  {
+    key: "core", name: "Core", role: "Holds the money and enforces every market rule.",
+    address: PERC_MAINNET_PROGRAMS.core.address, codeAccount: "Eb36Xtr8mUff22s5jfXfhHoiHkj66LkCYKogeeKaSpvP",
+    sha256: PERC_MAINNET_PROGRAMS.core.elf, bytes: 113_664, upgradeAuthority: null,
+    origin: "upstream engine, deployed unchanged", source: upstream("Percolator.Core.entrypoint"),
+    deployedAt: "2026-12-27", status: "Live. Markets are open and have been traded with real money.",
+    verify: "sh scripts/verify-programs.sh",
+  },
+  {
+    key: "adapter", name: "Price link", role: "Passes the price feed to a market.",
+    address: PERC_MAINNET_PROGRAMS.adapter.address, codeAccount: "2xv3jKu7TCAHrgpYGS31HZ3JMAVQUkQCis2xGjNJGrB3",
+    sha256: PERC_MAINNET_PROGRAMS.adapter.elf, bytes: 25_152, upgradeAuthority: null,
+    origin: "upstream engine, deployed unchanged", source: upstream("Percolator.OracleAdapter.entrypoint"),
+    deployedAt: "2026-12-27", status: "Live.", verify: "sh scripts/verify-programs.sh",
+  },
+  {
+    key: "matcher", name: "Pool", role: "Quotes the pool's price for each order.",
+    address: PERC_MAINNET_PROGRAMS.matcher.address, codeAccount: "5dvAUUMjxs5RtfwexN8kYpExofJpWQoCtkh4de1ndbR4",
+    sha256: PERC_MAINNET_PROGRAMS.matcher.elf, bytes: 35_472, upgradeAuthority: null,
+    origin: "upstream engine, deployed unchanged", source: upstream("Percolator.OracleAmmMatcher.entrypoint"),
+    deployedAt: "2026-12-27", status: "Live.", verify: "sh scripts/verify-programs.sh",
+  },
+  {
+    key: "vault", name: "Trading vault", role: "Lets many depositors share one market pool through an address only the program can sign for.",
+    address: PERC_DEPLOYMENT_VAULT.address, codeAccount: PERC_DEPLOYMENT_VAULT.codeAccount,
+    sha256: PERC_DEPLOYMENT_VAULT.sha256, bytes: PERC_DEPLOYMENT_VAULT.bytes, upgradeAuthority: null,
+    origin: "upstream engine, deployed unchanged", source: upstream("Percolator.PercolatorVault"),
+    deployedAt: "2026-12-28",
+    status: "Deployed and byte-matched, but unused: no vault has been opened, no deposit screen exists, and it must not take public deposits. Its author patched it on 22 Dec and removed it from his repository on 23 Dec; this is the 18 Dec revision.",
+    verify: "sh scripts/verify-programs.sh, then read the vault account at the address above",
+  },
+  {
+    key: "feed", name: "Price accounts", role: "Holds a coin's price for a market that has no oracle; only the site's poster key may write it.",
+    address: PERC_DEPLOYMENT_FEED.address, codeAccount: PERC_DEPLOYMENT_FEED.codeAccount,
+    sha256: PERC_DEPLOYMENT_FEED.sha256, bytes: PERC_DEPLOYMENT_FEED.bytes, upgradeAuthority: null,
+    origin: "PERC's own code", source: null,
+    deployedAt: "2026-12-27",
+    status: "Live for coin markets. The price it holds comes from a key the site holds, so it is not an independent oracle.",
+    verify: "read the program account and its code account with the same method as scripts/verify-programs.sh",
+  },
+] as const;
+
+/**
+ * What the deployed programs refuse on chain. A visitor who builds their own transaction is still bound by these.
+ */
+export const PERC_PROGRAM_ENFORCED = [
+  "A market's parameters are checked when it is created: opening margin above maintenance margin, the price step within limits, five price steps plus the liquidation fee inside the maintenance margin, the trade fee at or below 10%, and the size limit in range.",
+  "A market refuses an order while its price account is older than the staleness limit fixed at its creation.",
+  "A market's trade fees can only ever be paid to the wallet fixed when the market was created.",
+  "A market's pool belongs to its launcher; only that launcher can fund it or withdraw what is not backing a position.",
+  "None of the five programs can be replaced: none has an upgrade authority.",
+  "The vault program refuses a deposit still inside its lockup, a deposit past its limit, a withdrawal that would leave too much of the vault backing open positions, and a market that is not on its own list.",
+] as const;
+
+/**
+ * What only the website applies, before it builds a transaction. These are conveniences and guardrails, not locks on
+ * Solana: anyone can build the same instruction themselves and bypass them.
+ */
+export const PERC_SITE_ENFORCED = [
+  "The leverage a launcher may pick (2, 5, 10, 20, 100) and the pool sizes on offer. 500x was withdrawn because no order filled at it when measured.",
+  "A launch is refused when its starting price falls inside the engine's stale-price band, where a price update can succeed without moving the price.",
+  "Launches and orders wait while a Pyth feed is older than two minutes, which is stricter than the engine's own limit.",
+  "Limit, stop and take-profit orders are triggers the site checks about every five minutes. They are not orders resting on Solana and they are not instant.",
+  "The liquidation runner, the burn runner, the price poster and PERC account wallets are keys the site holds. Their rules are code on a server, not locks on Solana.",
+  "A market is listed on the site only after it has been read back from the chain.",
+  "A coin market is priced from PERC's own price account, written only by the site's poster key.",
+] as const;
+
+/** Defects the deployed programs still carry. They cannot be patched in place. */
+export const PERC_KNOWN_DEFECTS = [
+  {
+    id: "stale-price-band",
+    title: "A cheap market's price can stand still while counting as fresh",
+    upstreamIssue: "aeyakovenko/percolator-lean#405",
+    fixedUpstreamBy: "ce7c2e34",
+    fixedUpstreamAfterPercRevision: true,
+    patchableInPlace: false,
+    rule: "One price update may move the market price by at most floor(price x step / 10000) units of a millionth of a dollar, with the step halved one slot after the previous update. Below 10000/step units the price can never move; below 20000/step units one update per slot can hold it still.",
+    measuredAt: "2026-12-28",
+    reproduction: "programs/pumpfolio-perps/trading/rehearse-stale-price.ts",
+    mainnetCheck: "Every market account of the core program was read on 28 Dec 2026: two markets, both SOL at 10x, about 148,000 times above the upper band, neither affected.",
+    siteResponse: "percStalePriceProblem refuses a launch whose starting price falls inside the band, so no new market can be created there from this site.",
+    stillOpen: "A market launched above the band can fall into it, and someone building their own transaction can still create one there.",
+  },
+] as const;
+
+/** The whole manifest, in the shape `docs/perc-deployment.json` is written in. */
+export function percDeploymentManifest() {
+  return {
+    schema: PERC_DEPLOYMENT_SCHEMA,
+    project: { name: "PERC", site: "https://solanapercolator.com", repository: PERC_REPO },
+    network: {
+      id: PERC_NET.id, name: PERC_NET.name, real: PERC_NET.real,
+      genesisHash: PERC_MAINNET_GENESIS, readRpc: PERC_MAINNET_READ_RPC,
+      explorer: (address: string) => percExplorer(PERC_NET.id, address),
+      deployer: PERC_MAINNET_DEPLOYER,
+    },
+    marginCoins: PERC_MARGINS.map((m) => ({ mint: m.coin, name: m.name, freezable: m.freezable, poolSizes: m.poolSizes.map(String) })),
+    engineSource: PERC_ENGINE_SOURCE,
+    programs: PERC_DEPLOYED_PROGRAMS,
+    protections: { programEnforced: PERC_PROGRAM_ENFORCED, siteEnforced: PERC_SITE_ENFORCED },
+    knownDefects: PERC_KNOWN_DEFECTS,
+    notEstablished: [
+      "That anyone outside PERC has repeated the engine rebuild.",
+      "That the engine is safe: no independent security review has been done.",
+      "That the whole system is formally verified: the Lean theorems are about models that are not deployed.",
+      "That anyone has endorsed PERC.",
+    ],
+  } as const;
+}

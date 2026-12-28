@@ -6,6 +6,7 @@
 import { PERC_MARGINS, percMargin, percMarginName } from "./perp-network";
 import type { PercFeedState } from "./perc-discover";
 import { percPoolResult } from "./perc-analytics";
+import { percMarketStalePriceRisk } from "./perp-launch";
 
 export const PERC_API_VERSION = "v1";
 export const PERC_API_BASE = "/api/public/v1";
@@ -76,7 +77,7 @@ export function percApiMarket(r: PercApiRow, read: PercApiRead | null, recent: P
     marginCoin: coinOf(r.coin), underlyingCoin: r.underlying, launcher: r.launcher, launchSignature: r.signature, confirmedAt: r.confirmed_at,
     feeRecipient: r.fee_destination === "burn" ? "perc-burn-wallet" as const : "launcher" as const,
     tradable: hasPool(r),
-    engine: e ? { status: e.status, price: percApiAmount(e.price), maxLeverage: e.imBps > 0n ? Number(10_000n / e.imBps) : null, maintenanceMarginBps: Number(e.mmBps), tradeFeeBps: Number(e.feeBps), priceStepBps: Number(e.stepBps), openInterestLong: percApiAmount(e.oiLong), openInterestShort: percApiAmount(e.oiShort), insurance: percApiAmount(e.insurance) } : null,
+    engine: e ? { status: e.status, price: percApiAmount(e.price), maxLeverage: e.imBps > 0n ? Number(10_000n / e.imBps) : null, maintenanceMarginBps: Number(e.mmBps), tradeFeeBps: Number(e.feeBps), priceStepBps: Number(e.stepBps), openInterestLong: percApiAmount(e.oiLong), openInterestShort: percApiAmount(e.oiShort), insurance: percApiAmount(e.insurance), stalePriceBand: percMarketStalePriceRisk({ price: String(e.price), stepBps: Number(e.stepBps) }) } : null,
     priceFeed: feedOf(r, read?.feed ?? null),
     pool: hasPool(r) ? { account: r.lp_portfolio!, rules: r.amm_ctx!, priceLink: r.adapter_cfg! } : null,
     recent24h: recent === null ? null : { trades: recent?.trades ?? 0, volume: percApiAmount(recent?.volume ?? "0"), lastTradeAt: recent?.lastAt ?? null },
@@ -131,6 +132,7 @@ export const PERC_API_ENDPOINTS: readonly PercApiEndpoint[] = [
   { id: "proofs", path: "/proofs", title: "Proof registry", about: "PERC's claims sorted by the kind of evidence behind them (deployed bytes, Lean theorems, tested behaviour, assumptions, in development), each with links, assumptions and limits, plus what has not been proved.", params: [{ name: "kind", where: "query", about: "bytecode, lean, tested, assumption or research." }], sample: "/proofs" },
   { id: "research", path: "/research", title: "Open research problems", about: "Open questions for researchers and how to report a vulnerability. No bounty is funded, so none is listed.", params: [], sample: "/research" },
   { id: "status", path: "/status", title: "Status", about: "Measurements taken when asked: database and Solana reachability, the liquidation runner's last check, each market's price-feed age, and the runner's failed checks of the last seven days. No uptime percentage.", params: [], sample: "/status" },
+  { id: "deployment", path: "/deployment", title: "Deployment manifest", about: "Machine-readable record of every program PERC runs: address, code account, SHA-256, byte length, upgrade authority, the upstream revision and toolchain pins behind it, which rules the deployed programs enforce and which only the website applies, and the defects the deployed programs still carry. Static data; the live byte check is at /programs.", params: [], sample: "/deployment" },
   { id: "transaction", path: "/transactions/{signature}", title: "Check a transaction", about: "Whether Solana confirmed a transaction, whether it failed, and the PERC market events saved from it.", params: [{ name: "signature", where: "path", about: "The transaction signature." }], sample: null, hint: "Needs a transaction signature: take one from a market's trades." },
   { id: "openapi", path: "/openapi.json", title: "OpenAPI description", about: "This API as an OpenAPI 3.1 file, for code generators and API tools.", params: [], sample: "/openapi.json" },
 ];
