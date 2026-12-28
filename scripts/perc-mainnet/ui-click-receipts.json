@@ -1,0 +1,22 @@
+{
+ "what": "Real-money click-through of the site's own screens with a PERC account, 28 Dec 2026 05:50-05:57 UTC. Every step was a click in a real browser against Solana mainnet; funding came from the project's deploy wallet.",
+ "account": "EEkkzyFDzwLGJCJXdxsRXcR2kTu5e8fhzvcHzZ5n6shx",
+ "market": "KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT",
+ "fundedLamports": "50000000",
+ "fund": "5Yga2vC414GWTsBQaapASGxKXovgPb9Bbyg4bcMW7nCG8xZiqSFEgrGS1Z3PLowLXQ7YjaCFuzzxksJQaQJTkSru",
+ "steps": {
+  "swap SOL to USDC (account page)": "3mNBDjSKzW8g6pYof6ZJQpje17mXsvwEnHP9iEnLEYtCW1Ec5FfpqA51raUK8zHCTqkzQ3CsgPrJFHhjm4KSwMAk",
+  "deposit 1.50 USDC (trade screen)": "5A8bweCghYTVsEQodgziB8LwMG7wn898wLSPPSqP84XQgTSirfW4vLpPYXbsqaxMgBpa1q4nm7R3y19vqmhrHBca",
+  "long 0.047359 SOL at 2x (trade screen)": "2Ug5kfVB8ceRPQ9e9MYgQWGvd67MhDHqCcntCJUk8ajq5RcGX839DAK2giBXbGaboMyktHvzyP4FvZpn92PMExqg",
+  "stop placed on the trade screen, sent by the waiting-order runner": "26YDv1V9p5Z4LqJKr8cQzzXPqXQmUYJDzGQyv7PnnW1DojKjXvBDYbQAH1aV9J26gjH4oTotT5tnCBfkVijruPUc",
+  "withdraw margin 1.47 USDC (trade screen)": "5MxG2GJeYhmkqXkFUEkvZTogeHDb7SKwtKB5cUSb1syAXLThDb3EGAGZjVEcqKp9CH9NGqhBd4ox1PML1YBsviNU",
+  "swap USDC to SOL (account page, after two-step sign-in)": "2jY6hm1iAt85nB4odYtLCnUC5f7wGz6fDJjXuXb5QEGhuvvSoWhaz7aPdoZUKpVUSCfgL1Q1vY7Jvyjn1YVSXct8",
+  "withdraw 0.044699 SOL to BF6G...aV98 (account page)": "64aGJPjSTEg1De7XdnqUSHdYhSWJzYDwLW4roQjB9hZga6xxtm5pRjUhFcgEJ4vbkC187Ljd4qtqMDqUEw68bCMU"
+ },
+ "returnedSol": "0.044699",
+ "notes": [
+  "Two-step sign-in was switched on in the account page mid-run; a wrong code was refused and the right code signed in.",
+  "The stop was sent by the runner's own code started by hand; the scheduled job runs only on the published site.",
+  "A take-profit placed with the stop ended by itself once the position was closed."
+ ]
+}

@@ -57,6 +57,7 @@ src/test/                        unit tests and public chain fixtures
 programs/pumpfolio-perps/client/  vendored upstream client and its license
 programs/perc-governance/         Lean decision rules and proofs
 programs/perc-governance/onchain/ the governance program in Lean on lean-svm, with its proofs (not deployed)
+programs/perc-vault/              shared-vault share accounting and Fair Launch allocation, proved in Lean (rules only)
 ```
 
 `perp-launch-tx.ts` and `perp-trade-tx.ts` build unsigned wallet transactions. `perp-trade.ts` verifies pool, feed and account layouts. `perp-activity.ts` reads market-specific trades and liquidations from successful transactions. `perp-keeper.ts` contains liquidation eligibility rules, not the hosted signing service. `perp-live.ts` reads external reference data, not PERC executions.

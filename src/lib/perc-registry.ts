@@ -6,6 +6,7 @@
  */
 import { PERC_MAINNET_PROGRAMS } from "./perc-mainnet";
 import { PERC_FIRST_MARKET } from "./perc-first-market";
+import { PERC_VAULT_THEOREMS } from "./perc-vault";
 
 export const PERC_REPO = "https://github.com/SolanaPerc/perc";
 const LEAN_ROOT = `${PERC_REPO}/blob/main/programs/perc-governance/PercGov/`;
@@ -63,6 +64,9 @@ export const PERC_MORE_RECEIPTS = [
   { label: "PERC account opened a long", note: "2 USDC of margin, about 2x", sig: "Ggo1thtnw5NUP48azQFHqGpbYpBmu8k3Lqz8uWFX1wjwwHSEAcMLXtneurzQ9GanHZY2GjrWd9hTFjXTTg2A6v2" },
   { label: "PERC account closed and took its margin back", note: "1.98 USDC back after fees and spread", sig: "4mWbwqWe9z4k6FttBHAPeYzmYBpV6uWCWchCNpjJdMo6sm5CVhiHrykXNeSvSheP9TcaLfSvMhCY32g4CvugBLU1" },
   { label: "PERC account withdrew to an outside wallet", note: "0.0461 SOL of the 0.05 SOL put in", sig: "wTjkFyA77UumfoSrCVJF6LfqtFKELbiu4nJuwA7cEGFn6nDxmr89qEnhDVbdZL6kLAjLgU3LNterWGCTGNGbcXi" },
+  { label: "Account screens clicked through with real money", note: "long opened from the trade screen by a PERC account, 28 Dec 2026", sig: "2Ug5kfVB8ceRPQ9e9MYgQWGvd67MhDHqCcntCJUk8ajq5RcGX839DAK2giBXbGaboMyktHvzyP4FvZpn92PMExqg" },
+  { label: "Stop order sent by the waiting-order runner", note: "placed on the trade screen, filled when the price reached it", sig: "26YDv1V9p5Z4LqJKr8cQzzXPqXQmUYJDzGQyv7PnnW1DojKjXvBDYbQAH1aV9J26gjH4oTotT5tnCBfkVijruPUc" },
+  { label: "Withdrawal after two-step sign-in", note: "0.044699 SOL back to an outside wallet from the account page", sig: "64aGJPjSTEg1De7XdnqUSHdYhSWJzYDwLW4roQjB9hZga6xxtm5pRjUhFcgEJ4vbkC187Ljd4qtqMDqUEw68bCMU" },
 ] as const;
 /** Built and passed on a private copy of Solana with the mainnet programs, but not yet run with real money. */
 export const PERC_PRACTICE_ONLY = [
@@ -81,7 +85,6 @@ export const PERC_NOT_PROVED = [
   { title: "That the whole exchange is formally verified", detail: "The Lean theorems listed here are about a governance model that is not deployed. They say nothing about the trading programs, the website or the site-held keys." },
   { title: "That price feeds are honest or always available", detail: "Markets follow a Pyth account, an Orca pool or a price the site itself posts. A stale feed pauses a market; a wrong feed would misprice it." },
   { title: "That site-held keys cannot misbehave", detail: "The liquidation runner, burn wallets, price poster and PERC account wallets are keys the site holds. Their rules are code on a server, not locks on Solana." },
-  { title: "That the account screens were clicked through with real funds", detail: "On 28 Dec 2026 a PERC account was funded, swapped, traded and emptied with real money through the site's own signing and withdrawal code, driven by a script. The same journey has not been clicked through in a browser with funds." },
   { title: "That anyone has endorsed PERC", detail: "PERC uses Anatoly Yakovenko's open Percolator engine. He, Solana Labs and the Solana Foundation have not reviewed or endorsed it." },
 ] as const;
 
@@ -122,6 +125,12 @@ export const PERC_PROOF_REGISTRY: PercProofEntry[] = [
     limits: `${t.limit} The governance model is research and is not deployed.`,
     reproduce: "cd programs/perc-governance && lake build --wfail (Lean 4.36.0, no dependencies)", theorem: { name: t.name, file: `programs/perc-governance/PercGov/${t.file}` },
   })),
+  ...PERC_VAULT_THEOREMS.map((t): PercProofEntry => ({
+    id: `lean-vault-${t.name}`, kind: "lean", title: t.title, statement: t.claim, status: "Lean 4 source, checked by lake build", where: "Lean model",
+    links: [{ label: `${t.name} in ${t.file}`, url: `${PERC_REPO}/blob/main/programs/perc-vault/PercVault/${t.file}` }], assumes: "Whole-unit arithmetic on the vault's value and shares as given; the vault's value itself comes from the engine's pool and is not modelled.",
+    limits: "A statement about share and allocation arithmetic only. The vault and Fair Launch programs are not deployed, so nothing on Solana runs these rules yet.",
+    reproduce: "cd programs/perc-vault && lake build --wfail (Lean 4.36.0, no dependencies)", theorem: { name: t.name, file: `programs/perc-vault/PercVault/${t.file}` },
+  })),
   receipt("mainnet-launch", "Market launched", "SOL-PERP at 10x with a 100 USDC pool", PERC_FIRST_MARKET.launch),
   receipt("mainnet-long", "Long opened and closed", "2 USDC of margin", PERC_FIRST_MARKET.long),
   receipt("mainnet-short", "Short opened and closed", "on the same account", PERC_FIRST_MARKET.short),
@@ -139,7 +148,7 @@ export const PERC_PROOF_REGISTRY: PercProofEntry[] = [
   })),
   { id: "research-governance", kind: "research", title: "Lean governance program", statement: "Decision-market rules written in Lean for Toly's Lean Percolator, with a candidate on-chain program that computes only functions proved equal to those rules.", status: "Research, not deployed", where: "Not deployed", links: [{ label: "Lean sources", url: `${PERC_REPO}/tree/main/programs/perc-governance` }], assumes: null, limits: "Gives no governance rights and is not connected to PERC trading. Any deployment needs its own review.", reproduce: "cd programs/perc-governance && lake build --wfail" },
   { id: "research-rebuild", kind: "research", title: "Reproducible engine build", statement: "A pinned upstream revision, toolchain and container that rebuild the three programs to the published fingerprints.", status: "Not started: the producing revision is unknown", where: "Not deployed", links: [{ label: "What is needed", url: `${PERC_REPO}/blob/main/docs/perc-build-provenance.md` }], assumes: null, limits: "Until it exists, source-to-bytes stays an assumption.", reproduce: null },
-  { id: "research-vault", kind: "research", title: "Shared liquidity vault", statement: "A design for pools that many depositors can share, with share accounting, a withdrawal queue and loss allocation.", status: "Design document only", where: "Not deployed", links: [{ label: "Design", url: `${PERC_REPO}/blob/main/docs/perc-shared-vault-design.md` }], assumes: null, limits: "No vault program exists. Pools today belong to their launcher.", reproduce: null },
+  { id: "research-vault", kind: "research", title: "Shared liquidity vault and Fair Launch", statement: "Pools that many depositors can share and fund together: share accounting, a withdrawal queue, loss allocation, and a raise with one ratio for everyone and refunds.", status: "Rules proved in Lean and tested; no program on Solana", where: "Not deployed", links: [{ label: "Design", url: `${PERC_REPO}/blob/main/docs/perc-shared-vault-design.md` }, { label: "Lean rules", url: `${PERC_REPO}/tree/main/programs/perc-vault` }], assumes: null, limits: "No vault or Fair Launch program exists on Solana and no deposits are taken. Pools today belong to their launcher.", reproduce: "cd programs/perc-vault && lake build --wfail" },
 ];
 
 /** Entries matching a search text and an optional kind. Matching is on visible words, addresses and theorem names. */

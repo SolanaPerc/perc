@@ -1,0 +1,6 @@
+name = "perc-vault"
+version = "0.1.0"
+defaultTargets = ["PercVault"]
+
+[[lean_lib]]
+name = "PercVault"

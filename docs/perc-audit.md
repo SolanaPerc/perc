@@ -21,7 +21,7 @@ An inventory of what PERC runs, what is tested, and what is not established. Che
 - A market margined in PERC: launch, long, close, withdrawal (28 Dec 2026 receipts).
 - No-wallet coin launches on pump.fun and Meteora, including a refund of an unlaunched order.
 - PERC burns from fees: confirmed burn transactions are listed by the API.
-- PERC accounts (username and password, key held by the site): on 28 Dec 2026 one account was funded with 0.05 SOL, swapped SOL to USDC, deposited margin, opened and closed a long, withdrew the margin, swapped back and withdrew 0.046099355 SOL to an outside wallet. Every account signature came from the site's signing code, which rehearses and records it first. Receipts: `scripts/perc-mainnet/account-receipts.json`. The run was driven by a script; the browser screens have not been clicked through with funds.
+- PERC accounts (username and password, key held by the site): on 28 Dec 2026 one account was funded with 0.05 SOL, swapped SOL to USDC, deposited margin, opened and closed a long, withdrew the margin, swapped back and withdrew 0.046099355 SOL to an outside wallet. Every account signature came from the site's signing code, which rehearses and records it first. Receipts: `scripts/perc-mainnet/account-receipts.json`. The run was driven by a script. A second run later that day clicked the site's own screens in a real browser: sign-up, 0.05 SOL in, swap, deposit, a long with the liquidation estimate shown, a stop and a take-profit placed on the trade screen, the stop filled by the waiting-order runner, margin withdrawn, two-step sign-in switched on (a wrong code was refused), swap back and 0.044699 SOL withdrawn to an outside wallet. Receipts: `scripts/perc-mainnet/ui-click-receipts.json`.
 - Public read-only API, OpenAPI file and trade stream.
 
 ## Runs in production, verified only on a private chain
@@ -73,15 +73,24 @@ The hosted services' operational code and configuration are private. This reposi
 - Liquidation reaction time to a single position. Only finished checks are recorded, since 28 Dec 2026.
 - Any yield. Pool results are stated net of the owner's deposits and never annualised.
 
+## Built after the audit (28 Dec 2026, 05:25–06:00 UTC)
+
+- Trading screen: favourite and recent markets, full-screen chart, estimated liquidation price for the order before it is sent.
+- PERC coin page: supply and mint and freeze keys read from the coin's mint account, confirmed burns, venues, PERC-margined markets.
+- Practice trading: pretend balance on the real markets and real prices, fills simulated at the pool's spread with the market's fee and margin rules. It is a simulation in the browser, not a devnet deployment.
+- Alerts: price, stale feed and distance to liquidation, kept on the device and checked only while a PERC page is open.
+- Limit, stop and take-profit orders for PERC accounts, sent by a runner that looks every five minutes. Not available to connected wallets (the site cannot sign for them) or on coin markets.
+- Two-step sign-in for PERC accounts; with it on, signing, withdrawing, key export and saving a waiting order need the code.
+- Shared vault and Fair Launch: share accounting and allocation rules proved in Lean and mirrored in tested TypeScript, with calculator pages. No program, no deposits.
+- Unused table privileges removed (finding 4).
+- One real call to the live agent endpoint: initialize, tool list and a market listing answered with real data.
+
 ## Not built
 
-Limit, stop and take-profit orders (the engine fills against a pool; they would need a keeper and are not simulated), cross-margin, a shared liquidity vault, Fair Launch escrow, alerts, a devnet practice mode, a dedicated PERC asset page, an npm release of the SDK, passkeys or two-factor sign-in for accounts, and funded bounties.
+Cross-margin, the vault and Fair Launch programs themselves (the vault must own a pool on the engine; that program is not written, so nothing is deployed), server-side alerts that reach a closed browser, an npm release of the SDK, passkeys, and funded bounties.
 
 ## Order of work from here
 
-1. Devnet practice mode, kept wholly apart from mainnet balances.
-2. Terminal: full-screen chart, favourites and recent markets, estimated liquidation price before sending.
-3. PERC asset page: supply, authorities, confirmed burns, venues, PERC-margined markets.
-4. Remove unused table grants; second sign-in factor for accounts.
-5. Reproducible engine build, once the producing revision is known.
-6. Shared vault and Fair Launch remain research until designed, tested and reviewed.
+1. The vault program: own a market's pool on the engine, keep the share ledger, pass a full private-chain run with the mainnet engine, then deploy. Fair Launch escrow after it.
+2. Alerts that reach a closed browser.
+3. A paid price-update source for ETH.

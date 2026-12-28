@@ -4,6 +4,13 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+- Waiting orders for PERC accounts (`perc-triggers.ts`): limit, stop and take-profit rules. The level is compared with the fresh feed price; a stop or take-profit only reduces a position and ends when the position is gone; a limit never accepts a price past its own. A stop placed on the trade screen was filled on mainnet on 28 Dec 2026 (`scripts/perc-mainnet/ui-click-receipts.json`).
+- Shared vault and Fair Launch rules proved in Lean (`programs/perc-vault`, 13 theorems, no dependencies) with the same arithmetic in `perc-vault.ts`. Rules only: no program is deployed and no deposits are taken.
+- Practice trading (`perc-practice.ts`): simulated fills on real market prices with the market's own fee and margin rules; never touches Solana.
+- Alerts (`perc-alerts.ts`), favourite and recent markets and an estimated liquidation price before an order is sent (`perc-desk.ts`); all device-side.
+- The PERC coin read from its mint account (`perc-asset.ts`): supply and whether a mint or freeze key remains.
+- Real-money click-through of the site's own screens, with receipts.
+- Build provenance: the three engine fingerprints are pinned in the upstream repository's own history; see `docs/perc-build-provenance.md`.
 - Engineering audit (`docs/perc-audit.md`): what runs on mainnet, what ran only on a private chain, findings and what is not established.
 - Proof registry (`perc-registry.ts`): every claim by kind of evidence (deployed bytes, Lean theorems, tested behaviour, assumptions, in development), with a separate list of what has not been proved. Served at `/proofs` and on the Proofs page.
 - API: `/programs` reads the engine programs back from Solana and compares them with the published fingerprints; `/research`, `/status` and `/transactions/{signature}` are new. Status rules (`perc-status.ts`) never report a part that was not read as healthy.

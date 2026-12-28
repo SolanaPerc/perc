@@ -19,7 +19,43 @@ What is known about the three engine programs PERC uses on Solana mainnet, and w
 2. The same bytes were deployed to the mainnet addresses above between 17:20 and 17:24 UTC and the upgrade authority was removed.
 3. Each mainnet program was read back and matched the devnet hash.
 
-So the mainnet programs are byte-for-byte copies of a devnet deployment. PERC did not compile them.
+So the mainnet programs are byte-for-byte copies of a devnet deployment. PERC did not compile them at the time.
+
+## Where these bytes appear in the published source
+
+Found 28 December 2026 by searching the history of the engine's public repository
+([aeyakovenko/percolator-lean](https://github.com/aeyakovenko/percolator-lean)) for the three fingerprints.
+
+- Revisions `6ad27d5e` (15 Dec 2026) through `a0f07682` (18 Dec 2026) pin exactly these SHA-256 values and byte
+  sizes as the compiled output of three of its programs, in `Percolator/Verify/TypedCertifiedIndex.lean`:
+
+  | PERC name | Upstream target | Size | SHA-256 |
+  | --- | --- | ---: | --- |
+  | Core | `Percolator.Core.entrypoint` | 113,664 | `a79323f1…947e26` |
+  | Adapter (price link) | `Percolator.OracleAdapter.entrypoint` | 25,152 | `2b4c1e5a…ba4182` |
+  | Matcher (pool) | `Percolator.OracleAmmMatcher.entrypoint` | 35,472 | `763e3465…7990bc` |
+
+- At those revisions the repository pins its compiler toolkit `lean-svm` at
+  `d3694c162d7f2921cbada334524c6052174c962c` and Lean `4.36.0`, and its build script checks the compiled files
+  against that index.
+- The next revision, `6501db9c`, changes the three values, and the repository's current programs are different and
+  larger. PERC therefore runs the engine as it stood on 15–18 December 2026, not its latest version.
+
+Check it yourself, with no key and no build:
+
+```sh
+git clone https://github.com/aeyakovenko/percolator-lean && cd percolator-lean
+git show a0f07682:Percolator/Verify/TypedCertifiedIndex.lean | grep -n "a79323f1\|2b4c1e5a\|763e3465"
+```
+
+This names the source revision and the toolchain. It is the upstream author's own record of what that source
+compiles to; it is not PERC's rebuild.
+
+## PERC's own rebuild
+
+Not finished. A rebuild of revision `a0f07682` with the pinned toolkit, from source archives, was started on
+28 December 2026; until its three output hashes are published here, treat the paragraph above as the upstream
+author's record only.
 
 ## What is not established
 
