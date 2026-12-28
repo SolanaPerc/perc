@@ -4,6 +4,8 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+- Home presentation replaces the pixel sea with realistic blue mountain artwork. The small home attribution reads “Inspired by Toly’s Percolator. Built on Lean.” PERC’s core message, live trading card and financial rules are unchanged.
+
 - Exchange workspace documentation updated for text-only mobile navigation, compact markets, chart-led trading, separate launch configuration/summary panels and owner-only Earn disclosures. PERC/USDC collateral choices and Lean identity are unchanged.
 - Documented site-held username/password accounts alongside external wallets; private signing infrastructure remains outside this curated client package. Account funding/trading has not yet been exercised with real funds.
 
