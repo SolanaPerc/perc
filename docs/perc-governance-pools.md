@@ -83,9 +83,37 @@ to push, and the pools have to be deep in absolute terms. Neither number is chos
 - Trades on the side that happens stand. Somebody who sold coin to a pusher at a pushed-up price keeps the money and
   profits only if the coin is really worth less than that afterwards.
 
-So a push is not a payment to the defenders. It is a contest of capital in which the defender risks nothing on the
-void side and may profit on the live side. Rational capital has a reason to come, but nothing forces it to be there.
-With nobody on the other side, a pusher with enough money for the period decides the vote.
+So a push is not a payment to the defenders. Rational capital has a reason to come, but nothing forces it to be
+there.
+
+## The defence: a pass has to be earned on the pass side
+
+The cheapest attack used the first point: push the FAIL price down, let pass beat fail, and get everything back
+because the fail side is void. `PercGov/Earned.lean` closes that one. A proposal now passes only if
+
+1. the pass average beats the fail average by the margin (as before), **and**
+2. the pass average stands above the price both pools were opened at, by the same margin.
+
+The second test reads the pass side only. That is the side that is paid when the proposal passes, so whatever was
+bought there to lift the price was really bought and stays bought, and whoever sold into it keeps the money.
+
+| Theorem | What it says |
+|---|---|
+| `fail_side_alone_passes_nothing` | if the pass side was never read above the opening price, the proposal fails, whatever the fail side shows |
+| `unpushed_pass_side_fails` | the same from the first reading on, for every history of the fail pool |
+| `earned_only_narrows` | the rule only turns "passed" into "failed", never the other way |
+| `earned_means` | a pass means the pass average was strictly above the opening price |
+| `earned64_spec`, `decideEarned_passed` | the 64-bit test the program computes is this rule, and nothing passes without both tests |
+
+What it costs, and what it leaves open:
+
+- **It fails closed.** If the coin falls for everybody during the period, a proposal that is better than its
+  alternative but still under the opening price fails. An untraded proposal fails.
+- **A push on the pass side that nobody trades against still decides the vote.** The pusher buys coin on the pass
+  side, holds the price up for the period, and can sell back after the last reading; trading is not closed at the end
+  of the period. What changed is where the push has to happen: on the side where selling into it is a real sale at
+  the pushed price. Nothing forces a seller to be there.
+- No minimum depth and no extra margin for a thin side. The numbers are not chosen.
 
 **Borrowed money is resisted per slot only.** A loan that is repaid in the same slot moves nothing. Money kept in
 for many slots is read, one step per observation.
@@ -95,12 +123,12 @@ for many slots is read, one step per observation.
 ## The program and its private-chain run
 
 `programs/perc-governance/onchain/PercChain/Pools.lean` is the program, compiled as a third entry point
-(`PercChain.Pools.dispatch`, 32,752 bytes, recorded in `onchain/programs.json`). The compiler certified lowering,
+(`PercChain.Pools.dispatch`, 32,248 bytes, recorded in `onchain/programs.json`). The compiler certified lowering,
 optimisation and refinement; it did **not** certify read bounds. A proposal's coin and money sit in two classic SPL
 token accounts that only the program's own address for that proposal can move.
 
 `programs/perc-governance/runner/tests/pools.rs` runs the compiled bytes in LiteSVM with the real SPL Token program.
-Eight stories pass:
+Ten stories pass:
 
 | Story | Result |
 |---|---|
@@ -111,10 +139,11 @@ Eight stories pass:
 | Liquidity before the decision | cannot be taken out; after it, only by its owner |
 | A proposal that passes | every claim paid, both vaults end empty |
 | Vaults somebody else can move, a vault that is not empty, Token-2022 | refused |
-| A push on the side that turns out void | decides the vote and is refunded in full |
+| The whole fail-side coin sold into the fail pool, nobody on the other side | pass beats fail on the averages, and the proposal FAILS: the pass side never stood above the opening price. The fail side happened, so the sale stays sold |
+| The old decision that compares the two averages only (op 5) | refused: it is not in this program |
+| A proposal nobody traded | fails |
 
-The last story is the limit described above, run for real: with nobody on the other side, the pusher got every coin
-back.
+Before this rule the first of these three passed the proposal and gave the pusher every coin back.
 
 The handlers have no proofs about accounts, and it is not proved that the program computes the rules; the stories
 are runs.
@@ -122,7 +151,8 @@ are runs.
 ## Not built
 
 - Shares for several liquidity owners and a minimum depth: in the rules, not in the program.
-- A defence for the push on the void side.
+- A defence for an unopposed push on the pass side: closing trading at the end of the period, a minimum depth, a
+  higher margin for a thin side.
 - A page to propose, trade and settle.
 - Fees to pool owners. None are taken in this model, so `coin * money` grows by rounding only.
 - The numbers: pass margin, minimum depth, step, period. They are the economic security of the whole thing and

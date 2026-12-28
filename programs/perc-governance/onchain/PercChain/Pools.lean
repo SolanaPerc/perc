@@ -4,6 +4,7 @@ import LeanSVM.CPI
 import LeanSVM.Token2022
 import PercChain.Core
 import PercGov.ConditionalMachine
+import PercGov.Earned
 
 /-!
 # A pool for each side, on Solana
@@ -44,7 +45,7 @@ end PErr
 
 open LeanSVM LeanSVM.Verify
 
-/-- One proposal's two vaults and two pools (`304` bytes). `coinTotal` and `moneyTotal` are what the vaults owe: while
+/-- One proposal's two vaults and two pools (`312` bytes). `coinTotal` and `moneyTotal` are what the vaults owe: while
 the proposal is open, each side's claims of a kind (the pool's and every stake's) add up to that total. `passMark`
 and `failMark` are the prices the pools had before slot `seen` began; governance reads only those. -/
 svm_struct Book where
@@ -69,6 +70,7 @@ svm_struct Book where
   passMark   : u64    @ 280
   failMark   : u64    @ 288
   seen       : u64    @ 296
+  opened     : u64    @ 304
 
 /-- What one owner holds in one book (`104` bytes): claims of each kind on each side. -/
 svm_struct Stake where
@@ -80,7 +82,7 @@ svm_struct Stake where
   passMoney : u64    @ 88
   failMoney : u64    @ 96
 
-example : Book.size = 304 := by decide
+example : Book.size = 312 := by decide
 example : Stake.size = 104 := by decide
 
 namespace Pools
@@ -270,6 +272,7 @@ def handleOpen (input : Ptr) : SolanaM Unit := do
   Book.set_passMark bData price
   Book.set_failMark bData price
   Book.set_seen bData now
+  Book.set_opened bData price
 
 /-- Op 21. Open a stake in a book. Accounts: `stake` (an unused account of this program that signs), `book`, `owner`
 (signs). Data: `[21]`. -/
@@ -487,6 +490,59 @@ def handleObserve (input : Ptr) : SolanaM Unit := do
   Decision.set_passAcc dData out.passAcc
   Decision.set_failLast dData out.failLast
   Decision.set_failAcc dData out.failAcc
+
+/-- Op 29. Decide a proposal whose prices come from pools. Accounts: `proposal` (writable), `decision` (writable),
+`realm`, `book`. Data: `[29]`. Nobody has to sign. The handler computes `PercGov.M64.decideEarned`
+(`PercGov/Earned.lean`): the proposal passes only if the pass average beats the fail average by the margin AND stands
+above the price the pools were opened at by the same margin. The second test reads the pass side only, the side
+whose trades are final when the proposal passes, so a push on the fail side alone passes nothing. This program has no
+op 5: the decision that looks at the two averages only cannot be asked for here. -/
+def handleDecide (input : Ptr) : SolanaM Unit := do
+  let (n, prop, _, progId) ← parseIxOnly input
+  SolanaM.require (n >= 4) Err.notEnoughAccountKeys
+  let dec ← AccountView.nextCursor prop
+  let realm ← AccountView.nextCursor dec
+  let book ← AccountView.nextCursor realm
+  checkRec prop progId Proposal.size PROP_MAGIC
+  checkRec dec progId Decision.size DECISION_MAGIC
+  checkRec realm progId Realm.size REALM_MAGIC
+  checkRec book progId Book.size BOOK_MAGIC
+  SolanaM.require (← AccountView.isWritable prop) Err.invalidAccountData
+  SolanaM.require (← AccountView.isWritable dec) Err.invalidAccountData
+  let pData := AccountView.dataPtr prop
+  let dData := AccountView.dataPtr dec
+  let rData := AccountView.dataPtr realm
+  let bData := AccountView.dataPtr book
+  Proposal.require_realm pData (AccountView.keyPtr realm) PErr.realmMismatch
+  Decision.require_proposal dData (AccountView.keyPtr prop) PErr.wrongDecision
+  Book.require_proposal bData (AccountView.keyPtr prop) PErr.wrongDecision
+  SolanaM.require ((← Proposal.get_passed pData) == 0) PErr.notOpen
+  let now ← getClockSlot
+  let endSlot ← Proposal.get_votingEndSlot pData
+  SolanaM.require (endSlot <= now) PErr.tooEarly
+  let opened ← Book.get_opened bData
+  SolanaM.require (opened <= PercGov.CAP64) PErr.badRule
+  let m : PercGov.M64 := {
+    passed := 0
+    endSlot := endSlot
+    seen := ← Decision.get_seen dData
+    slots := ← Decision.get_slots dData
+    passLast := ← Decision.get_passLast dData
+    passAcc := ← Decision.get_passAcc dData
+    failLast := ← Decision.get_failLast dData
+    failAcc := ← Decision.get_failAcc dData }
+  let rule : PercGov.Rule64 := {
+    marginBps := ← Realm.get_marginBps rData
+    minSlots := ← Realm.get_minSlots rData
+    step := ← Realm.get_step rData }
+  let out := m.decideEarned rule opened
+  Decision.set_seen dData out.seen
+  Decision.set_slots dData out.slots
+  Decision.set_passLast dData out.passLast
+  Decision.set_passAcc dData out.passAcc
+  Decision.set_failLast dData out.failLast
+  Decision.set_failAcc dData out.failAcc
+  Proposal.set_passed pData out.passed
 
 /-- Op 26. The book takes its outcome from its decided proposal, once. Accounts: `book` (writable), `proposal`.
 Data: `[26]`. Nobody has to sign. -/

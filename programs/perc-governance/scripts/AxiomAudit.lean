@@ -84,3 +84,9 @@ open PercGov
 #print axioms PoolMarket.settle_good
 #print axioms PoolMarket.pay_good
 #print axioms PoolMarket.no_pay_while_open
+#print axioms earned_only_narrows
+#print axioms fail_side_alone_passes_nothing
+#print axioms unpushed_pass_side_fails
+#print axioms earned_means
+#print axioms earned64_spec
+#print axioms decideEarned_passed

@@ -10,7 +10,7 @@ use solana_instruction::{AccountMeta, Instruction};
 use solana_keypair::Keypair;
 use solana_signer::Signer;
 
-const BOOK_SIZE: usize = 304;
+const BOOK_SIZE: usize = 312;
 const STAKE_SIZE: usize = 104;
 const BAD_OP: u32 = 805;
 const BAD_VAULT: u32 = 820;
@@ -218,10 +218,11 @@ impl Lab {
     }
 
     fn decide_ix(&self, b: &Book) -> Instruction {
-        Instruction::new_with_bytes(self.w.gov, &[5], vec![
+        Instruction::new_with_bytes(self.w.gov, &[29], vec![
             AccountMeta::new(b.proposal, false),
             AccountMeta::new(b.decision, false),
             AccountMeta::new_readonly(self.w.realm, false),
+            AccountMeta::new_readonly(b.book, false),
         ])
     }
 
@@ -506,10 +507,11 @@ fn a_proposal_passes_and_every_claim_is_paid_from_the_vaults() {
     assert_eq!(l.balance(&t.coin), coin_out, "a second payout pays nothing");
 }
 
-/// The limit that is NOT closed. A push on the side that ends up void is given back at settlement: the pusher gets
-/// his money back, and so would anybody who had traded against him. Here nobody did, and the push decided the vote.
+/// The hole that was open: push the FAIL price down, let pass beat fail, get everything back because the fail side
+/// is void. It no longer decides anything: the pass side never stood above the price the pools were opened at, so the
+/// proposal fails, the fail side is the one that happened, and what he sold there stays sold (`PercGov.fail_side_alone_passes_nothing`).
 #[test]
-fn a_push_on_the_side_that_turns_out_void_is_refunded() {
+fn a_push_on_the_fail_side_alone_passes_nothing() {
     let mut l = Lab::new();
     let b = l.open();
     let t = l.trader(&b, 400_000_000, 0);
@@ -518,11 +520,35 @@ fn a_push_on_the_side_that_turns_out_void_is_refunded() {
     let ixs = vec![l.deposit_ix(&b, &t, COIN, x), l.swap_ix(&b, &t, FAIL, SELL, x)];
     l.w.accepts(ixs, &[&t.key]);
     assert_eq!(l.stake(&t, S_FAIL_COIN), 0, "all his fail-side coin is sold into the fail pool");
-    assert_eq!(l.stake(&t, S_PASS_COIN), x, "his pass-side coin is untouched");
 
     l.run_to_decision(&b, 110);
-    assert_eq!(l.passed(&b), 1, "pushing the fail price down made pass beat fail");
+    assert!(word(&l.w.svm, &b.decision, 64) > word(&l.w.svm, &b.decision, 80), "the pass average does beat the pushed-down fail average");
+    assert_eq!(l.passed(&b), 3, "and the proposal fails all the same: nothing was paid on the pass side");
     let ix = l.out_ix(&b, &t, 27, COIN, 0);
     l.w.accepts(vec![ix], &[&t.key]);
-    assert_eq!(l.balance(&t.coin), x, "and the pusher has every coin back: the fail side is void");
+    assert_eq!(l.balance(&t.coin), 0, "the fail side happened, so the sale he made there is final");
+}
+
+/// The decision that looks at the two averages only (op 5 of the other programs) cannot be asked for here.
+#[test]
+fn the_old_decision_is_not_in_this_program() {
+    let mut l = Lab::new();
+    let b = l.open();
+    set_slot(&mut l.w.svm, 201);
+    let old = Instruction::new_with_bytes(l.w.gov, &[5], vec![
+        AccountMeta::new(b.proposal, false),
+        AccountMeta::new(b.decision, false),
+        AccountMeta::new_readonly(l.w.realm, false),
+    ]);
+    l.w.rejects(vec![old], &[], BAD_OP, "the decision without the earned test");
+    assert_eq!(l.passed(&b), 0);
+}
+
+/// A proposal nobody traded stays at the opening price on both sides and fails.
+#[test]
+fn an_untraded_proposal_fails() {
+    let mut l = Lab::new();
+    let b = l.open();
+    l.run_to_decision(&b, 110);
+    assert_eq!(l.passed(&b), 3);
 }
