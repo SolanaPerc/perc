@@ -1,0 +1,55 @@
+{
+  "A": {
+    "mark": [
+      150,
+      150
+    ],
+    "feed": 195,
+    "updates": 12,
+    "slotGaps": [
+      6,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "windDownCode": 105,
+    "close": "filled at old price"
+  },
+  "B": {
+    "mark": [
+      15000,
+      15920
+    ],
+    "feed": 19500,
+    "updates": 12
+  },
+  "C": {
+    "fast": {
+      "sent": 60,
+      "succeeded": 10,
+      "oneSlotAfter": 1,
+      "spaced": 9,
+      "mark": [
+        300,
+        309
+      ]
+    },
+    "slow": {
+      "succeeded": 9,
+      "mark": [
+        309,
+        318
+      ]
+    },
+    "feed": 390
+  },
+  "ok": true
+}

@@ -53,7 +53,18 @@ Fair Launch escrow program (not written). Alerts that reach a closed browser. In
 
 ## Unverified
 
-That anyone outside PERC has repeated the engine rebuild. That the engine is safe: no independent audit. Whether any of upstream's later changes fixes something present in PERC's programs: upstream is 2,106 commits ahead and none of the 54 flagged commits has been reviewed line by line (`docs/perc-upstream.md`).
+That anyone outside PERC has repeated the engine rebuild. That the engine is safe: no independent audit. Whether upstream's later changes fix more than the one defect below: upstream is 2,106 commits ahead; the 54 commits flagged by title were reviewed from their diffs on 28 Dec 2026, and about 40 commits of 18 to 23 Dec that changed the deployed-era files directly are still unread (`docs/perc-upstream.md`).
+
+## Known defect in the deployed engine: a cheap market's price can stand still while counting as fresh
+
+Upstream issue #405, fixed upstream by `ce7c2e34` (24 Dec 2026), after the revision PERC deployed. PERC's programs cannot be upgraded, so they keep the defect.
+
+- **What it is.** One price update may move the market price by at most `floor(price x step / 10000)` units of a millionth of a dollar, with the step halved one slot after the previous update. When that rounds to 0 in a market with open positions, the update still succeeds, the price does not move and its age is reset. Gains are not paid, losing positions are not liquidated, and the stale-price wind-down is refused.
+- **Bands** (`step = liquidation margin / 10`): the price never moves below 10000 / step units, and can be held still by one update per slot below 20000 / step units. At 10x that is below $0.0002 and below $0.0004; at 100x below $0.002 and below $0.005.
+- **Reproduced privately, 28 Dec 2026** on copies of the three mainnet programs (SHA-256 `a79323f1…`, `2b4c1e5a…`, `763e3465…`): `programs/pumpfolio-perps/trading/rehearse-stale-price.ts`, result in `rehearse-stale-price-result.json`. At 150 units with the feed 30% higher, 12 of 12 updates succeeded, the price stayed at 150, the last-update slot advanced and wind-down was refused (105); the trader's long then closed at the unmoved price. The control at 15,000 units moved. At 300 units, updates 2+ slots apart moved the price one unit each; the run landed only one update one slot after another, and that one moved nothing.
+- **Mainnet markets, read 28 Dec 2026 07:35 UTC** (every market account of the core program, slot 486913773): two exist, both SOL at 10x, prices 59,060,195 and 59,563,157 units, about 148,000 times above the upper band, with no open positions. Neither is affected.
+- **Still open.** The launch form accepts starting prices down to $0.000001, so a new market could be created inside a band, and a market launched above a band can fall into it. Nothing on the site refuses or warns yet.
+- **To repeat:** `PERC_FEED_SETTER_SO=<feed_setter.so> sh programs/pumpfolio-perps/trading/start-private-chain.sh`, then `bun programs/pumpfolio-perps/trading/rehearse-stale-price.ts`.
 
 ## Inconsistencies found in this pass
 

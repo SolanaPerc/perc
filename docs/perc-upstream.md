@@ -7,7 +7,7 @@ PERC's mainnet engine was built from `aeyakovenko/percolator-lean` at `a0f07682`
 - Upstream head: `26b0e06d` (2026-12-27).
 - **PERC's engine is 2,106 commits behind upstream.**
 - 624 of those commits have a title naming an area PERC's programs were built from.
-- 54 of those also contain a fix-like word. None has been reviewed line by line against PERC's bytes yet.
+- 54 of those also contain a fix-like word. The title list is not a review; what a diff review confirmed is in docs/perc-state.md.
 
 ## Programs
 

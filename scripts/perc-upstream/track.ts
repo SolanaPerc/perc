@@ -85,7 +85,7 @@ PERC's mainnet engine was built from \`${REPO}\` at \`${DEPLOYED.revision.slice(
 - Upstream head: \`${head.sha.slice(0, 8)}\` (${head.commit.author.date.slice(0, 10)}).
 - **PERC's engine is ${total.toLocaleString("en-US")} commits behind upstream.**
 - ${touching.toLocaleString("en-US")} of those commits have a title naming an area PERC's programs were built from.
-- ${watch.length} of those also contain a fix-like word. None has been reviewed line by line against PERC's bytes yet.
+- ${watch.length} of those also contain a fix-like word. The title list is not a review; what a diff review confirmed is in docs/perc-state.md.
 
 ## Programs
 
