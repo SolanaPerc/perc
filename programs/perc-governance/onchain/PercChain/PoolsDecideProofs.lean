@@ -26,10 +26,11 @@ theorem bounded (now : UInt64) : (poolDecideHandler now).toUpdateN.Bounded := by
   dsl_bounded poolDecideHandler now
 
 /-- The handler computes a decision exactly when the book was written down at or after the end of the period, and
-the decision is `decideRebased`. It does not look at the clock. -/
+the decision is `decidePaid`. It does not look at the clock. -/
 theorem compute (v : Closed) (slot now : UInt64) (out : PercGov.M64) :
     ((poolDecideHandler now).compute v slot).eval = .ok out ↔
-      v.state.endSlot ≤ v.seen ∧ out = v.state.decideRebased v.rule v.benchLast v.benchAcc v.close := by
+      v.state.endSlot ≤ v.seen ∧
+        out = v.state.decidePaid v.rule v.benchLast v.benchAcc v.close v.minBurn v.burned := by
   simp only [poolDecideHandler, Scalar.eval_ok_bind, Scalar.eval_ok_require, Scalar.eval_ok_pure,
     decide_eq_true_eq]
   constructor
@@ -61,7 +62,9 @@ abbrev PRead : Closed :=
     seen := d.book.before.seen
     benchLast := d.book.before.benchLast
     benchAcc := d.book.before.benchAcc
-    close := d.book.before.passMark }
+    close := d.book.before.passMark
+    minBurn := d.book.before.minBurn
+    burned := d.book.before.passBurned }
 
 theorem read (v : Closed) : (poolDecideHandler d.c.slot).read.eval d.inputs = .ok v ↔
     d.proposal.before.realm = d.realm.key ∧ d.decision.before.proposal = d.proposal.key ∧
@@ -127,7 +130,8 @@ theorem wrote (ok : d.ok) : WroteBut d.c d.committed d.pid
   obtain ⟨-, -, -, -, rfl⟩ := (read d v).mp isRead
   obtain ⟨-, rfl⟩ := (compute _ _ _ _).mp computed
   rw [← after] at wrote
-  have next : d.next = (PRead d).state.decideRebased (PRead d).rule (PRead d).benchLast (PRead d).benchAcc (PRead d).close := by
+  have next : d.next = (PRead d).state.decidePaid (PRead d).rule (PRead d).benchLast (PRead d).benchAcc
+      (PRead d).close (PRead d).minBurn (PRead d).burned := by
     unfold Audit.PoolDecide.next
     rw [← state_open _ _ isOpen]
   rw [next]
@@ -148,7 +152,7 @@ theorem effect : PoolDecide.Effect := by
       (decided d.proposal.old.data proposal.2.2.1 d.next.passed)
   · exact (congrArg (fun a : ChainAcct => Decision.readBytes a.data) new').trans
       (readings d.decision.old.data decision.2.2.1 d.next)
-  · unfold Audit.PoolDecide.next PercGov.M64.decideRebased
+  · unfold Audit.PoolDecide.next PercGov.M64.decidePaid
     dsimp only
     split
     · exact .inl rfl
@@ -162,7 +166,7 @@ theorem earned : PoolDecide.Earned := by
   intro d ok passed
   obtain ⟨proposal, -⟩ := effect d ok
   rw [proposal] at passed
-  exact PercGov.decideRebased_passed _ _ _ _ _ passed
+  exact PercGov.decidePaid_passed _ _ _ _ _ _ _ passed
 
 end
 

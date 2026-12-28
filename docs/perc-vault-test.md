@@ -68,6 +68,59 @@ address, so the copied price account can be rewritten. It has no checks and exis
 - **No outside review**, of the vault or of this test.
 - **Fair Launch:** no escrow program is written.
 
+## The patched version, 28 December 2026
+
+PERC's review named two things that keep the deployed vault closed. This is what was done about each, and what was
+not.
+
+**The withdrawal flaws are fixed in the author's own later version, and that version works with PERC's engine.**
+The last revision of the vault before its port began is `5dc01fcbe5c19e0016ae529cfa8b33c9ddaf4706` (22 December).
+It carries the three fixes named above. PERC compiled it unchanged with the toolkit that revision pins:
+
+```
+18aaa6b5efe8f7898950f5e7e006977842bf1ed4549540017b70e8952fe4af86  percolator_vault.so  74192 bytes
+```
+
+That is the fingerprint the upstream repository pins for the vault at that revision. Its vault account is 320
+bytes; it refuses the 304-byte account of the deployed version.
+
+The same rehearsal, on a private copy of Solana with the three unchanged mainnet engine programs
+(`PERC_VAULT_PATCHED=1`, result in `rehearse-vault-patched-result.json`): 121 of 121 checks passed. Runs A and B are
+the runs above. Run C is new and is the fixed bug itself:
+
+- Three depositors (600, 300, 100), a trader long against the vault.
+- Pausing the pool with nothing waiting is refused; so is pausing while free capital covers what waits.
+- All three ask to withdraw; now a stranger can pause the pool, and the vault records the shares waiting.
+- **The large request cannot be taken back while the others still wait** (refused). Before the fix this was the
+  attack: ask for a large withdrawal and for one share, pause the pool, take the large request back, and the one
+  share holds the pool shut for a whole waiting period.
+- Reopening while those withdrawals wait is refused; a top-up onto a waiting receipt is refused.
+- The trader closes against the paused pool. After the wait a stranger pays out all three, to the depositors.
+- Nothing recorded at the pause is left, and anyone reopens the pool.
+
+One earlier attempt of run A failed at the trader's first order (the engine's "not enough margin") straight after
+the chain started; run alone and in the full run that is recorded, it passed. The same run A passes on the deployed
+version. It is recorded here because it happened.
+
+**What this does not fix.**
+
+- **The deployed program is unchanged and cannot be changed.** `37e2…SmTp` has no upgrade key. The patched version
+  would be a new program at a new address. Nothing was deployed; that needs the owner's word and about 0.2 SOL.
+- **The author left one gap open in the patched version himself:** a large request asked for one waiting period
+  early can be paid in full and put back in during the pause, leaving a small one recorded (his `AUDIT.md`, gap 7).
+  It can keep a pool shut for a waiting period; it does not take anybody's money. And he withdrew the vault from
+  his repository the next day, "until after the port".
+- **The stale-price defect is in the engine, not the vault.** No vault version fixes it. What PERC added is a
+  website rule (`percVaultMarketProblem`): a shared vault only takes a market whose price is at least ten times
+  above the engine's stale-price band. It binds what this site builds, not the program, and it does not help a
+  market that falls further than that. The real fix is a new engine deployment
+  (`perc-stale-price-migration.md`).
+- Still not exercised: the vault's own liquidation takeover, the lockup, the deposit limit, more than one market
+  per vault, PERC as the margin coin, long waits. Still no outside review.
+
+So the vault stays closed. With the owner's word, the next step would be deploying the patched version and
+exercising the remaining instructions before any deposit screen.
+
 ## Deployment
 
 The owner was told the above and chose to deploy the 18 December version. Deployed 28 December 2026:

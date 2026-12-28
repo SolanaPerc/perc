@@ -1,0 +1,733 @@
+{
+ "at": "2026-12-28T23:39:31.322Z",
+ "vaultProgramSha256": "18aaa6b5efe8f7898950f5e7e006977842bf1ed4549540017b70e8952fe4af86",
+ "ok": true,
+ "steps": [
+  {
+   "run": "A",
+   "step": "exchange + market",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "price link, bad-debt buffer 100, insurance 100 from the launcher",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "vault: terms fixed, pool account owned by the vault's own address",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "pool rules bound to the vault, once",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "binding the rules a second time",
+   "pass": true,
+   "note": "refused 102"
+  },
+  {
+   "run": "A",
+   "step": "the pool account's owner is the vault's address, not a wallet",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "a first deposit under the vault's minimum",
+   "pass": true,
+   "note": "refused 103"
+  },
+  {
+   "run": "A",
+   "step": "depositor 1 puts in 600",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "  shares minted as the rule says",
+   "pass": true,
+   "note": "599999000 shares for 600.000000 at 0.000000 behind 0 shares"
+  },
+  {
+   "run": "A",
+   "step": "depositor 2 puts in 300",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "  shares minted as the rule says",
+   "pass": true,
+   "note": "300000000 shares for 300.000000 at 600.000000 behind 600000000 shares"
+  },
+  {
+   "run": "A",
+   "step": "the first deposit left 1,000 shares locked for good",
+   "pass": true,
+   "note": "900000000 shares, 900.000000 in the pool"
+  },
+  {
+   "run": "A",
+   "step": "a stranger withdrawing with depositor 1's receipt",
+   "pass": true,
+   "note": "refused 111"
+  },
+  {
+   "run": "A",
+   "step": "runner deposits 3",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "trader deposits just enough for 0.5 SOL at full leverage",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "trader long 0.5 SOL against the vault at 61.331 (feed 59.893)",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "the vault's pool took the other side",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "a deposit while the market price is still off the feed price",
+   "pass": true,
+   "note": "refused 509: The market price has not reached the feed price yet."
+  },
+  {
+   "run": "A",
+   "step": "the market price reached the feed in 10 updates",
+   "pass": true,
+   "note": "59.893"
+  },
+  {
+   "run": "A",
+   "step": "the trader fell under the margin and PERC's runner closed the position against the vault",
+   "pass": true,
+   "note": "takeover"
+  },
+  {
+   "run": "A",
+   "step": "the vault is flat and worth more than was deposited",
+   "pass": true,
+   "note": "900.000000 → 900.772001 (before settling 900.026828)"
+  },
+  {
+   "run": "A",
+   "step": "depositor 3 puts in 100 at the higher value",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "  shares minted as the rule says",
+   "pass": true,
+   "note": "99914295 shares for 100.000000 at 900.772001 behind 900000000 shares"
+  },
+  {
+   "run": "A",
+   "step": "  and got fewer shares than coins",
+   "pass": true,
+   "note": "99914295 shares"
+  },
+  {
+   "run": "A",
+   "step": "withdrawing without asking first",
+   "pass": true,
+   "note": "refused 512: Ask for the withdrawal first."
+  },
+  {
+   "run": "A",
+   "step": "depositor 1 asks to withdraw everything",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "asking twice",
+   "pass": true,
+   "note": "refused 515: A withdrawal is already waiting."
+  },
+  {
+   "run": "A",
+   "step": "withdrawing before the wait is over",
+   "pass": true,
+   "note": "refused 514: The withdrawal's waiting period is not over."
+  },
+  {
+   "run": "A",
+   "step": "depositor 2 asks to withdraw everything",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "depositor 1 withdraws after the wait",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "  paid exactly their share, and more than they put in",
+   "pass": true,
+   "note": "600.513666 for 600 deposited"
+  },
+  {
+   "run": "A",
+   "step": "  their emptied receipt is closed",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "a stranger pays out depositor 2's matured withdrawal",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "  the coins went to depositor 2, none to the stranger: the lower of the value when asked and now",
+   "pass": true,
+   "note": "300.257333 for 300 deposited (when asked 300.257333, now 300.257334)"
+  },
+  {
+   "run": "A",
+   "step": "depositor 3 asks to withdraw everything",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "depositor 3 withdraws after the wait",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "A",
+   "step": "  depositor 3 came after the gain and got back their deposit to within rounding, none of the gain",
+   "pass": true,
+   "note": "100.000001"
+  },
+  {
+   "run": "A",
+   "step": "every receipt is closed and only the locked shares remain",
+   "pass": true,
+   "note": "1000 shares"
+  },
+  {
+   "run": "A",
+   "step": "nobody took more than the vault held: what is left is not negative and is dust",
+   "pass": true,
+   "note": "0.001001"
+  },
+  {
+   "run": "A",
+   "step": "the first two depositors share the gain in proportion",
+   "pass": true,
+   "note": "0.513666 and 0.257333"
+  },
+  {
+   "run": "A",
+   "step": "the vault's own token account holds nothing",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "exchange + market",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "price link, bad-debt buffer 100, insurance 100 from the launcher",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "vault: terms fixed, pool account owned by the vault's own address",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "pool rules bound to the vault, once",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "binding the rules a second time",
+   "pass": true,
+   "note": "refused 102"
+  },
+  {
+   "run": "B",
+   "step": "the pool account's owner is the vault's address, not a wallet",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "a first deposit under the vault's minimum",
+   "pass": true,
+   "note": "refused 103"
+  },
+  {
+   "run": "B",
+   "step": "depositor 1 puts in 600",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "  shares minted as the rule says",
+   "pass": true,
+   "note": "599999000 shares for 600.000000 at 0.000000 behind 0 shares"
+  },
+  {
+   "run": "B",
+   "step": "depositor 2 puts in 300",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "  shares minted as the rule says",
+   "pass": true,
+   "note": "300000000 shares for 300.000000 at 600.000000 behind 600000000 shares"
+  },
+  {
+   "run": "B",
+   "step": "the first deposit left 1,000 shares locked for good",
+   "pass": true,
+   "note": "900000000 shares, 900.000000 in the pool"
+  },
+  {
+   "run": "B",
+   "step": "a stranger withdrawing with depositor 1's receipt",
+   "pass": true,
+   "note": "refused 111"
+  },
+  {
+   "run": "B",
+   "step": "trader deposits 60",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "trader long 0.5 SOL against the vault at 59.893",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "the vault's pool took the other side",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "a deposit while the market price is still catching up with the feed",
+   "pass": true,
+   "note": "refused 509: The market price has not reached the feed price yet."
+  },
+  {
+   "run": "B",
+   "step": "the market price reached the feed in 6 updates",
+   "pass": true,
+   "note": "61.69"
+  },
+  {
+   "run": "B",
+   "step": "settle both sides at the new price",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "capital is backing a position and the vault is worth less",
+   "pass": true,
+   "note": "900.026469 → 899.128060, 1.542269 locked"
+  },
+  {
+   "run": "B",
+   "step": "depositor 2 withdraws half while the position is open",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "  paid at the lower value, from free capital",
+   "pass": true,
+   "note": "149.854676 for 150 deposited"
+  },
+  {
+   "run": "B",
+   "step": "depositor 3 puts in 100 while the position is open, at the feed price",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "  shares minted as the rule says",
+   "pass": true,
+   "note": "100096976 shares for 100.000000 at 749.273384 behind 750000000 shares"
+  },
+  {
+   "run": "B",
+   "step": "  and got more shares than coins, because the vault is worth less",
+   "pass": true,
+   "note": "100096976 shares"
+  },
+  {
+   "run": "B",
+   "step": "trader sells 0.5 SOL: closes in profit",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "the trader won and the vault paid for it",
+   "pass": true,
+   "note": "trader 60.000000 → 60.785151"
+  },
+  {
+   "run": "B",
+   "step": "depositor 1 withdraws everything",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "  paid exactly their share",
+   "pass": true,
+   "note": "599.436690"
+  },
+  {
+   "run": "B",
+   "step": "depositor 2 withdraws everything",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "  paid exactly their share",
+   "pass": true,
+   "note": "149.859422"
+  },
+  {
+   "run": "B",
+   "step": "depositor 3 withdraws everything",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "B",
+   "step": "  paid exactly their share",
+   "pass": true,
+   "note": "100.003167"
+  },
+  {
+   "run": "B",
+   "step": "every receipt is closed and only the locked shares remain",
+   "pass": true,
+   "note": "1000 shares"
+  },
+  {
+   "run": "B",
+   "step": "nobody took more than the vault held: what is left is not negative and is dust",
+   "pass": true,
+   "note": "0.001000"
+  },
+  {
+   "run": "B",
+   "step": "the two depositors who were in before the loss carry it, the larger one more",
+   "pass": true,
+   "note": "-0.563310 and -0.285902"
+  },
+  {
+   "run": "B",
+   "step": "depositor 3 came after the loss and carries none of it",
+   "pass": true,
+   "note": "0.003167"
+  },
+  {
+   "run": "B",
+   "step": "the vault's own token account holds nothing",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "exchange + market",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "price link, bad-debt buffer 100, insurance 100 from the launcher",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "vault: terms fixed, pool account owned by the vault's own address",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "pool rules bound to the vault, once",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "binding the rules a second time",
+   "pass": true,
+   "note": "refused 102"
+  },
+  {
+   "run": "C",
+   "step": "the pool account's owner is the vault's address, not a wallet",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "a first deposit under the vault's minimum",
+   "pass": true,
+   "note": "refused 103"
+  },
+  {
+   "run": "C",
+   "step": "depositor 1 puts in 600",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "  shares minted as the rule says",
+   "pass": true,
+   "note": "599999000 shares for 600.000000 at 0.000000 behind 0 shares"
+  },
+  {
+   "run": "C",
+   "step": "depositor 2 puts in 300",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "  shares minted as the rule says",
+   "pass": true,
+   "note": "300000000 shares for 300.000000 at 600.000000 behind 600000000 shares"
+  },
+  {
+   "run": "C",
+   "step": "the first deposit left 1,000 shares locked for good",
+   "pass": true,
+   "note": "900000000 shares, 900.000000 in the pool"
+  },
+  {
+   "run": "C",
+   "step": "a stranger withdrawing with depositor 1's receipt",
+   "pass": true,
+   "note": "refused 111"
+  },
+  {
+   "run": "C",
+   "step": "depositor 3 puts in 100",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "  shares minted as the rule says",
+   "pass": true,
+   "note": "100000000 shares for 100.000000 at 900.000000 behind 900000000 shares"
+  },
+  {
+   "run": "C",
+   "step": "trader deposits 60",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "trader long 0.5 SOL against the vault at 59.893",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "capital is backing a position",
+   "pass": true,
+   "note": "1.497348 locked"
+  },
+  {
+   "run": "C",
+   "step": "pausing the pool with no withdrawal waiting",
+   "pass": true,
+   "note": "refused 512: Ask for the withdrawal first."
+  },
+  {
+   "run": "C",
+   "step": "depositor 1 asks to withdraw everything",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "depositor 2 asks to withdraw everything",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "pausing while the vault's free capital still covers what is waiting",
+   "pass": true,
+   "note": "refused 517: The vault has too little free capital."
+  },
+  {
+   "run": "C",
+   "step": "depositor 3 asks to withdraw everything",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "a stranger pauses the pool: what is waiting is worth more than the vault's free capital",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "the vault remembers the shares that were waiting when the pool was paused",
+   "pass": true,
+   "note": "999999000 shares"
+  },
+  {
+   "run": "C",
+   "step": "pausing a second time",
+   "pass": true,
+   "note": "refused 515: A withdrawal is already waiting."
+  },
+  {
+   "run": "C",
+   "step": "depositor 1 takes the large request back while the others still wait",
+   "pass": true,
+   "note": "refused 515: A withdrawal is already waiting."
+  },
+  {
+   "run": "C",
+   "step": "reopening the pool while those withdrawals wait",
+   "pass": true,
+   "note": "refused 515: A withdrawal is already waiting."
+  },
+  {
+   "run": "C",
+   "step": "a top-up onto a receipt with a waiting withdrawal",
+   "pass": true,
+   "note": "refused 515: A withdrawal is already waiting."
+  },
+  {
+   "run": "C",
+   "step": "trader sells 0.5 SOL: closes against the paused pool",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "a stranger pays out depositor 1's matured withdrawal",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "  paid to the depositor",
+   "pass": true,
+   "note": "600.014881"
+  },
+  {
+   "run": "C",
+   "step": "a stranger pays out depositor 2's matured withdrawal",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "  paid to the depositor",
+   "pass": true,
+   "note": "300.007940"
+  },
+  {
+   "run": "C",
+   "step": "a stranger pays out depositor 3's matured withdrawal",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "  paid to the depositor",
+   "pass": true,
+   "note": "100.002646"
+  },
+  {
+   "run": "C",
+   "step": "nothing that was waiting at the pause is left",
+   "pass": true,
+   "note": "0"
+  },
+  {
+   "run": "C",
+   "step": "anyone reopens the pool",
+   "pass": true,
+   "note": ""
+  },
+  {
+   "run": "C",
+   "step": "every receipt is closed and only the locked shares remain",
+   "pass": true,
+   "note": "1000 shares"
+  },
+  {
+   "run": "C",
+   "step": "nobody took more than the vault held: what is left is not negative and is dust",
+   "pass": true,
+   "note": "0.027448"
+  },
+  {
+   "run": "C",
+   "step": "nobody lost more than rounding and the trader's round trip",
+   "pass": true,
+   "note": "0.014881 · 0.007940 · 0.002646"
+  },
+  {
+   "run": "C",
+   "step": "the vault's own token account holds nothing",
+   "pass": true,
+   "note": ""
+  }
+ ]
+}

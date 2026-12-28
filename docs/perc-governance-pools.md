@@ -131,13 +131,42 @@ What it costs, and what is still open:
 
 - **A falling market needs the reference.** Without one, a proposal that is better than its alternative but ends
   under its opening price fails, and so does an untraded one. See the next section.
-- **A pusher who keeps the coin still decides.** Somebody who buys the pass side up, holds it to the close and is
-  content to own the coin at that price passes the proposal if nobody sells into him. That is what a decision market
-  is; the tests make the push stand on the side that is paid, for the whole period and at the close, and make it
-  final. They do not make somebody oppose it.
+- **A pusher who keeps the coin still decides, at a price.** Somebody who buys the pass side up, holds it to the
+  close and is content to own the coin at that price passes the proposal if nobody sells into him. No rule about
+  prices makes somebody oppose him. What he cannot do any more is pass it for nothing: see "A pass has a price".
 - **Two wallets at the last slot.** The close is one moment. A second wallet that sells coin into the pass pool in
   the last slot before the end fails the proposal; that is a defence for an opponent, and it is also a cheap way to
   block a proposal. The price it pays is a real sale at the pushed price.
+
+## A pass has a price
+
+The case that was left: the buyer who holds to the close, and above all the pools' owner pushing his own pool, where
+everything he pays for the coin goes back to himself. The fifth test does not depend on anybody opposing him.
+
+5. **Paid for.** Every buy pays the realm's fee, rounded up (`PercGov.fee`). The fee is taken out of the trade for
+   good: it is not in the pool, not the pool owner's, not the realm's. It becomes a claim nobody holds and stays in
+   the money vault. A proposal passes only if the fees taken on its pass side reach the realm's minimum
+   (`Depth.minBurn`, `PercGov.paid`). On the side that does not happen every trade is void, and its fees come back
+   with it.
+
+| Theorem | What it says |
+|---|---|
+| `unpaid_fails` | with less taken on the pass side than the minimum, the proposal fails, whatever the prices say |
+| `paid_only_narrows` | the test only turns "passed" into "failed", and a pass means the minimum was taken |
+| `fee_covers`, `fee_le` | a fee is at least its share of the buy and never more than the buy |
+| `fee_zero`, `paid_free` | with no fee and no minimum it is the rule without them |
+| `PoolMarket.buyFee_burns` | a buy with a fee takes nothing out of either vault, changes the pool as a buy of the rest, and adds exactly the fee to an account that no step pays |
+| `paid64_spec`, `decidePaid_passed` | the 64-bit test of op 29 is this rule, and nothing passes without all four tests |
+
+So the cheapest pass that nobody opposes costs `minBurn`, to whoever sends it and through however many wallets:
+selling back gives no fee back, and trading with oneself pays it on every buy. Read it plainly:
+
+- **It is a price, not a wall.** Somebody willing to pay `minBurn` and to own the coin at the price he pushed it to
+  still decides. The realm chooses the number; it should be large against what a proposal can move. None is chosen
+  here: the stories use 1% and 1.5 to 2 units of money, which are test values.
+- **Honest proposals pay it too.** A proposal that few people trade fails for lack of fees, however good its prices.
+- **"For good" depends on the program.** The fees sit in the vault with no instruction that pays them. If the
+  program is deployed upgradeable, whoever holds the upgrade key could add one.
 
 ## A falling market: the opening price follows a reference down
 
@@ -170,12 +199,12 @@ for many slots is read, one step per observation.
 ## The program and its private-chain run
 
 `programs/perc-governance/onchain/PercChain/Pools.lean` is the program, compiled as a third entry point
-(`PercChain.Pools.dispatch`, 36,192 bytes, recorded in `onchain/programs.json`). The compiler certified lowering,
-optimisation and refinement; it did **not** certify read bounds. A proposal's coin and money sit in two classic SPL
+(`PercChain.Pools.dispatch`, 39,936 bytes, recorded in `onchain/programs.json`). The compiler certified lowering,
+optimisation and refinement; it did **not** certify read bounds for the whole program (see "Read bounds" below). A proposal's coin and money sit in two classic SPL
 token accounts that only the program's own address for that proposal can move.
 
 `programs/perc-governance/runner/tests/pools.rs` runs the compiled bytes in LiteSVM with the real SPL Token program.
-Seventeen stories pass:
+Twenty-two stories pass:
 
 | Story | Result |
 |---|---|
@@ -197,7 +226,32 @@ Seventeen stories pass:
 | Another market as the reference, at a reading; a stale reference at a reading and at opening | refused; no relief and the reading goes through; refused |
 | The same push (a tenth of the pool's money, held to the close) on a deep and on a thin pool | the deep pool passes on 1%; the thin one needs 21% and fails |
 
-Before this rule the first of these three passed the proposal and gave the pusher every coin back.
+| A buyer lifts the pass price and holds it to the close, nobody trades against him; his one buy paid half the realm's minimum in fees | every test on prices says pass, and the proposal FAILS |
+| The pools' owner pushes his own pool: buys, sells back, buys again to reach the minimum, holds to the close | passes; he has every coin back and all his money except the fees, which are left in the vault; a second payout to him or to his stake pays nothing |
+| A fee paid on the pass side of a proposal that fails | comes back: the buyer has all his money and the vaults end empty |
+| A minimum with no fee, a fee over a tenth | refused |
+| A trade after the end, or a reading, with a clock account of somebody's own making | refused |
+
+## Read bounds
+
+The toolkit's read-bounds check gives the whole program no certificate, and at this toolkit commit it cannot:
+
+- Five handlers each get a certificate on their own, after being rewritten so the checker can follow them
+  (`PercChain/Walk.lean`: they count their accounts first, step through them in their own code, repeat every
+  account-size check, and read the slot from the Clock sysvar account instead of asking for it): op 21 (stake),
+  24 (trade), 25 (reading), 26 (settle), 30 (depth record).
+- Five handlers call the token program (ops 20, 22, 23, 27, 28). The checker refuses every write into a buffer
+  from `stackAlloc`, which is how the toolkit's own helpers build a call. No rewrite inside PERC changes that.
+- Ops 0 and 29 are in the toolkit's checked handler form, which this checker also refuses. They have `Safe` and
+  `Bounded` proved instead (`OpenRealmProofs.lean`, `PoolsDecideProofs.lean`): theorems that they stay inside the
+  accounts they name.
+- Op 13 is the other program's handler, unchanged.
+
+For scale: the engine author's own vault program, compiled by PERC with the toolkit commit its revision pins
+(`5dc01fcb`, 28 Dec 2026), also reports "read-bounds: NOT CERTIFIED" while its other three stages pass.
+
+A certificate for one handler on its own is the toolkit's statement about that handler compiled alone, with its own
+premises. It is not a statement about the dispatcher that runs.
 
 **What is proved about accounts.** Op 29, the decision, is written in the toolkit's checked handler form and has
 theorems about the instruction as the program runs it (`PoolsDecideAudit.lean`, `PoolsDecideProofs.lean`, 43

@@ -10,10 +10,11 @@ use solana_instruction::{AccountMeta, Instruction};
 use solana_keypair::Keypair;
 use solana_signer::Signer;
 
-const BOOK_SIZE: usize = 384;
-const DEPTH_SIZE: usize = 128;
+const BOOK_SIZE: usize = 416;
+const DEPTH_SIZE: usize = 144;
 const STAKE_SIZE: usize = 104;
 const BAD_OP: u32 = 805;
+const BAD_RULE: u32 = 808;
 const BAD_VAULT: u32 = 820;
 const NOT_LP: u32 = 823;
 const TOO_THIN: u32 = 824;
@@ -34,12 +35,16 @@ const DEEP_MONEY: u64 = DEPTH;
 const THIN_BPS: u64 = 2_000;
 
 /// Op 30: a depth record, with or without a reference market `(program, market)`.
-fn depth_ix(gov: Address, depth: Address, money_mint: Address, numbers: [u64; 3], reference: Option<(Address, Address)>) -> Instruction {
+/// `fee` is `[feeBps, minBurn]`: the fee of every buy, and the fees a pass has to have cost.
+fn depth_ix(gov: Address, depth: Address, money_mint: Address, numbers: [u64; 3], reference: Option<(Address, Address)>, fee: [u64; 2]) -> Instruction {
     let mut data = vec![30u8];
     for n in numbers {
         data.extend_from_slice(&n.to_le_bytes());
     }
     data.push(reference.is_some() as u8);
+    for n in fee {
+        data.extend_from_slice(&n.to_le_bytes());
+    }
     let (program, market) = reference.unwrap_or((Address::new_unique(), Address::new_unique()));
     Instruction::new_with_bytes(gov, &data, vec![
         AccountMeta::new(depth, true),
@@ -47,6 +52,11 @@ fn depth_ix(gov: Address, depth: Address, money_mint: Address, numbers: [u64; 3]
         AccountMeta::new_readonly(program, false),
         AccountMeta::new_readonly(market, false),
     ])
+}
+
+/// The Clock sysvar account: ops 24 and 25 read the slot from it.
+fn clock() -> Address {
+    "SysvarC1ock11111111111111111111111111111111".parse().unwrap()
 }
 
 fn pools_so() -> Vec<u8> {
@@ -99,16 +109,21 @@ impl Lab {
     /// A realm: pass must beat fail by 1%, 50 slots of readings, one step is 0.4%, the period is 100 slots, and the
     /// clock starts at slot 100.
     fn new() -> Self {
-        Self::build(false)
+        Self::build(false, [0, 0])
+    }
+
+    /// The same realm where every buy pays `fee_bps` and a pass has to have cost `min_burn` in fees.
+    fn with_fee(fee_bps: u64, min_burn: u64) -> Self {
+        Self::build(false, [fee_bps, min_burn])
     }
 
     /// The same realm with a reference market: a market of percolator-lean's own Core, at 59.000000, whose mark the
     /// realm's opening prices follow down.
     fn with_reference() -> Self {
-        Self::build(true)
+        Self::build(true, [0, 0])
     }
 
-    fn build(with_reference: bool) -> Self {
+    fn build(with_reference: bool, fee: [u64; 2]) -> Self {
         let mut svm = LiteSVM::new();
         let (gov, payer) = (Address::new_unique(), Keypair::new());
         svm.add_program(gov, &pools_so()).unwrap();
@@ -132,7 +147,7 @@ impl Lab {
             None
         };
         let depth = w.unused(w.gov, DEPTH_SIZE);
-        let ix = depth_ix(w.gov, depth.pubkey(), money_mint, [MIN_MONEY, DEEP_MONEY, THIN_BPS], reference.map(|m| (w.core, m)));
+        let ix = depth_ix(w.gov, depth.pubkey(), money_mint, [MIN_MONEY, DEEP_MONEY, THIN_BPS], reference.map(|m| (w.core, m)), fee);
         w.accepts(vec![ix], &[&depth]);
         let realm = w.unused(w.gov, REALM_SIZE);
         w.realm = realm.pubkey();
@@ -210,6 +225,11 @@ impl Lab {
 
     fn trader(&mut self, b: &Book, coin: u64, money: u64) -> Trader {
         let key = self.w.wallet();
+        self.trader_of(b, key, coin, money)
+    }
+
+    /// A stake of this wallet, which may be the pools' owner himself.
+    fn trader_of(&mut self, b: &Book, key: Keypair, coin: u64, money: u64) -> Trader {
         let stake = self.w.unused(self.w.gov, STAKE_SIZE);
         let ix = Instruction::new_with_bytes(self.w.gov, &[21], vec![
             AccountMeta::new(stake.pubkey(), true),
@@ -265,20 +285,19 @@ impl Lab {
             AccountMeta::new(b.book, false),
             AccountMeta::new(t.stake, false),
             AccountMeta::new_readonly(t.key.pubkey(), true),
+            AccountMeta::new_readonly(clock(), false),
         ])
     }
 
     fn observe_ix(&self, b: &Book) -> Instruction {
-        let mut accounts = vec![
+        Instruction::new_with_bytes(self.w.gov, &[25], vec![
             AccountMeta::new_readonly(b.proposal, false),
             AccountMeta::new(b.decision, false),
             AccountMeta::new_readonly(self.w.realm, false),
             AccountMeta::new(b.book, false),
-        ];
-        if let Some(m) = self.reference {
-            accounts.push(AccountMeta::new_readonly(m, false));
-        }
-        Instruction::new_with_bytes(self.w.gov, &[25], accounts)
+            AccountMeta::new_readonly(self.reference.unwrap_or_else(Address::new_unique), false),
+            AccountMeta::new_readonly(clock(), false),
+        ])
     }
 
     fn decide_ix(&self, b: &Book) -> Instruction {
@@ -352,6 +371,8 @@ const FAIL_COIN: usize = 264;
 const FAIL_MONEY: usize = 272;
 const PASS_MARK: usize = 280;
 const BENCH_LAST: usize = 336;
+const PASS_BURNED: usize = 384;
+const FAIL_BURNED: usize = 392;
 const MARGIN: usize = 320;
 const S_PASS_COIN: usize = 72;
 const S_FAIL_COIN: usize = 80;
@@ -708,7 +729,7 @@ fn a_pool_under_the_minimum_is_refused() {
 
     // A laxer depth record of somebody's own making.
     let lax = l.w.unused(l.w.gov, DEPTH_SIZE);
-    let ix = depth_ix(l.w.gov, lax.pubkey(), money_mint, [1, 1, 0], None);
+    let ix = depth_ix(l.w.gov, lax.pubkey(), money_mint, [1, 1, 0], None, [0, 0]);
     l.w.accepts(vec![ix], &[&lax]);
     let real = l.depth;
     l.depth = lax.pubkey();
@@ -824,4 +845,139 @@ fn only_the_realms_reference_market_is_read() {
     };
     let ix = l.open_ix(&n, DEPTH, DEPTH, bump, token_program());
     l.w.rejects(vec![ix], &[&prop, &dec, &book, &n.lp], BAD_REF, "a proposal opened on a reference with a stale price");
+}
+
+/// The fee of a buy, rounded up: the rule of `PercGov/Earned.lean`, `fee`.
+fn fee_of(x: u64, bps: u64) -> u64 {
+    x - (x as u128 * (10_000 - bps as u128) / 10_000) as u64
+}
+
+/// The hole that was left: a buyer lifts the pass price, holds it to the close and keeps the coin, and nobody trades
+/// against him. Every test on prices says "pass". The realm asks for 2.000000 of fees on the pass side and his one
+/// buy paid 1.000000, so the proposal fails (`PercGov.unpaid_fails`).
+#[test]
+fn an_unopposed_buyer_who_holds_to_the_close_must_have_paid() {
+    let mut l = Lab::with_fee(100, 2_000_000);
+    let b = l.open();
+    let x = 100_000_000;
+    let t = l.trader(&b, 0, x);
+    set_slot(&mut l.w.svm, 105);
+    let ixs = vec![l.deposit_ix(&b, &t, MONEY, x), l.swap_ix(&b, &t, PASS, BUY, x)];
+    l.w.accepts(ixs, &[&t.key]);
+    assert_eq!(fee_of(x, 100), 1_000_000);
+    assert_eq!(l.book(&b, PASS_BURNED), 1_000_000, "one percent of the buy is nobody's from now on");
+    assert_eq!(l.book(&b, PASS_MONEY), DEPTH + x - 1_000_000, "and the pool got the rest");
+    assert_eq!(l.stake(&t, S_PASS_COIN), out_for(DEPTH, DEPTH, x - 1_000_000));
+    l.run_to_decision(&b, 110);
+    let (pass_acc, fail_acc, slots) = (word(&l.w.svm, &b.decision, 64), word(&l.w.svm, &b.decision, 80), word(&l.w.svm, &b.decision, 48));
+    assert!(pass_acc * 10_000 > fail_acc * 10_100, "the pass average beats the fail average by more than the margin");
+    assert!(pass_acc * 10_000 > PRICE * slots * 10_100, "it stands above the opening price by more than the margin");
+    assert!(l.book(&b, PASS_MARK) * 10_000 > PRICE * 10_100, "and the pass pool closed above it");
+    assert_eq!(l.passed(&b), 3, "but the pass side has cost less than the realm asks, so the proposal fails");
+}
+
+/// The pools' owner pushes his own pool: what he pays for the coin goes to himself. He buys, sells back and buys
+/// again to reach the realm's minimum, holds to the close, and the proposal passes. When everybody is paid he has
+/// all his coin back and all his money back except the fees, and those sit in the vault where no instruction takes
+/// them. Passing cost him exactly what the book counted, and at least what the realm asks.
+#[test]
+fn the_pools_owner_pushing_his_own_pool_pays_the_fees_and_nobody_gets_them() {
+    let min_burn = 1_500_000;
+    let mut l = Lab::with_fee(100, min_burn);
+    let b = l.open();
+    let lp = b.lp.insecure_clone();
+    let x = 100_000_000;
+    let t = l.trader_of(&b, lp.insecure_clone(), 0, 2 * x);
+    set_slot(&mut l.w.svm, 101);
+    let ixs = vec![l.deposit_ix(&b, &t, MONEY, 2 * x), l.swap_ix(&b, &t, PASS, BUY, x)];
+    l.w.accepts(ixs, &[&t.key]);
+    let bought = l.stake(&t, S_PASS_COIN);
+    let ix = l.swap_ix(&b, &t, PASS, SELL, bought);
+    l.w.accepts(vec![ix], &[&t.key]);
+    assert_eq!(l.book(&b, PASS_BURNED), 1_000_000, "selling back gives no fee back");
+    let all = l.stake(&t, S_PASS_MONEY);
+    let ix = l.swap_ix(&b, &t, PASS, BUY, all);
+    l.w.accepts(vec![ix], &[&t.key]);
+    let burned = l.book(&b, PASS_BURNED);
+    assert_eq!(burned, 1_000_000 + fee_of(all, 100));
+    assert!(burned >= min_burn);
+    assert_eq!(l.book(&b, FAIL_BURNED), 0);
+    // While open, each side's money claims and the fees taken there add up to what the vault owes.
+    assert_eq!(l.book(&b, PASS_MONEY) + l.stake(&t, S_PASS_MONEY) + burned, l.book(&b, MONEY_TOTAL));
+    assert_eq!(l.book(&b, FAIL_MONEY) + l.stake(&t, S_FAIL_MONEY), l.book(&b, MONEY_TOTAL));
+
+    l.run_to_decision(&b, 110);
+    assert_eq!(l.passed(&b), 1, "held to the close and paid for");
+    let ixs = vec![l.out_ix(&b, &t, 27, COIN, 0), l.out_ix(&b, &t, 27, MONEY, 0), l.lp_ix(&b, &lp, COIN), l.lp_ix(&b, &lp, MONEY)];
+    l.w.accepts(ixs, &[&lp]);
+    assert_eq!(l.balance(&t.coin) + l.balance(&b.lp_coin), DEPTH, "he has every coin back");
+    assert_eq!(l.balance(&t.money) + l.balance(&b.lp_money), DEPTH + 2 * x - burned, "and every unit of money except the fees");
+    assert_eq!((l.balance(&b.coin_vault), l.balance(&b.money_vault)), (0, burned), "the fees are what is left in the vault");
+    // Nobody has a claim on them: a second payout of either kind, to the owner or to the stake, pays nothing.
+    let ixs = vec![l.out_ix(&b, &t, 27, MONEY, 0), l.lp_ix(&b, &lp, MONEY)];
+    l.w.accepts(ixs, &[&lp]);
+    assert_eq!(l.balance(&b.money_vault), burned);
+    assert_eq!(l.book(&b, MONEY_TOTAL), burned, "the book still counts them, and no instruction pays them");
+}
+
+/// A fee on the side that does not happen comes back with the trade. A buyer pays the fee on the pass side and sells
+/// back before the end; the proposal fails, the fail side is paid, and he has all his money.
+#[test]
+fn a_fee_on_the_side_that_does_not_happen_comes_back() {
+    let mut l = Lab::with_fee(100, 0);
+    let b = l.open();
+    let lp = b.lp.insecure_clone();
+    let x = 100_000_000;
+    let t = l.trader(&b, 0, x);
+    set_slot(&mut l.w.svm, 105);
+    let ixs = vec![l.deposit_ix(&b, &t, MONEY, x), l.swap_ix(&b, &t, PASS, BUY, x)];
+    l.w.accepts(ixs, &[&t.key]);
+    set_slot(&mut l.w.svm, 150);
+    let bought = l.stake(&t, S_PASS_COIN);
+    let ix = l.swap_ix(&b, &t, PASS, SELL, bought);
+    l.w.accepts(vec![ix], &[&t.key]);
+    assert_eq!(l.book(&b, PASS_BURNED), 1_000_000);
+    l.run_to_decision(&b, 151);
+    assert_eq!(l.passed(&b), 3);
+    let ixs = vec![l.out_ix(&b, &t, 27, MONEY, 0), l.lp_ix(&b, &lp, COIN), l.lp_ix(&b, &lp, MONEY)];
+    l.w.accepts(ixs, &[&t.key, &lp]);
+    assert_eq!(l.balance(&t.money), x, "the fail side happened: his pass-side trades and their fee are void");
+    assert_eq!((l.balance(&b.coin_vault), l.balance(&b.money_vault)), (0, 0), "and nothing is left in the vaults");
+}
+
+/// A realm cannot ask for fees that no buy can pay, nor take more than a tenth.
+#[test]
+fn a_minimum_without_a_fee_and_a_fee_over_a_tenth_are_refused() {
+    let mut l = Lab::new();
+    let money_mint = l.money_mint;
+    let d = l.w.unused(l.w.gov, DEPTH_SIZE);
+    let ix = depth_ix(l.w.gov, d.pubkey(), money_mint, [MIN_MONEY, DEEP_MONEY, THIN_BPS], None, [0, 1]);
+    l.w.rejects(vec![ix], &[&d], BAD_RULE, "a minimum with no fee");
+    let ix = depth_ix(l.w.gov, d.pubkey(), money_mint, [MIN_MONEY, DEEP_MONEY, THIN_BPS], None, [1_001, 0]);
+    l.w.rejects(vec![ix], &[&d], BAD_RULE, "a fee over a tenth");
+    let ix = depth_ix(l.w.gov, d.pubkey(), money_mint, [MIN_MONEY, DEEP_MONEY, THIN_BPS], None, [1_000, 1]);
+    l.w.accepts(vec![ix], &[&d]);
+}
+
+/// The slot comes from the Clock sysvar account and from nothing else: an account of somebody's own making that
+/// says the period is not over is refused.
+#[test]
+fn only_the_real_clock_account_tells_the_slot() {
+    let mut l = Lab::new();
+    let b = l.open();
+    let t = l.trader(&b, 0, 100_000_000);
+    set_slot(&mut l.w.svm, 250);
+    let fake = Address::new_unique();
+    let mut data = vec![0u8; 40];
+    data[0..8].copy_from_slice(&150u64.to_le_bytes());
+    l.w.svm.set_account(fake, Account { lamports: 1_000_000_000, data, owner: Address::new_unique(), executable: false, rent_epoch: 0 }).unwrap();
+    let dep = l.deposit_ix(&b, &t, MONEY, 100_000_000);
+    let mut swap = l.swap_ix(&b, &t, PASS, BUY, 100_000_000);
+    swap.accounts[3] = AccountMeta::new_readonly(fake, false);
+    let err = l.w.send(vec![dep, swap], &[&t.key]).expect_err("a trade after the end, with a clock of the trader's own");
+    assert!(err.contains("InvalidArgument"), "{err}");
+    let mut read = l.observe_ix(&b);
+    read.accounts[5] = AccountMeta::new_readonly(fake, false);
+    let err = l.w.send(vec![read], &[]).expect_err("a reading with a clock of somebody's own");
+    assert!(err.contains("InvalidArgument"), "{err}");
 }

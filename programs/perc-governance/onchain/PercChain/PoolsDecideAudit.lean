@@ -10,8 +10,8 @@ This is the page to read. The proofs are in `PoolsDecideProofs.lean`. They are a
 
 Nothing here says anything about the other handlers of that program (opening, trading, reading the pools, paying
 out), which have no proofs about accounts. In particular it is NOT proved here that `Book.passMark`, `Book.seen`,
-`Book.benchLast`, `Book.benchAcc` and `Book.marginBps` hold what `Pools.lean` means them to hold. The promise is: given the book as it
-stands, the decision is `PercGov.M64.decideRebased`, and nothing else is touched.
+`Book.benchLast`, `Book.benchAcc`, `Book.marginBps`, `Book.minBurn` and `Book.passBurned` hold what `Pools.lean` means them to hold. The promise is: given the book as it
+stands, the decision is `PercGov.M64.decidePaid`, and nothing else is touched.
 -/
 set_option autoImplicit false
 
@@ -43,11 +43,12 @@ structure PoolDecide.Allowed (d : PoolDecide) : Prop where
 so it cannot be decided again. -/
 def PoolDecide.WhoCan : Prop := ∀ d : PoolDecide, d.ok ↔ d.Allowed
 
-/-- The decision of op 29: `decideRebased` of the 64-bit rules, with the book's margin, rebased opening price and
-close. -/
+/-- The decision of op 29: `decidePaid` of the 64-bit rules, with the book's margin, rebased opening price, close
+and fees. -/
 def PoolDecide.next (d : PoolDecide) : PercGov.M64 :=
-  (stateOf d.proposal.before d.decision.before).decideRebased (poolRuleOf d.realm.before d.book.before)
-    d.book.before.benchLast d.book.before.benchAcc d.book.before.passMark
+  (stateOf d.proposal.before d.decision.before).decidePaid (poolRuleOf d.realm.before d.book.before)
+    d.book.before.benchLast d.book.before.benchAcc d.book.before.passMark d.book.before.minBurn
+    d.book.before.passBurned
 
 /-- 2. The proposal is marked as passed (1) or failed (3), and the decision record gets the final readings. Nothing
 else changes, also not in the proposal, not the book, not the realm, and no other program is called. -/
@@ -63,14 +64,15 @@ def PoolDecide.final (d : PoolDecide) : PercGov.M64 :=
   (stateOf d.proposal.before d.decision.before).observe (poolRuleOf d.realm.before d.book.before)
     d.proposal.before.votingEndSlot d.decision.before.passLast d.decision.before.failLast
 
-/-- 3. "Passed" is written only when all three tests hold: the pass average beats the fail average, the pass average
+/-- 3. "Passed" is written only when all four tests hold: the pass average beats the fail average, the pass average
 stands above the average rebased opening price, and the pass pool's close stands above the last rebased opening
-price, each by the book's margin. -/
+price, each by the book's margin; and the fees the book counts on the pass side reach its minimum. -/
 def PoolDecide.Earned : Prop := ∀ d : PoolDecide, d.ok → d.proposal.after.passed = 1 →
   PercGov.passes64 (poolRuleOf d.realm.before d.book.before) d.final = true ∧
   PercGov.earnedBy64 (poolRuleOf d.realm.before d.book.before)
     (d.book.before.benchAcc + d.book.before.benchLast * (d.final.slots - d.decision.before.slots)) d.final = true ∧
-  PercGov.held64 (poolRuleOf d.realm.before d.book.before) d.book.before.benchLast d.book.before.passMark = true
+  PercGov.held64 (poolRuleOf d.realm.before d.book.before) d.book.before.benchLast d.book.before.passMark = true ∧
+  PercGov.paid64 d.book.before.minBurn d.book.before.passBurned = true
 
 def PoolDecidePromises : Prop := PoolDecide.WhoCan ∧ PoolDecide.Effect ∧ PoolDecide.Earned
 

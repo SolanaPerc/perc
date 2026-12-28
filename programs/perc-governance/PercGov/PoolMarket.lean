@@ -1,4 +1,5 @@
 import PercGov.Pool
+import PercGov.Earned
 
 /-!
 # The two pools and the money behind them
@@ -201,5 +202,66 @@ theorem pay_good (p q : Pair) (i out : Nat) (g : Conditional.Good p) (h : payFro
 /-- S5. While the proposal is open no pool pays anybody: liquidity cannot leave through the vault either. -/
 theorem no_pay_while_open (p : Pair) (i out : Nat) (isOpen : p.outcome = OPEN) : payFrom p i out = none := by
   simp [payFrom, isOpen, OPEN, PASSED, FAILED]
+
+/-! ### A buy with a fee that nobody gets -/
+
+/-- The account the fees go to. Nobody owns it and no step of a market moves anything out of it: account 2, beside
+the two pools. -/
+def BURN : Nat := 2
+
+/-- What a move does to everybody who is not part of it: nothing. And the two ends of a move are two accounts. -/
+theorem move_others (p q : Pair) (s : Side) (i j x : Nat) (h : p.step (.move s i j x) = some q) :
+    i ≠ j ∧ ∀ k, k ≠ i → k ≠ j → bal (q.side s) k = bal (p.side s) k := by
+  simp only [Pair.step] at h
+  split at h
+  · rename_i c; obtain ⟨_, _, _, ne, _⟩ := c
+    injection h with h; subst h
+    refine ⟨ne, fun k ki kj => ?_⟩
+    rw [side_setSide, bal_put_other _ _ _ _ (Ne.symm kj), bal_put_other _ _ _ _ (Ne.symm ki)]
+  · cases h
+
+/-- Trader `t` buys on side `s` with `x` money, of which the fee goes to `BURN` and the rest into the pool. -/
+def Market.buyFee (m : Market) (s : Side) (t x bps : Nat) : Option Market :=
+  match m.quote.step (.move s t BURN (PercGov.fee x bps)) with
+  | none => none
+  | some q => ({ m with quote := q } : Market).buy s t (x - PercGov.fee x bps)
+
+theorem pool_ne_burn (s : Side) : poolOf s ≠ BURN := by cases s <;> decide
+
+/-- A buyer is not the pool, and a buy changes nobody's money claim but the buyer's and the pool's. -/
+theorem buy_others (m n : Market) (s : Side) (t x : Nat) (h : m.buy s t x = some n) :
+    t ≠ poolOf s ∧ ∀ k, k ≠ t → k ≠ poolOf s → bal (n.quote.side s) k = bal (m.quote.side s) k := by
+  unfold Market.buy at h
+  split at h
+  · cases h
+  · rename_i q eq
+    split at h
+    · cases h
+    · injection h with h; subst h
+      exact move_others _ _ _ _ _ _ eq
+
+/-- S6. A buy with a fee keeps both vaults good and takes nothing out of them; the pool changes as a buy of what is
+left after the fee; and exactly the fee is added to what `BURN` holds on that side. The fee is still in the vault,
+as a claim of an account that nothing pays. -/
+theorem buyFee_burns (m n : Market) (g : Good m) (s : Side) (t x bps : Nat) (h : m.buyFee s t x bps = some n) :
+    Good n ∧ n.base.vault = m.base.vault ∧ n.quote.vault = m.quote.vault ∧
+      n.reserves s = (m.reserves s).buy (x - PercGov.fee x bps) ∧
+      bal (n.quote.side s) BURN = bal (m.quote.side s) BURN + PercGov.fee x bps := by
+  unfold Market.buyFee at h
+  split at h
+  · cases h
+  · rename_i q eq
+    have rq := move_reads _ _ g.quote _ _ _ _ eq
+    have oq := move_others _ _ _ _ _ _ eq
+    have g' : Good ({ m with quote := q } : Market) :=
+      ⟨g.base, good_step _ _ _ g.quote eq, by show m.base.outcome = q.outcome; rw [rq.1]; exact g.same⟩
+    have bo := buy_others _ _ _ _ _ h
+    have res : ({ m with quote := q } : Market).reserves s = m.reserves s := by
+      show Reserves.mk _ _ = Reserves.mk _ _
+      rw [oq.2 (poolOf s) (Ne.symm bo.1) (pool_ne_burn s)]
+    have b := buy_is_pool_math _ _ g' s t _ h
+    refine ⟨b.1, b.2.1, by rw [b.2.2.1]; exact rq.2.1, by rw [b.2.2.2, res], ?_⟩
+    rw [bo.2 BURN (Ne.symm oq.1) (Ne.symm (pool_ne_burn s))]
+    exact rq.2.2.2.1
 
 end PercGov.PoolMarket

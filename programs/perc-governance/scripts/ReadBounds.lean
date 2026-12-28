@@ -55,3 +55,16 @@ run_cmd do
   report ``PercChain.Pools.dispatch
   report ``PercChain.Pools.handlePoolDecide
   report ``PercChain.handleFinalize
+
+/- The handlers of the pools program that step through their accounts themselves (`PercChain/Walk.lean`), check
+   every account size in their own code and read the slot from the Clock sysvar account: each has a certificate on
+   its own (28 Dec 2026). The handlers that call the token program (ops 20, 22, 23, 27, 28) cannot have one at this
+   toolkit commit: the checker refuses every write into a `stackAlloc` buffer, which is how the toolkit's own call
+   helpers build a call. Ops 0 and 29 are in the toolkit's checked form, refused by this checker, with `Safe` and
+   `Bounded` proved instead. So the whole program still gets no certificate. -/
+run_cmd do
+  report ``PercChain.Pools.handleJoin
+  report ``PercChain.Pools.handleSwap
+  report ``PercChain.Pools.handleObserve
+  report ``PercChain.Pools.handleSettle
+  report ``PercChain.Pools.handleDepth

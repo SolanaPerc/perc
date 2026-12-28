@@ -105,3 +105,12 @@ open PercGov
 #print axioms rebased_only_widens
 #print axioms earnedBy64_spec
 #print axioms decideRebased_passed
+#print axioms fee_le
+#print axioms fee_covers
+#print axioms fee_zero
+#print axioms unpaid_fails
+#print axioms paid_only_narrows
+#print axioms paid_free
+#print axioms paid64_spec
+#print axioms decidePaid_passed
+#print axioms PoolMarket.buyFee_burns

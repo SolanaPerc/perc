@@ -1,0 +1,20 @@
+[package]
+name = "perc-metric"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "An oracle module for Percolator markets on numbers that are not coin prices: each feed carries the hash of its public definition, a largest move per post, a least wait between posts and the hash of the data each post was computed from. One fixed poster key writes. Not deployed, not independently reviewed."
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[features]
+no-entrypoint = []
+
+[dependencies]
+solana-program = "2.2"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1

@@ -1,0 +1,101 @@
+{
+ "at": "2026-12-28T23:30:37.132Z",
+ "slot": "487179757",
+ "posted": false,
+ "note": "Computed only. The metric-feed program is not deployed and nothing was posted.",
+ "metrics": [
+  {
+   "metric": "holders",
+   "name": "PERC holders",
+   "value": "985",
+   "priceUsd": "9.85",
+   "evidence": "08d57e2e5b882b2c7c0f149f6f0336f3fbd2e335ce9aba5b4d6853027aa0ebce",
+   "snapshot": {
+    "metric": "holders",
+    "id": "15e5a4675e684affa244c954cdadef48827a12d76b8adafbee9972279d6d5bf4",
+    "value": "985",
+    "at": "2026-12-28T23:30:37.132Z",
+    "slot": "487179757",
+    "inputs": {
+     "mint": "2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc",
+     "tokenAccounts": "985",
+     "aboveZero": "985",
+     "source": "Helius getTokenAccounts, every page"
+    }
+   }
+  },
+  {
+   "metric": "volume",
+   "name": "PERC 24h volume",
+   "value": "24",
+   "priceUsd": "0.24",
+   "evidence": "d226168eba8b6fb26de19b2a8dbdf0a66b4ff5ba8a7e0a0213d9bfdacf942c9e",
+   "snapshot": {
+    "metric": "volume",
+    "id": "1ac9e62e941047a80699c929898335d99fa6c4ac5514d972400ea127bc09a2c7",
+    "value": "24",
+    "at": "2026-12-28T23:30:37.132Z",
+    "slot": "487179757",
+    "inputs": {
+     "markets": [
+      "KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT"
+     ],
+     "fills": [
+      "26YDv1V9p5Z4LqJKr8cQzzXPqXQmUYJDzGQyv7PnnW1DojKjXvBDYbQAH1aV9J26gjH4oTotT5tnCBfkVijruPUc:3:sell:47359:59060195",
+      "2Ug5kfVB8ceRPQ9e9MYgQWGvd67MhDHqCcntCJUk8ajq5RcGX839DAK2giBXbGaboMyktHvzyP4FvZpn92PMExqg:1:buy:47359:59087718",
+      "54prbMWJ9s1oMRT3D6YzjAesmtbzGuSqUyGcppBviVW6DjyHqrZcxWKJLULMA7MtfHT15vKRX4WED5Y4bKpRi2h7:3:sell:67021:59122728",
+      "5Z3kBt67MZo95WHrzYYJ3sUHkfQWgHqXinhdXuoKe5FCNYCQyfvX1dudgfm1zEsYobeAohBMyT67gRiXZJ5ufbwF:11:sell:80000:59682301",
+      "6CvMDbfaE6cWKHaKQrR47j1zZ32BRZQYqwWBjjHBpUHuJzpwbQE9DpJZSjecM9uCMBWxsQx2ffid6yDWMcUZVEV:9:buy:80000:59643044",
+      "Ggo1thtnw5NUP48azQFHqGpbYpBmu8k3Lqz8uWFX1wjwwHSEAcMLXtneurzQ9GanHZY2GjrWd9hTFjXTTg2A6v2:1:buy:67021:59122728"
+     ],
+     "window": "24 hours before the reading"
+    }
+   }
+  },
+  {
+   "metric": "profit",
+   "name": "PERC trader result",
+   "value": "99999",
+   "priceUsd": "999.99",
+   "evidence": "ee2194f2db32e094459cb1f9ebc17716d432903dbc6029aeb390c9b81712e80e",
+   "snapshot": {
+    "metric": "profit",
+    "id": "e686e06e6f5f0c55aa26e0854fb76f1f84c657fc49dfd678d44cb0f61d1861a8",
+    "value": "99999",
+    "at": "2026-12-28T23:30:37.132Z",
+    "slot": "487179757",
+    "inputs": {
+     "accounts": [
+      "47W4oBBPMebJCvJFMAkwadxtY6ecDHizKFXwPzxmDMW2:1988679",
+      "5n9v8HNuSzsTodJ1UyybeEwmGfXV1T98DjPtm3Cxe6ZM:4986694",
+      "A4WuejzpmdP3TgyJPqvFJM2x7ugWsc9TT7DH7MzZC56G:0",
+      "AsSH5NoHiy4EVma6LwaAS7nXgtJYrG4ZGHHtHXscPtHL:0",
+      "BRmpKBPQTnaTUXztjdwuyhYGESQXvb2gzTBLNnRxbM6:0",
+      "BjFXBJXZFfztvwsstRvhJkYDSN1T3gYf9ub1bctmMLpk:18227",
+      "CKc13rd4XprcrnpuH3hx1NMsTA7sLMsFJzs9NJrNSwp5:0",
+      "E5c1A2SDkebQibwqEFWzdeF6JGViozBj9c7tTFQdbyQz:0"
+     ],
+     "flows": [
+      "3DEPdk5vcwKzFn7NYb7mZRhFZwZX9AfpUToeAEj93UXWEMsdrQWgbSSHJtmzcqVXfvt2AoeMPgj7wUkASMyx3R7D:3:deposit:BRmpKBPQTnaTUXztjdwuyhYGESQXvb2gzTBLNnRxbM6:1020000",
+      "3vdpJ9wSYi6wv1MczfhaerV9bsU7cLJjoRzoW4PqUhptQifESo8QzrXVD3BAYm7BwtSjqyUzpshKQfdffRbNFAY5:1:withdraw:BRmpKBPQTnaTUXztjdwuyhYGESQXvb2gzTBLNnRxbM6:1004063",
+      "3x7gh3EdYhuPz5UaCi9yebiAE84KHhCiHyidMvVvr4mPQNtsAjGeT1VdBjhKAQpvHXsWKgs1sLJiqvJuJYYg86hb:2:deposit:47W4oBBPMebJCvJFMAkwadxtY6ecDHizKFXwPzxmDMW2:2000000",
+      "42ANuEcJt7abLDPyobzZpXNbDPvGbMg5Bcy8JMEU8CxLcmVQNAUT5zuM1ysEsz7CHLkyMPc9xZiS46sYz6xogyvJ:3:deposit:AsSH5NoHiy4EVma6LwaAS7nXgtJYrG4ZGHHtHXscPtHL:2000000",
+      "4HbTD3bMFPbBiBdCh7kSHFSZXHoU9er55g3yARvz2918MphjCnqAj7qQcuYGw2tZLNwyHFBaBZCTp3P6WgADqDAq:6:withdraw:A4WuejzpmdP3TgyJPqvFJM2x7ugWsc9TT7DH7MzZC56G:6000000",
+      "4mWbwqWe9z4k6FttBHAPeYzmYBpV6uWCWchCNpjJdMo6sm5CVhiHrykXNeSvSheP9TcaLfSvMhCY32g4CvugBLU1:0:withdraw:E5c1A2SDkebQibwqEFWzdeF6JGViozBj9c7tTFQdbyQz:1985822",
+      "532hZN6WxPSZE32Go4EismwF6Vz3yJ8RKDDfsHQEe2SrPbiCYxWfq8ZsuvhmtJCwu1h1M4wvb5PMt1hnH7S9LBE:2:deposit:E5c1A2SDkebQibwqEFWzdeF6JGViozBj9c7tTFQdbyQz:2000000",
+      "5A8bweCghYTVsEQodgziB8LwMG7wn898wLSPPSqP84XQgTSirfW4vLpPYXbsqaxMgBpa1q4nm7R3y19vqmhrHBca:2:deposit:BjFXBJXZFfztvwsstRvhJkYDSN1T3gYf9ub1bctmMLpk:1500000",
+      "5jy55rHS5V654tj1vMUrV7EVti1kSD1U6QDYdaWejaTTUQeaacpQAM8sbunhCdr1BNp1GzKynWiSYfDyDtpQVyKf:8:deposit:5n9v8HNuSzsTodJ1UyybeEwmGfXV1T98DjPtm3Cxe6ZM:5000000",
+      "5LQBiJUGn6mfiAsKHsMwRePjyLgcXt6AbNwQu8A8MNqGxtDRg5KUf8zoRsNfVo6Q57pGYJqjSfXoviEt7KCfcUqb:1:withdraw:CKc13rd4XprcrnpuH3hx1NMsTA7sLMsFJzs9NJrNSwp5:931656",
+      "5MxG2GJeYhmkqXkFUEkvZTogeHDb7SKwtKB5cUSb1syAXLThDb3EGAGZjVEcqKp9CH9NGqhBd4ox1PML1YBsviNU:0:withdraw:BjFXBJXZFfztvwsstRvhJkYDSN1T3gYf9ub1bctmMLpk:1470000",
+      "eN1R3oZPpYJZxt8thvmSdyLVcZ9BeKhUzUngePGg9hJdcxMKtzEcR3Ptu8AwCp7V3SuhJjUBkEHAMgnX53rJMQ6:8:deposit:A4WuejzpmdP3TgyJPqvFJM2x7ugWsc9TT7DH7MzZC56G:6000000",
+      "HP3PgKA6vxasKNTLdWghs6pecgVcsNfSGd22hAkKjb8dNESPgc2MKT4jeviWXqrJVXap7Hbv6UG5hfCQJSG8bNU:1:withdraw:AsSH5NoHiy4EVma6LwaAS7nXgtJYrG4ZGHHtHXscPtHL:1957920",
+      "pKukiC7aVR9mSJu3asYh658bF9CJd1zRzN7N5oTuRbsFZ8398XQGcSBqUDuQ7oTAJYZgBsMQmee5Jb2reZunTFi:3:deposit:CKc13rd4XprcrnpuH3hx1NMsTA7sLMsFJzs9NJrNSwp5:1020000"
+     ],
+     "poolsExcluded": [
+      "FcEpfqS5QNpG9ak9gvMBPWvXbuguyRDg3Rvk7fJsPNJi"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -36,13 +36,16 @@ end PErr
 
 open LeanSVM LeanSVM.Verify
 
-/-- One proposal's two vaults and two pools (`384` bytes). `coinTotal` and `moneyTotal` are what the vaults owe: while
+/-- One proposal's two vaults and two pools (`416` bytes). `coinTotal` and `moneyTotal` are what the vaults owe: while
 the proposal is open, each side's claims of a kind (the pool's and every stake's) add up to that total. `passMark`
 and `failMark` are the prices the pools had before slot `seen` began; governance reads only those. `opened` is the price both pools were
 opened at, `endSlot` the slot from which nobody trades, `marginBps` the margin this proposal is decided with (the
 realm's, plus the extra of a thin pool), all three fixed at opening. `refMarket` is the realm's reference market (all zero: none) and `refOpen` its mark at
 opening; `benchLast` is the opening price as the reference has moved it since (`PercGov.rebase`, never above
-`opened`), and `benchAcc` the sum of those over the slots read, the way the decision record sums the two prices. -/
+`opened`), and `benchAcc` the sum of those over the slots read, the way the decision record sums the two prices.
+`feeBps` is the fee of a buy and `minBurn` the fees a pass has to have cost, both the realm's, fixed at opening;
+`passBurned` and `failBurned` are the fees taken on each side so far (`PercGov.fee`). A fee is a claim nobody holds:
+it stays in the money vault, no stake and no pool has it, and no instruction of this program pays it. -/
 svm_struct Book where
   magic      : u32    @ 0
   outcome    : u8     @ 4
@@ -72,6 +75,10 @@ svm_struct Book where
   benchLast  : u64    @ 336
   benchAcc   : u64    @ 344
   refMarket  : pubkey @ 352
+  passBurned : u64    @ 384
+  failBurned : u64    @ 392
+  feeBps     : u64    @ 400
+  minBurn    : u64    @ 408
 
 /-- What one owner holds in one book (`104` bytes): claims of each kind on each side. -/
 svm_struct Stake where
@@ -83,11 +90,13 @@ svm_struct Stake where
   passMoney : u64    @ 88
   failMoney : u64    @ 96
 
-/-- How deep the pools of a realm have to be (`128` bytes). Written once (op 30) and never changed. A realm of this
+/-- How deep the pools of a realm have to be (`144` bytes). Written once (op 30) and never changed. A realm of this
 program names its depth record where the other programs name a market program (`Realm.marketProgram`), so a realm has
 exactly one. `minMoney` is the least money a pool may be opened with, `deepMoney` the money under which a pool counts
 as thin, `thinBps` the extra margin of a thin pool. All in the smallest unit of `moneyMint`. `refMarket` is the one Lean Percolator market
-(of program `refProgram`) whose mark the opening price follows down in a falling market; all zero means none. -/
+(of program `refProgram`) whose mark the opening price follows down in a falling market; all zero means none.
+`feeBps` is the fee every buy pays, in hundredths of a percent, and `minBurn` the fees that have to have been taken on
+the pass side for a proposal to pass. -/
 svm_struct Depth where
   magic     : u32    @ 0
   moneyMint : pubkey @ 8
@@ -96,9 +105,11 @@ svm_struct Depth where
   thinBps   : u64    @ 56
   refProgram : pubkey @ 64
   refMarket  : pubkey @ 96
+  feeBps     : u64    @ 128
+  minBurn    : u64    @ 136
 
-example : Book.size = 384 := by decide
-example : Depth.size = 128 := by decide
+example : Book.size = 416 := by decide
+example : Depth.size = 144 := by decide
 example : Stake.size = 104 := by decide
 
 end PercChain

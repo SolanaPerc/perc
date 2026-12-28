@@ -18,6 +18,12 @@ import { PERC_MATCHER } from "./perp-trade";
 export const PERC_VAULT_PROGRAM = "37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp", PERC_VAULT_PROGRAM_SHA256 = "abffc0196a2bdc86a626a7eb5907c8e02cafad9fe3747482a328303d870ec4e2", PERC_VAULT_PROGRAM_BYTES = 69_120;
 export const PERC_VAULT_DEPLOY_TX = "26YNzETMveEyFEzpqHe8W1axr4fX9cA3ssmHeJ9MyK1kvPadBgX1pzNKLZsPm5fUVhcFPeMGGphPexYbiefBgReF";
 export const PERC_VAULT_SIZE = 304, PERC_VAULT_RECEIPT_SIZE = 152;
+/**
+ * The vault's author patched it on 22 Dec 2026 (upstream 5dc01fcb: three fixes around pausing the pool while withdrawals wait). The patched
+ * program keeps a 320-byte vault and refuses the 304-byte one. It is NOT on mainnet: the deployed program above is the unpatched one and cannot
+ * be changed. Rehearsed on a private chain only (`docs/perc-vault-test.md`).
+ */
+export const PERC_VAULT_PATCHED = { revision: "5dc01fcbe5c19e0016ae529cfa8b33c9ddaf4706", size: 320 } as const;
 /** Shares locked for good out of the first deposit, and the smallest first deposit the program accepts. */
 export const PERC_VAULT_DEAD_SHARES = 1_000n, PERC_VAULT_MIN_FIRST_DEPOSIT = 1_000_000n;
 /** The longest lockup (about a day) and withdrawal wait (about a week) the program accepts, in slots. */
@@ -89,18 +95,39 @@ export function percVaultRequest(program: PublicKey, a: { vault: PublicKey; rece
 /** Vault op 6: takes back a waiting withdrawal. */
 export const percVaultCancel = (program: PublicKey, a: { vault: PublicKey; receipt: PublicKey; owner: PublicKey }) =>
   new TransactionInstruction({ programId: program, data: op(6), keys: [w(a.vault), w(a.receipt), r(a.owner, true)] });
+/** Vault op 7: anyone pauses the vault's pool when waiting withdrawals are worth more than the vault's free capital. */
+export const percVaultPausePool = (program: PublicKey, a: { vault: PublicKey; pool: PublicKey; rules: PublicKey }) =>
+  new TransactionInstruction({ programId: program, data: op(7), keys: [w(a.vault), r(a.pool), r(percVaultAuthority(program, a.vault)[0]), r(MATCHER), w(a.rules)] });
+/** Vault op 8: anyone reopens a paused pool, once every withdrawal that was waiting when it was paused has been paid or taken back. */
+export const percVaultReopenPool = (program: PublicKey, a: { vault: PublicKey; pool: PublicKey; rules: PublicKey }) =>
+  new TransactionInstruction({ programId: program, data: op(8), keys: [r(a.vault), r(a.pool), r(percVaultAuthority(program, a.vault)[0]), r(MATCHER), w(a.rules)] });
 /** Vault op 9: anyone pays out a waiting withdrawal whose period is over, to the owner's own token account. */
 export const percVaultSettle = (program: PublicKey, a: Common & { owner: PublicKey; to: PublicKey; open: PercVaultOpen }) =>
   new TransactionInstruction({ programId: program, data: op(9), keys: payoutKeys(program, a, false) });
 
-export type PercVaultState = { engine: string; dex: string; pool: string; feeAccount: string; matcher: string; lockupSlots: bigint; depositCap: bigint; minDeposit: bigint; withdrawDelaySlots: bigint; totalShares: bigint; pendingShares: bigint; totalDeposited: bigint; markets: bigint[] };
+export type PercVaultState = { engine: string; dex: string; pool: string; feeAccount: string; matcher: string; lockupSlots: bigint; depositCap: bigint; minDeposit: bigint; withdrawDelaySlots: bigint; totalShares: bigint; pendingShares: bigint; totalDeposited: bigint; /** Patched vault only: the waiting shares a paused pool is held shut for. */ armedShares: bigint | null; markets: bigint[] };
+/** A shared vault only takes a market whose price is at least this many times above the engine's stale-price band. */
+export const PERC_VAULT_BAND_MARGIN = 10n;
+/**
+ * Why a shared vault must not back this market, or null. The deployed engine cannot be patched: a market whose price
+ * falls into its stale-price band stops paying gains and liquidating losses while its price still reads as fresh
+ * (`docs/perc-stale-price-migration.md`). The launch rule only checks the starting price. A vault holds other
+ * people's money for as long as they leave it, so it needs room for the price to fall: ten times the band.
+ * `price` is the market's own six-decimal price and `stepBps` its price step, both read from the chain. A website
+ * rule: it binds what this site builds, not the program.
+ */
+export function percVaultMarketProblem(price: bigint, stepBps: bigint): string | null {
+  if (price <= 0n || stepBps <= 0n) return "The market's price and price step could not be read.";
+  if (price * stepBps < 20_000n * PERC_VAULT_BAND_MARGIN) return "This market's price is too close to the engine's stale-price band for a shared vault: if it fell into the band, gains would go unpaid and losses unliquidated while the price still looked fresh.";
+  return null;
+}
 /** A vault account's fields, or null when the bytes are not one. */
 export function percReadVault(bytes: Uint8Array | null | undefined): PercVaultState | null {
-  if (!bytes || bytes.length !== PERC_VAULT_SIZE) return null;
+  if (!bytes || (bytes.length !== PERC_VAULT_SIZE && bytes.length !== PERC_VAULT_PATCHED.size)) return null;
   const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), key = (at: number) => new PublicKey(bytes.subarray(at, at + 32)).toBase58(), n = (at: number) => v.getBigUint64(at, true);
   if (v.getUint32(0, true) !== 0x544c5650) return null;
   const count = v.getUint8(5); if (count < 1 || count > 8) return null;
-  return { engine: key(8), dex: key(40), pool: key(72), feeAccount: key(104), matcher: key(168), lockupSlots: n(136), depositCap: n(144), totalShares: n(152), minDeposit: n(160), withdrawDelaySlots: n(264), totalDeposited: n(272), pendingShares: n(296), markets: Array.from({ length: count }, (_, i) => n(200 + i * 8)) };
+  return { engine: key(8), dex: key(40), pool: key(72), feeAccount: key(104), matcher: key(168), lockupSlots: n(136), depositCap: n(144), totalShares: n(152), minDeposit: n(160), withdrawDelaySlots: n(264), totalDeposited: n(272), pendingShares: n(296), armedShares: bytes.length === PERC_VAULT_PATCHED.size ? n(312) : null, markets: Array.from({ length: count }, (_, i) => n(200 + i * 8)) };
 }
 export type PercVaultReceipt = { vault: string; owner: string; shares: bigint; lastDepositSlot: bigint; pendingShares: bigint; unlockSlot: bigint; capPayout: bigint };
 /** A depositor's receipt, or null when the bytes are not one (a fully withdrawn receipt is closed). */

@@ -10,12 +10,13 @@ import PercGov.Earned
 # Decide a proposal whose prices come from pools (Op 29)
 
 Written in the checked handler form, like op 5, so that what it does to accounts is proved
-(`PoolsDecideAudit.lean`, `PoolsDecideProofs.lean`). It computes `PercGov.M64.decideRebased` (`PercGov/Earned.lean`): the
+(`PoolsDecideAudit.lean`, `PoolsDecideProofs.lean`). It computes `PercGov.M64.decidePaid` (`PercGov/Earned.lean`): the
 proposal passes only if
 
 1. the pass average beats the fail average by the margin,
 2. the pass average stands above the average rebased opening price by the margin, and
-3. the pass pool's own price at the close stands above the last rebased opening price by the margin.
+3. the pass pool's own price at the close stands above the last rebased opening price by the margin, and
+4. the fees taken on the pass side (`Book.passBurned`) reach the realm's minimum (`Book.minBurn`).
 
 The rebased opening price is the opening price itself, unless the realm names a reference market and its mark fell:
 then it is lower by as much (`PercGov.rebase`, written by op 25 into `Book.benchLast` and `Book.benchAcc`).
@@ -42,6 +43,9 @@ structure Closed where
   benchLast : UInt64
   benchAcc  : UInt64
   close  : UInt64
+  /-- The fees a pass has to have cost, and the fees taken on the pass side. -/
+  minBurn : UInt64
+  burned  : UInt64
 
 accounts PoolDecide := proposal, decision, realm, book
 
@@ -84,10 +88,12 @@ open PoolDecide in
       seen := ← Query.word book Book.seenOff
       benchLast := ← Query.word book Book.benchLastOff
       benchAcc := ← Query.word book Book.benchAccOff
-      close := ← Query.word book Book.passMarkOff }
+      close := ← Query.word book Book.passMarkOff
+      minBurn := ← Query.word book Book.minBurnOff
+      burned := ← Query.word book Book.passBurnedOff }
   compute := fun v _slot => do
     Scalar.require (v.state.endSlot <= v.seen) PErr.tooEarly
-    return v.state.decideRebased v.rule v.benchLast v.benchAcc v.close
+    return v.state.decidePaid v.rule v.benchLast v.benchAcc v.close v.minBurn v.burned
   fields := fun i v _ out => DslBranch.vec2
     (Writes.put Proposal.magicOff (withPassed v.first out.passed) Writes.nil)
     (Writes.put Decision.seenOff out.seen <|

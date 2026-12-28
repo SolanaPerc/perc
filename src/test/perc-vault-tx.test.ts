@@ -81,4 +81,30 @@ describe("vault transactions, as the vault program reads them", () => {
     for (const [s, t, v] of [[599_999_000n, 999_915_760n, 1_000_758_795n], [1n, 3n, 2n], [0n, 5n, 9n]] as const) expect(percVaultCoinsFor(s, t, v)).toBe(percVaultPayout(s, { shares: t, value: v }));
     expect(percVaultCoinsFor(5n, 0n, 9n)).toBe(0n); expect(percVaultSharesFor(5n, 10n, 0n)).toBe(0n);
   });
+
+  it("keeps a shared vault away from markets near the engine's stale-price band", async () => {
+    const { percVaultMarketProblem, PERC_VAULT_BAND_MARGIN } = await import("@/lib/perc-vault-tx");
+    expect(PERC_VAULT_BAND_MARGIN).toBe(10n);
+    // At a step of 100 (10x), the band reaches 200 units ($0.0002); a vault needs ten times that.
+    expect(percVaultMarketProblem(1_999n, 100n)).not.toBeNull();
+    expect(percVaultMarketProblem(2_000n, 100n)).toBeNull();
+    expect(percVaultMarketProblem(59_000_000n, 50n)).toBeNull();
+    expect(percVaultMarketProblem(0n, 100n)).not.toBeNull();
+    expect(percVaultMarketProblem(59_000_000n, 0n)).not.toBeNull();
+  });
+  it("reads the patched vault's longer account and builds its pool pause and reopen", async () => {
+    const V = await import("@/lib/perc-vault-tx"), { PublicKey: K } = await import("@solana/web3.js");
+    const program = new K(V.PERC_VAULT_PROGRAM), vault = new K(new Uint8Array(32).fill(3)), pool = new K(new Uint8Array(32).fill(4)), rules = new K(new Uint8Array(32).fill(5));
+    const v = Buffer.alloc(V.PERC_VAULT_PATCHED.size); v.writeUInt32LE(0x544c5650, 0); v.writeUInt8(1, 5); v.writeBigUInt64LE(77n, 296); v.writeBigUInt64LE(42n, 312);
+    expect(V.percReadVault(v)!.pendingShares).toBe(77n); expect(V.percReadVault(v)!.armedShares).toBe(42n);
+    const old = Buffer.alloc(V.PERC_VAULT_SIZE); old.writeUInt32LE(0x544c5650, 0); old.writeUInt8(1, 5);
+    expect(V.percReadVault(old)!.armedShares).toBeNull();
+    expect(V.percReadVault(Buffer.alloc(312))).toBeNull();
+    const pause = V.percVaultPausePool(program, { vault, pool, rules }), reopen = V.percVaultReopenPool(program, { vault, pool, rules });
+    expect([...pause.data]).toEqual([7]); expect([...reopen.data]).toEqual([8]);
+    expect(pause.keys.map((k) => k.isSigner)).toEqual([false, false, false, false, false]);
+    expect(pause.keys.map((k) => k.isWritable)).toEqual([true, false, false, false, true]);
+    expect(reopen.keys.map((k) => k.isWritable)).toEqual([false, false, false, false, true]);
+    expect(pause.keys[2]!.pubkey.equals(V.percVaultAuthority(program, vault)[0])).toBe(true);
+  });
 });

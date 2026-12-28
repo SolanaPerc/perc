@@ -371,4 +371,99 @@ theorem decideRebased_passed (m : M64) (r : Rule64) (benchLast benchAcc close : 
   · rename_i c; simpa [Bool.and_eq_true, and_assoc] using c
   · cases h
 
+/-!
+# A pass has a price
+
+What is still open after the tests above: a buyer who lifts the pass price, holds it to the close and keeps the coin
+passes the proposal if nobody sells into him. If he also owns the pools, what he paid went to himself. No rule about
+prices can make somebody oppose him.
+
+So passing gets a price that does not depend on anybody else. Every buy pays a fee (`fee`, rounded up), and the fee
+is taken out of the trade for good: it is not in the pool, not the pool owner's, not the realm's. A proposal passes
+only if the fees taken on its pass side add up to at least the realm's `minBurn` (`paid`). The pass side is the side
+that is paid when the proposal passes, so those fees are really gone; on the side that does not happen every trade
+is void and its fees come back with it.
+
+Proved: without that much taken, nothing passes (`unpaid_fails`); the test only narrows (`paid_only_narrows`); a fee
+is at least its share of the trade and never more than the trade (`fee_covers`, `fee_le`); with no fee and no
+minimum it is the rule above (`fee_zero`, `paid_free`).
+
+What it does NOT do: it does not stop somebody who is willing to pay `minBurn` and to own the coin at the price he
+pushed it to. It makes the cheapest unopposed pass cost `minBurn`, to whoever sends it and through however many
+wallets, and that is all it does. The number is the realm's.
+-/
+
+/-- The fee of a buy of `x`, at `bps` hundredths of a percent, rounded up: against the buyer. -/
+def fee (x bps : Nat) : Nat := x - x * (10000 - bps) / 10000
+
+/-- F1. A fee is never more than the trade. -/
+theorem fee_le (x bps : Nat) : fee x bps ≤ x := Nat.sub_le _ _
+
+/-- F2. A fee is at least its share of the trade. -/
+theorem fee_covers (x bps : Nat) (h : bps ≤ 10000) : x * bps ≤ fee x bps * 10000 := by
+  unfold fee
+  have q := Nat.div_mul_le_self (x * (10000 - bps)) 10000
+  have e : x * (10000 - bps) = x * 10000 - x * bps := Nat.mul_sub _ _ _
+  have le : x * bps ≤ x * 10000 := Nat.mul_le_mul_left _ h
+  rw [Nat.sub_mul]
+  omega
+
+/-- F3. No fee rate, no fee. -/
+theorem fee_zero (x : Nat) : fee x 0 = 0 := by
+  unfold fee
+  rw [Nat.sub_zero, Nat.mul_div_cancel _ (by decide : 0 < 10000)]
+  exact Nat.sub_self _
+
+/-- The fees taken on the pass side reach the realm's minimum. -/
+def paid (minBurn burned : Nat) : Bool := decide (minBurn ≤ burned)
+
+/-- The whole decision: the three tests on prices, and the price of a pass. -/
+def passesPaid (r : Rule) (benchAcc benchLast close minBurn burned : Nat) (pass fail : Twap) : Bool :=
+  passesRebased r benchAcc benchLast close pass fail && paid minBurn burned
+
+/-- F4. Less taken than the minimum: the proposal fails, whatever the prices say. -/
+theorem unpaid_fails (r : Rule) (benchAcc benchLast close minBurn burned : Nat) (pass fail : Twap)
+    (short : burned < minBurn) : passesPaid r benchAcc benchLast close minBurn burned pass fail = false := by
+  have : ¬ minBurn ≤ burned := Nat.not_le.mpr short
+  simp [passesPaid, paid, this]
+
+/-- F5. The test only narrows, and a pass means the minimum was taken. -/
+theorem paid_only_narrows (r : Rule) (benchAcc benchLast close minBurn burned : Nat) (pass fail : Twap)
+    (h : passesPaid r benchAcc benchLast close minBurn burned pass fail = true) :
+    passesRebased r benchAcc benchLast close pass fail = true ∧ minBurn ≤ burned := by
+  simpa [passesPaid, paid] using h
+
+/-- F6. With no minimum it is the rule without one. -/
+theorem paid_free (r : Rule) (benchAcc benchLast close burned : Nat) (pass fail : Twap) :
+    passesPaid r benchAcc benchLast close 0 burned pass fail = passesRebased r benchAcc benchLast close pass fail := by
+  simp [passesPaid, paid]
+
+/-! ### In 64-bit words -/
+
+@[inline] def paid64 (minBurn burned : UInt64) : Bool := decide (minBurn ≤ burned)
+
+/-- F7. The 64-bit test is the rule. -/
+theorem paid64_spec (minBurn burned : UInt64) : paid64 minBurn burned = paid minBurn.toNat burned.toNat := by
+  rw [Bool.eq_iff_iff]
+  simp only [paid64, paid, decide_eq_true_eq, UInt64.le_iff_toNat_le]
+
+/-- What op 29 writes. -/
+@[inline] def M64.decidePaid (m : M64) (r : Rule64) (benchLast benchAcc close minBurn burned : UInt64) : M64 :=
+  let q := m.observe r m.endSlot m.passLast m.failLast
+  let acc := benchAcc + benchLast * (q.slots - m.slots)
+  { q with passed :=
+      if passes64 r q && earnedBy64 r acc q && held64 r benchLast close && paid64 minBurn burned then 1 else 3 }
+
+/-- F8. Nothing passes op 29 without all four tests. -/
+theorem decidePaid_passed (m : M64) (r : Rule64) (benchLast benchAcc close minBurn burned : UInt64)
+    (h : (m.decidePaid r benchLast benchAcc close minBurn burned).passed = 1) :
+    passes64 r (m.observe r m.endSlot m.passLast m.failLast) = true ∧
+      earnedBy64 r (benchAcc + benchLast * ((m.observe r m.endSlot m.passLast m.failLast).slots - m.slots))
+        (m.observe r m.endSlot m.passLast m.failLast) = true ∧ held64 r benchLast close = true ∧
+      paid64 minBurn burned = true := by
+  simp only [M64.decidePaid] at h
+  split at h
+  · rename_i c; simpa [Bool.and_eq_true, and_assoc] using c
+  · cases h
+
 end PercGov

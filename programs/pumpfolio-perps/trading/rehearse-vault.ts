@@ -17,6 +17,8 @@ import { percKeeperPass, type KeeperMove, type KeeperRpc } from "../../../src/li
 import { PERC_PROGRAM, PERC_DEX_SIZE, PERC_MARKET_SIZE } from "../../../src/lib/perp-launch";
 const URL = "http://127.0.0.1:8899", conn = new Connection(URL, "confirmed"), feed = R.percFeed("SOL")!, FEED = new PublicKey(feed.feed), COIN = new PublicKey(R.PERC_TEST_COIN);
 if ((await conn.getGenesisHash()) === "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d") throw new Error("REFUSED: this is mainnet.");
+// PERC_VAULT_PATCHED=1: the program at PERC_VAULT_ID is the author's patched vault (320-byte vault account); run C then also runs.
+const PATCHED = process.env["PERC_VAULT_PATCHED"] === "1", VAULT_SIZE = PATCHED ? V.PERC_VAULT_PATCHED.size : V.PERC_VAULT_SIZE;
 const PV = new PublicKey(process.env["PERC_VAULT_ID"]!), ENGINE = new PublicKey(PERC_PROGRAM), MATCHER = new PublicKey(R.PERC_MATCHER);
 const rpc: KeeperRpc = async <X>(method: string, params: unknown[]) => { const r = await (await fetch(URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).json() as { result?: X; error?: { message: string } }; if (r.error) throw new Error(r.error.message); return r.result as X; };
 let ok = true; const results: { run: string; step: string; pass: boolean; note: string }[] = []; let RUN = "";
@@ -57,7 +59,7 @@ const rent = (n: number) => conn.getMinimumBalanceForRentExemption(n);
 const data = async (k: PublicKey) => { const a = await conn.getAccountInfo(k); return a ? new Uint8Array(a.data) : null; };
 const fresh = async (payer: Keypair, key: PublicKey, space: number, owner: PublicKey) => SystemProgram.createAccount({ fromPubkey: payer.publicKey, newAccountPubkey: key, space, lamports: await rent(space), programId: owner });
 
-async function run(name: string, o: { startAt: number; delay: bigint; lev: 10 | 20 }): Promise<void> {
+async function run(name: "A" | "B" | "C", o: { startAt: number; delay: bigint; lev: 10 | 20 }): Promise<void> {
   RUN = name; console.log(`\n===== run ${name}: market starts at ${o.startAt} × feed, withdrawal wait ${o.delay} slots, ${o.lev}x =====`);
   const op = Keypair.generate(), trader = Keypair.generate(), keeper = Keypair.generate(), stranger = Keypair.generate(), lps = [Keypair.generate(), Keypair.generate(), Keypair.generate()] as const;
   for (const k of [op, trader, keeper, stranger, ...lps]) await conn.confirmTransaction(await conn.requestAirdrop(k.publicKey, 3 * LAMPORTS_PER_SOL));
@@ -75,7 +77,7 @@ async function run(name: string, o: { startAt: number; delay: bigint; lev: 10 | 
   const [authority] = V.percVaultAuthority(PV, vault.publicKey);
   const feeAccount = await createAssociatedTokenAccountIdempotent(conn, op, COIN, authority, undefined, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID, true);
   const terms: V.PercVaultTerms = { lockupSlots: 0n, depositCap: 0n, minDeposit: u(10), withdrawDelaySlots: o.delay, markets: [1n] };
-  await send("vault: terms fixed, pool account owned by the vault's own address", [await fresh(op, vault.publicKey, V.PERC_VAULT_SIZE, PV), await fresh(op, pool.publicKey, R.PERC_PORTFOLIO_SIZE, ENGINE), V.percVaultInit(PV, { vault: vault.publicKey, payer: op.publicKey, dex: dex.publicKey, pool: pool.publicKey, feeAccount, terms })], [op, vault, pool]);
+  await send("vault: terms fixed, pool account owned by the vault's own address", [await fresh(op, vault.publicKey, VAULT_SIZE, PV), await fresh(op, pool.publicKey, R.PERC_PORTFOLIO_SIZE, ENGINE), V.percVaultInit(PV, { vault: vault.publicKey, payer: op.publicKey, dex: dex.publicKey, pool: pool.publicKey, feeAccount, terms })], [op, vault, pool]);
   const m0 = R.percReadMarket((await data(market.publicKey))!)!, caps = R.percPoolCaps(m0.mark, m0.imBps, SIZE);
   await send("pool rules bound to the vault, once", [await fresh(op, rules.publicKey, R.PERC_AMM_CTX_SIZE, MATCHER), T.percInitPoolRules({ rules: rules.publicKey, pool: pool.publicKey, market: market.publicKey, marketId: 1n, cfg: cfg.publicKey, feed, ...caps }), V.percVaultBindRules(PV, { vault: vault.publicKey, payer: op.publicKey, pool: pool.publicKey, rules: rules.publicKey })], [op, rules, vault]);
   await refused("binding the rules a second time", 102, [V.percVaultBindRules(PV, { vault: vault.publicKey, payer: op.publicKey, pool: pool.publicKey, rules: rules.publicKey })], [op, vault]);
@@ -146,6 +148,37 @@ async function run(name: string, o: { startAt: number; delay: bigint; lev: 10 | 
     const unlock2 = (await rc(2))!.unlockSlot; while (BigInt(await conn.getSlot("confirmed")) < unlock2 + 1n) await new Promise((x) => setTimeout(x, 500));
     const b2 = await held(lps[2]!); await send("depositor 3 withdraws after the wait", await withdrawIxs(2, s2), [lps[2]!]);
     check("  depositor 3 came after the gain and got back their deposit to within rounding, none of the gain", (await held(lps[2]!)) - b2 <= u(100) + 3n && (await held(lps[2]!)) - b2 >= u(100) - 10n, money((await held(lps[2]!)) - b2));
+  } else if (name === "C") {
+    // The patched vault's fix for upstream #378 and #367. Before it, somebody could ask for a large withdrawal and for
+    // one share, pause the pool, take the large request back, and leave the one share holding the pool shut for a
+    // whole waiting period.
+    const pause = () => V.percVaultPausePool(PV, { vault: vault.publicKey, pool: pool.publicKey, rules: rules.publicKey }), reopen = () => V.percVaultReopenPool(PV, { vault: vault.publicKey, pool: pool.publicKey, rules: rules.publicKey });
+    await deposit("depositor 3 puts in 100", 2, u(100)); paidIn[2] += u(100);
+    await send("trader deposits 60", await T.percDepositInstructions(K, { wallet: trader.publicKey, units: u(60), accountRent: await rent(R.PERC_PORTFOLIO_SIZE) }), [trader]);
+    await order(`trader long 0.5 SOL against the vault at ${R.percPrice(first)}`, true, size, true);
+    check("capital is backing a position", (await pf()).lockedMargin > 0n, `${money((await pf()).lockedMargin)} locked`);
+    await refused("pausing the pool with no withdrawal waiting", 512, [pause()], [stranger]);
+    await send("depositor 1 asks to withdraw everything", await requestIxs(0, (await rc(0))!.shares), [lps[0]!]);
+    await send("depositor 2 asks to withdraw everything", await requestIxs(1, (await rc(1))!.shares), [lps[1]!]);
+    await refused("pausing while the vault's free capital still covers what is waiting", 517, [pause()], [stranger]);
+    await send("depositor 3 asks to withdraw everything", await requestIxs(2, (await rc(2))!.shares), [lps[2]!]);
+    await send("a stranger pauses the pool: what is waiting is worth more than the vault's free capital", [pause()], [stranger]);
+    const armed = (await vs()).armedShares;
+    check("the vault remembers the shares that were waiting when the pool was paused", armed !== null && armed === (await vs()).pendingShares && armed > 0n, `${armed} shares`);
+    await refused("pausing a second time", 515, [pause()], [stranger]);
+    // The fix: the large request cannot be taken back while other waiting shares remain, so it cannot leave a small one holding the pool shut.
+    await refused("depositor 1 takes the large request back while the others still wait", 515, [V.percVaultCancel(PV, { vault: vault.publicKey, receipt: receipts[0]!.publicKey, owner: lps[0]!.publicKey })], [lps[0]!]);
+    await refused("reopening the pool while those withdrawals wait", 515, [reopen()], [stranger]);
+    { const d = await depositIxs(2, u(1)); await refused("a top-up onto a receipt with a waiting withdrawal", 515, d.ixs, d.signers); }
+    await order("trader sells 0.5 SOL: closes against the paused pool", false, size, true);
+    if ((await pf()).legs.length) await send("settle the pool's side", [T.percUpdatePrice(K), T.percRefresh({ dex: K.dex, market: K.market, account: K.pool })], [op]);
+    if ((await me()).flatLegs.length) await send("settle the trader's side", [T.percRefresh({ dex: K.dex, market: K.market, account: acct })], [op]);
+    const unlock = (await rc(2))!.unlockSlot; while (BigInt(await conn.getSlot("confirmed")) < unlock + 1n) await new Promise((x) => setTimeout(x, 500));
+    for (const i of [0, 1, 2]) { const l = await live(), b = await held(lps[i]!);
+      await send(`a stranger pays out depositor ${i + 1}'s matured withdrawal`, [...l.before, V.percVaultSettle(PV, { ...common(i), owner: lps[i]!.publicKey, to: holder.get(lps[i]!.publicKey.toBase58())!, open: l.open })], [stranger]);
+      check("  paid to the depositor", (await held(lps[i]!)) > b, money((await held(lps[i]!)) - b)); }
+    check("nothing that was waiting at the pause is left", (await vs()).armedShares === 0n, `${(await vs()).armedShares}`);
+    await send("anyone reopens the pool", [reopen()], [stranger]);
   } else {
     await send("trader deposits 60", await T.percDepositInstructions(K, { wallet: trader.publicKey, units: u(60), accountRent: await rent(R.PERC_PORTFOLIO_SIZE) }), [trader]);
     await order(`trader long 0.5 SOL against the vault at ${R.percPrice(first)}`, true, size, true);
@@ -178,7 +211,8 @@ async function run(name: string, o: { startAt: number; delay: bigint; lev: 10 | 
   console.log(`     depositors' result: ${net.map((n, i) => `${i + 1}: ${n >= 0n ? "+" : ""}${money(n)}`).join(" · ")} · left in the vault ${money(left)} behind ${s.totalShares} locked shares`);
   check("every receipt is closed and only the locked shares remain", (await rc(0)) === null && (await rc(1)) === null && (await rc(2)) === null && s.totalShares >= V.PERC_VAULT_DEAD_SHARES && s.pendingShares === 0n, `${s.totalShares} shares`);
   check("nobody took more than the vault held: what is left is not negative and is dust", left >= 0n && left < u(1), money(left));
-  if (name === "A") check("the first two depositors share the gain in proportion", net[0]! > 0n && net[1]! > 0n && net[0]! * 300n - net[1]! * 600n < 600n * 1_000_000n / 100n && net[1]! * 600n - net[0]! * 300n < 600n * 1_000_000n / 100n, `${money(net[0]!)} and ${money(net[1]!)}`);
+  if (name === "C") check("nobody lost more than rounding and the trader's round trip", net.every((n) => n > -u(1)), net.map((n) => money(n)).join(" · "));
+  else if (name === "A") check("the first two depositors share the gain in proportion", net[0]! > 0n && net[1]! > 0n && net[0]! * 300n - net[1]! * 600n < 600n * 1_000_000n / 100n && net[1]! * 600n - net[0]! * 300n < 600n * 1_000_000n / 100n, `${money(net[0]!)} and ${money(net[1]!)}`);
   else {
     check("the two depositors who were in before the loss carry it, the larger one more", net[0]! < 0n && net[1]! < 0n && net[0]! < net[1]!, `${money(net[0]!)} and ${money(net[1]!)}`);
     check("depositor 3 came after the loss and carries none of it", net[2]! > -u(0.05) && net[2]! < u(0.5), money(net[2]!));
@@ -186,8 +220,10 @@ async function run(name: string, o: { startAt: number; delay: bigint; lev: 10 | 
   const fee = BigInt((await conn.getTokenAccountBalance(feeAccount)).value.amount);
   check("the vault's own token account holds nothing", fee === 0n);
 }
-await run("A", { startAt: 1.024, delay: 20n, lev: 20 });
-await run("B", { startAt: 1, delay: 0n, lev: 10 });
+const only = process.env["PERC_VAULT_RUN"];
+if (!only || only === "A") await run("A", { startAt: 1.024, delay: 20n, lev: 20 });
+if (!only || only === "B") await run("B", { startAt: 1, delay: 0n, lev: 10 });
+if (PATCHED && (!only || only === "C")) await run("C", { startAt: 1, delay: 40n, lev: 10 });
 clearInterval(keepFresh);
 const out = process.argv[2]; if (out) writeFileSync(out, JSON.stringify({ at: new Date().toISOString(), vaultProgramSha256: process.env["PERC_VAULT_SHA"] ?? null, ok, steps: results }, null, 1));
 console.log(ok ? "\nALL OK" : "\nSOMETHING FAILED");

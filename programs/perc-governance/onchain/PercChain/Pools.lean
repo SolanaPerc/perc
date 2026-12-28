@@ -4,6 +4,7 @@ import LeanSVM.CPI
 import LeanSVM.Token2022
 import PercChain.Core
 import PercChain.PoolsLayout
+import PercChain.Walk
 import PercGov.ConditionalMachine
 import PercGov.Earned
 
@@ -21,7 +22,7 @@ accounts. What is proved is in `PercGov`: the pool arithmetic on natural numbers
 `Math.mulDiv64`; that this is the rules' `outFor` is the toolkit's statement about `mulDiv64`, not a theorem here.
 
 Smaller than the rules in two places, on purpose: liquidity comes in once, from whoever opens the proposal, and is
-that one owner's (no shares); and no minimum depth is enforced, because the number is not chosen yet.
+that one owner's (no shares).
 -/
 set_option autoImplicit false
 
@@ -46,6 +47,15 @@ def checkFresh (acc : AccountView) (progId : Ptr) (size : UInt64) : SolanaM Unit
   SolanaM.require (← pubkeyEq (AccountView.ownerPtr acc) progId) Err.illegalOwner
   SolanaM.require ((← AccountView.dataLen acc) == size) Err.invalidAccountData
   SolanaM.require ((← loadU32 (AccountView.dataPtr acc) 0) == 0) Err.accountAlreadyInitialized
+
+/-- `checkRec`, with the size check repeated where the read-bounds checker sees it. -/
+@[inline] def recOk (acc : AccountView) (progId : Ptr) (size : UInt64) (magic : UInt32) : SolanaM Unit := do
+  checkRec acc progId size magic
+  SolanaM.require ((← AccountView.dataLen acc) == size) Err.invalidAccountData
+
+@[inline] def freshOk (acc : AccountView) (progId : Ptr) (size : UInt64) : SolanaM Unit := do
+  checkFresh acc progId size
+  SolanaM.require ((← AccountView.dataLen acc) == size) Err.invalidAccountData
 
 def checkSigner (acc : AccountView) : SolanaM Unit := do
   AccountView.requireNonDup acc PErr.aliased
@@ -108,14 +118,12 @@ def refMark (acc : AccountView) (now : UInt64) : SolanaM UInt64 := do
   if now - slot > (← PercolatorMarket.get_maxStaleness d) then return 0
   PercolatorMarket.get_markPrice d
 
-/-- `Pool.touch`: the first thing in a new slot is to write down the price each pool has. Returns the slot. -/
-def touch (bData : Ptr) : SolanaM UInt64 := do
-  let now ← getClockSlot
+/-- `Pool.touch`: the first thing in a new slot is to write down the price each pool has. -/
+@[inline] def touchAt (bData : Ptr) (now : UInt64) : SolanaM Unit := do
   if (← Book.get_seen bData) < now then
     Book.set_passMark bData (← markOf (← Book.get_passCoin bData) (← Book.get_passMoney bData))
     Book.set_failMark bData (← markOf (← Book.get_failCoin bData) (← Book.get_failMoney bData))
     Book.set_seen bData now
-  return now
 
 /-- Op 20. Open a proposal with its two pools. Accounts: `realm` (writable), `proposal`, `decision`, `book` (three
 unused accounts of this program that sign), `coinMint`, `moneyMint`, `coinVault`, `moneyVault` (two empty token
@@ -196,6 +204,8 @@ def handleOpen (input : Ptr) : SolanaM Unit := do
   let extra ← Depth.get_thinBps qData
   SolanaM.require (extra <= 10000 - margin) PErr.badRule
   let decideMargin := PercGov.marginFor64 margin extra (← Depth.get_deepMoney qData) money
+  let feeBps ← Depth.get_feeBps qData
+  SolanaM.require (feeBps <= 1000) PErr.badRule
   let price ← markOf coin money
   let now ← getClockSlot
   -- The realm's reference market, if it has one: this account, of that program, with a usable price now.
@@ -259,16 +269,25 @@ def handleOpen (input : Ptr) : SolanaM Unit := do
   Book.set_benchLast bData price
   Book.set_benchAcc bData 0
   Book.copy_refMarket bData (qData + Depth.refMarketOff)
+  Book.set_passBurned bData 0
+  Book.set_failBurned bData 0
+  Book.set_feeBps bData feeBps
+  Book.set_minBurn bData (← Depth.get_minBurn qData)
 
 /-- Op 21. Open a stake in a book. Accounts: `stake` (an unused account of this program that signs), `book`, `owner`
 (signs). Data: `[21]`. -/
 def handleJoin (input : Ptr) : SolanaM Unit := do
-  let (n, stake, _, progId) ← parseIxOnly input
+  let n ← numAccounts input
   SolanaM.require (n >= 3) Err.notEnoughAccountKeys
-  let book ← AccountView.nextCursor stake
-  let owner ← AccountView.nextCursor book
-  checkFresh stake progId Stake.size
-  checkRec book progId Book.size BOOK_MAGIC
+  let stake := firstAccount input
+  let book ← AccountView.stepIn stake
+  let owner ← AccountView.stepIn book
+  let afterK ← AccountView.stepIn owner
+  let endp ← AccountView.skipIn afterK (n - 3)
+  let ixLen ← rawLoadU64 endp
+  let progId := endp + 8 + ixLen
+  freshOk stake progId Stake.size
+  recOk book progId Book.size BOOK_MAGIC
   checkSigner owner
   let sData := AccountView.dataPtr stake
   SolanaM.require ((← Book.get_outcome (AccountView.dataPtr book)) == 0) PErr.notOpen
@@ -376,24 +395,43 @@ def handleWithdraw (input : Ptr) : SolanaM Unit := do
     Stake.set_failMoney sData (← checkedSub64 (← Stake.get_failMoney sData) x PErr.insufficient)
   payOut book tok vault mint mine authority x dec
 
-/-- Op 24. Trade with the pool of one side. Accounts: `book`, `stake` (writable), `owner` (signs).
+/-- Op 24. Trade with the pool of one side. Accounts: `book`, `stake` (writable), `owner` (signs), the Clock sysvar.
 Data: `[24, side, way, x : u64, least : u64]`. `way` 1 pays `x` money of that side and takes coin, `way` 2 pays `x`
 coin and takes money; what comes out is `out * x / (in + x)` rounded down (`Pool.outFor`), and less than `least` is
-refused. Only claims of that one side move, between the stake and the pool; no vault is touched. The pool's price is
+refused. A buy pays the book's fee out of `x`, rounded up; the fee is added to that side's `burned` and is nobody's
+claim from then on. Only claims of that one side move, between the stake and the pool; no vault is touched. The pool's price is
 written down first if this is a new slot, so this trade cannot move this slot's reading. -/
 def handleSwap (input : Ptr) : SolanaM Unit := do
-  let (_, book, stake, _, ix) ← ownStake input
-  SolanaM.require (ix.len >= 19) Err.invalidInstructionData
+  let n ← numAccounts input
+  SolanaM.require (n >= 4) Err.notEnoughAccountKeys
+  let book := firstAccount input
+  let stake ← AccountView.stepIn book
+  let owner ← AccountView.stepIn stake
+  let clock ← AccountView.stepIn owner
+  let afterK ← AccountView.stepIn clock
+  let endp ← AccountView.skipIn afterK (n - 4)
+  let ixLen ← rawLoadU64 endp
+  let ixPtr := endp + 8
+  let progId := ixPtr + ixLen
+  SolanaM.require (ixLen >= 19) Err.invalidInstructionData
+  recOk book progId Book.size BOOK_MAGIC
+  recOk stake progId Stake.size STAKE_MAGIC
+  checkSigner owner
+  SolanaM.require (← AccountView.isWritable book) Err.invalidAccountData
+  SolanaM.require (← AccountView.isWritable stake) Err.invalidAccountData
   let bData := AccountView.dataPtr book
   let sData := AccountView.dataPtr stake
+  Stake.require_book sData (AccountView.keyPtr book) PErr.wrongDecision
+  Stake.require_owner sData (AccountView.keyPtr owner) PErr.badParams
   SolanaM.require ((← Book.get_outcome bData) == 0) PErr.notOpen
-  let side ← loadU8 ix.ptr 1
-  let way ← loadU8 ix.ptr 2
-  let x ← loadU64 ix.ptr 3
-  let least ← loadU64 ix.ptr 11
+  let side ← loadU8 ixPtr 1
+  let way ← loadU8 ixPtr 2
+  let x ← loadU64 ixPtr 3
+  let least ← loadU64 ixPtr 11
   SolanaM.require (side == PASS_SIDE || side == FAIL_SIDE) PErr.badParams
   SolanaM.require ((way == 1 || way == 2) && x > 0) PErr.badParams
-  let now ← touch bData
+  let now ← clockSlot clock
+  touchAt bData now
   -- Nobody trades from the end of the period on: what the pools hold then is the close that op 29 reads.
   SolanaM.require (now < (← Book.get_endSlot bData)) PErr.closed
   let poolCoin ← if side == PASS_SIDE then Book.get_passCoin bData else Book.get_failCoin bData
@@ -402,19 +440,25 @@ def handleSwap (input : Ptr) : SolanaM Unit := do
   let myMoney ← if side == PASS_SIDE then Stake.get_passMoney sData else Stake.get_failMoney sData
   SolanaM.require (poolCoin > 0 && poolMoney > 0) PErr.emptyPool
   if way == 1 then
-    let moneyIn ← checkedAdd64 poolMoney x
-    let out ← Math.mulDiv64 poolCoin x moneyIn
+    -- The fee of a buy, rounded up (`PercGov.fee`): `x - x * (10000 - feeBps) / 10000`. The buyer pays `x`, the pool
+    -- gets the rest, and the fee becomes a claim of nobody on this side.
+    let rest ← Math.mulDiv64 x (10000 - (← Book.get_feeBps bData)) 10000
+    let fee := x - rest
+    let moneyIn ← checkedAdd64 poolMoney rest
+    let out ← Math.mulDiv64 poolCoin rest moneyIn
     SolanaM.require (out >= least && out < poolCoin) PErr.slippage
     let myMoney' ← checkedSub64 myMoney x PErr.insufficient
     let myCoin' ← checkedAdd64 myCoin out
     if side == PASS_SIDE then
       Book.set_passCoin bData (poolCoin - out)
       Book.set_passMoney bData moneyIn
+      Book.set_passBurned bData (← checkedAdd64 (← Book.get_passBurned bData) fee)
       Stake.set_passCoin sData myCoin'
       Stake.set_passMoney sData myMoney'
     else
       Book.set_failCoin bData (poolCoin - out)
       Book.set_failMoney bData moneyIn
+      Book.set_failBurned bData (← checkedAdd64 (← Book.get_failBurned bData) fee)
       Stake.set_failCoin sData myCoin'
       Stake.set_failMoney sData myMoney'
   else
@@ -435,18 +479,25 @@ def handleSwap (input : Ptr) : SolanaM Unit := do
       Stake.set_failMoney sData myMoney'
 
 /-- Op 25. Read the two pools of an open proposal. Accounts: `proposal`, `decision` (writable), `realm`, `book`
-(writable), and the realm's reference market if it has one. Data: `[25]`. Nobody has to sign. The handler writes down the pools' prices if this is a new slot, then
+(writable), the realm's reference market (any account if it has none), the Clock sysvar. Data: `[25]`. Nobody has to sign. The handler writes down the pools' prices if this is a new slot, then
 computes `PercGov.M64.observe` with the two prices the pools had BEFORE this slot. -/
 def handleObserve (input : Ptr) : SolanaM Unit := do
-  let (n, prop, _, progId) ← parseIxOnly input
-  SolanaM.require (n >= 4) Err.notEnoughAccountKeys
-  let dec ← AccountView.nextCursor prop
-  let realm ← AccountView.nextCursor dec
-  let book ← AccountView.nextCursor realm
-  checkRec prop progId Proposal.size PROP_MAGIC
-  checkRec dec progId Decision.size DECISION_MAGIC
-  checkRec realm progId Realm.size REALM_MAGIC
-  checkRec book progId Book.size BOOK_MAGIC
+  let n ← numAccounts input
+  SolanaM.require (n >= 6) Err.notEnoughAccountKeys
+  let prop := firstAccount input
+  let dec ← AccountView.stepIn prop
+  let realm ← AccountView.stepIn dec
+  let book ← AccountView.stepIn realm
+  let reference ← AccountView.stepIn book
+  let clock ← AccountView.stepIn reference
+  let afterK ← AccountView.stepIn clock
+  let endp ← AccountView.skipIn afterK (n - 6)
+  let ixLen ← rawLoadU64 endp
+  let progId := endp + 8 + ixLen
+  recOk prop progId Proposal.size PROP_MAGIC
+  recOk dec progId Decision.size DECISION_MAGIC
+  recOk realm progId Realm.size REALM_MAGIC
+  recOk book progId Book.size BOOK_MAGIC
   SolanaM.require (← AccountView.isWritable dec) Err.invalidAccountData
   SolanaM.require (← AccountView.isWritable book) Err.invalidAccountData
   let pData := AccountView.dataPtr prop
@@ -457,7 +508,8 @@ def handleObserve (input : Ptr) : SolanaM Unit := do
   Decision.require_proposal dData (AccountView.keyPtr prop) PErr.wrongDecision
   Book.require_proposal bData (AccountView.keyPtr prop) PErr.wrongDecision
   SolanaM.require ((← Proposal.get_passed pData) == 0) PErr.notOpen
-  let now ← touch bData
+  let now ← clockSlot clock
+  touchAt bData now
   let m : PercGov.M64 := {
     passed := 0
     endSlot := ← Proposal.get_votingEndSlot pData
@@ -484,8 +536,6 @@ def handleObserve (input : Ptr) : SolanaM Unit := do
   Book.set_benchAcc bData ((← Book.get_benchAcc bData) + benchLast * (out.slots - m.slots))
   let refOpen ← Book.get_refOpen bData
   if refOpen != 0 && out.seen != m.seen then
-    SolanaM.require (n >= 5) Err.notEnoughAccountKeys
-    let reference ← AccountView.nextCursor book
     AccountView.requireNonDup reference PErr.aliased
     SolanaM.require (← pubkeyEq (bData + Book.refMarketOff) (AccountView.keyPtr reference)) PErr.badRef
     let opened ← Book.get_opened bData
@@ -497,39 +547,59 @@ def handleObserve (input : Ptr) : SolanaM Unit := do
       Book.set_benchLast bData (if moved + 1 < opened then moved + 1 else opened)
 
 /-- Op 30. Write a depth record. Accounts: `depth` (an unused account of this program that signs), `moneyMint`,
-`refProgram`, `refMarket`. Data: `[30, minMoney : u64, deepMoney : u64, thinBps : u64, withReference : u8]`. With
+`refProgram`, `refMarket`. Data: `[30, minMoney : u64, deepMoney : u64, thinBps : u64, withReference : u8, feeBps : u64, minBurn : u64]`.
+`feeBps` (at most 1000, a tenth) is the fee of every buy and `minBurn` the fees a pass has to have cost. With
 `withReference = 1` the realm's opening prices follow the mark of `refMarket`, a market of `refProgram`, down. A realm that is opened afterwards names it. -/
 def handleDepth (input : Ptr) : SolanaM Unit := do
-  let (n, depth, ix, progId) ← parseIxOnly input
-  SolanaM.require (n >= 4 && ix.len >= 26) Err.invalidInstructionData
-  let mint ← AccountView.nextCursor depth
-  let refProgram ← AccountView.nextCursor mint
-  let refMarket ← AccountView.nextCursor refProgram
-  checkFresh depth progId Depth.size
+  let n ← numAccounts input
+  SolanaM.require (n >= 4) Err.notEnoughAccountKeys
+  let depth := firstAccount input
+  let mint ← AccountView.stepIn depth
+  let refProgram ← AccountView.stepIn mint
+  let refMarket ← AccountView.stepIn refProgram
+  let afterK ← AccountView.stepIn refMarket
+  let endp ← AccountView.skipIn afterK (n - 4)
+  let ixLen ← rawLoadU64 endp
+  let ixPtr := endp + 8
+  let progId := ixPtr + ixLen
+  SolanaM.require (ixLen >= 42) Err.invalidInstructionData
+  freshOk depth progId Depth.size
   let _ ← checkMint mint
-  let least ← loadU64 ix.ptr 1
-  let deep ← loadU64 ix.ptr 9
-  let extra ← loadU64 ix.ptr 17
-  SolanaM.require (least > 0 && least <= deep && extra <= 10000) PErr.badRule
+  SolanaM.require ((← AccountView.dataLen mint) == 82) PErr.badVault
+  let least ← loadU64 ixPtr 1
+  let deep ← loadU64 ixPtr 9
+  let extra ← loadU64 ixPtr 17
+  let feeBps ← loadU64 ixPtr 26
+  let minBurn ← loadU64 ixPtr 34
+  SolanaM.require (least > 0 && least <= deep && extra <= 10000 && feeBps <= 1000) PErr.badRule
+  -- A minimum that no fee can ever reach would fail every proposal for good.
+  SolanaM.require (minBurn == 0 || feeBps > 0) PErr.badRule
   let qData := AccountView.dataPtr depth
   storeU64 qData 0 DEPTH_MAGIC.toUInt64
   Depth.copy_moneyMint qData (AccountView.keyPtr mint)
   Depth.set_minMoney qData least
   Depth.set_deepMoney qData deep
   Depth.set_thinBps qData extra
+  Depth.set_feeBps qData feeBps
+  Depth.set_minBurn qData minBurn
   -- Zeroes mean no reference; the record came in as zeroes.
-  if (← loadU8 ix.ptr 25) == 1 then
+  if (← loadU8 ixPtr 25) == 1 then
     Depth.copy_refProgram qData (AccountView.keyPtr refProgram)
     Depth.copy_refMarket qData (AccountView.keyPtr refMarket)
 
 /-- Op 26. The book takes its outcome from its decided proposal, once. Accounts: `book` (writable), `proposal`.
 Data: `[26]`. Nobody has to sign. -/
 def handleSettle (input : Ptr) : SolanaM Unit := do
-  let (n, book, _, progId) ← parseIxOnly input
+  let n ← numAccounts input
   SolanaM.require (n >= 2) Err.notEnoughAccountKeys
-  let prop ← AccountView.nextCursor book
-  checkRec book progId Book.size BOOK_MAGIC
-  checkRec prop progId Proposal.size PROP_MAGIC
+  let book := firstAccount input
+  let prop ← AccountView.stepIn book
+  let afterK ← AccountView.stepIn prop
+  let endp ← AccountView.skipIn afterK (n - 2)
+  let ixLen ← rawLoadU64 endp
+  let progId := endp + 8 + ixLen
+  recOk book progId Book.size BOOK_MAGIC
+  recOk prop progId Proposal.size PROP_MAGIC
   SolanaM.require (← AccountView.isWritable book) Err.invalidAccountData
   let bData := AccountView.dataPtr book
   Book.require_proposal bData (AccountView.keyPtr prop) PErr.wrongDecision

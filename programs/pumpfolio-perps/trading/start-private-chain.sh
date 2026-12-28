@@ -88,6 +88,8 @@ N=none
 VAULT_ARGS=""; [ -n "$PERC_VAULT_SO" ] && VAULT_ARGS="--bpf-program $PERC_VAULT_ID $PERC_VAULT_SO"
 # With PERC_FEED_SETTER_SO=<path to feed_setter.so> the price program's address holds the test-only setter (trading/feed-setter), so a rehearsal can move the copied SOL price.
 [ -n "$PERC_FEED_SETTER_SO" ] && VAULT_ARGS="$VAULT_ARGS --bpf-program rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ $PERC_FEED_SETTER_SO"
+# With PERC_METRIC_SO=<path to perc_metric.so> and PERC_METRIC_ID=<any address> the copy also holds PERC's metric-feed program (programs/perc-metric), for rehearse-metric.ts.
+[ -n "$PERC_METRIC_SO" ] && VAULT_ARGS="$VAULT_ARGS --bpf-program $PERC_METRIC_ID $PERC_METRIC_SO"
 # With PERC_BURN_FORK=1 the copy also holds everything a USDC to PERC swap touches (burn-fork.ts writes extra.args).
 rm -f extra.args; [ "$PERC_BURN_FORK" = 1 ] && { bun "$PERC_ROOT/programs/pumpfolio-perps/trading/burn-fork.ts" || exit 1; }
 # With PERC_PUMP_FORK=1 it also holds pump.fun and everything a SOL to PERC swap touches (pump-fork.ts writes extra-pump.args).
