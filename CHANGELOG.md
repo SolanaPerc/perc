@@ -5,6 +5,9 @@ Notable changes to the public client. Dates are UTC.
 ## Unreleased
 
 ### Added
+- Dependency-free read-only TypeScript HTTP SDK 0.1.0, typed API response schemas, exact decimal handling, cancellation and bounded pagination.
+- Phase 2 engineering and independent security-review scope, with explicit currency, custody, coverage and research boundaries.
+- Tested currency-separated pool inventory accounting, production UI leverage policy and verified launch-date/ticker discovery ordering.
 - Fee destination fixed at launch: Dev or burn (`perp-fees.ts`), with the claim and burn builders (`perp-burn-tx.ts`) and their tests against the engine client and the token library.
 - A launch can name a fee recipient other than the launcher and fund it for network fees (`percTradableLaunch`).
 

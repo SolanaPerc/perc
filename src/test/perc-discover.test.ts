@@ -89,3 +89,13 @@ describe("percSortMarkets", () => {
     expect(percSortMarkets(ms, "name", read).map((m) => m.symbol)).toEqual(["BTC", "ETH", "SOL", "XAU"]);
   });
 });
+describe("coin discovery ordering", () => {
+  it("orders by verified launch time or ticker, without changing input", async () => {
+    const { percSortCoins } = await import("@/lib/perc-discover");
+    const coins = [{ mint: "a", name: "A", symbol: "Z", venue: "pump" as const, confirmedAt: "2026-12-27T01:00:00Z" }, { mint: "b", name: "B", symbol: "A", venue: "meteora" as const, confirmedAt: "2026-12-28T01:00:00Z" }];
+    expect(percSortCoins(coins, "newest").map((c) => c.mint)).toEqual(["b", "a"]);
+    expect(percSortCoins(coins, "oldest").map((c) => c.mint)).toEqual(["a", "b"]);
+    expect(percSortCoins(coins, "symbol").map((c) => c.mint)).toEqual(["b", "a"]);
+    expect(coins[0]?.mint).toBe("a");
+  });
+});

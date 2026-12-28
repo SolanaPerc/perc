@@ -65,4 +65,11 @@ describe("PERC public API rules", () => {
     expect(Object.keys(spec.paths)).toHaveLength(PERC_API_ENDPOINTS.length);
     for (const methods of Object.values(spec.paths)) expect(Object.keys(methods)).toEqual(["get"]);
   });
+  it("documents the real response envelope, decimal precision and price page limit", () => {
+    const spec = percApiOpenapi("https://x");
+    expect(spec.components.schemas.Amount).toMatchObject({ type: ["string", "null"], pattern: "^-?[0-9]+\\.[0-9]{6}$" });
+    expect(JSON.stringify(spec.paths["/markets"])).toContain('#/components/schemas/Market');
+    expect(JSON.stringify(spec.paths["/markets/{market}/prices"])).toContain('"maximum":500');
+    expect(JSON.stringify(spec.paths["/markets"])).toContain('"required":["data","meta"]');
+  });
 });

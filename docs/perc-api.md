@@ -45,3 +45,9 @@ Liquidity access requests, contact details, keys and site settings are never ret
 ## Code
 
 `src/lib/perc-api.ts` holds the endpoint list, the query rules and the answer shapes; `src/test/perc-api.test.ts` checks them.
+
+## TypeScript client and reliability
+
+See [TypeScript HTTP SDK 0.1.0](perc-sdk.md). It is source-distributed, not an npm release. All reads preserve the envelope and null fields; requests omit credentials and have cancellation/timeouts. Pagination is bounded and an incomplete export throws rather than silently succeeding.
+
+`tradable` means a verified pool is listed, not a guarantee that its oracle is fresh or a particular order will fill. Position data is a snapshot at `snapshotAt`, which can predate response `readAt`. Offset lists may shift when new records arrive. There is no v1 WebSocket endpoint, published server quota or service guarantee. The five-second polling guidance is not an enforced rate limiter.

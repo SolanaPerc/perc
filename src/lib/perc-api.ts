@@ -115,17 +115,39 @@ export const PERC_API_ENDPOINTS: readonly PercApiEndpoint[] = [
 
 /** The OpenAPI 3.1 description of the API, built from the endpoint list. */
 export function percApiOpenapi(origin: string) {
+  const amount = { type: ["string", "null"], pattern: "^-?[0-9]+\\.[0-9]{6}$", description: "Exact six-decimal text. Currency depends on the field; never combine USDC, PERC and underlying units." };
+  const schemaOf: Record<string, unknown> = {
+    markets: { type: "array", items: { $ref: "#/components/schemas/Market" } },
+    market: { $ref: "#/components/schemas/Market" },
+    pools: { type: "array", items: { $ref: "#/components/schemas/Pool" } },
+    trades: { type: "array", items: { $ref: "#/components/schemas/Trade" } },
+    prices: { type: "array", items: { $ref: "#/components/schemas/Price" } },
+    positions: { type: ["object", "null"], properties: { snapshotAt: { type: "string", format: "date-time" }, positions: { type: "array", items: { type: "object" } }, openInterestLong: amount, openInterestShort: amount, insurance: amount, pool: { type: ["object", "null"] } } },
+    coins: { type: "array", items: { $ref: "#/components/schemas/Coin" } },
+    burns: { type: "object", properties: { totalBurned: amount, coin: { const: "PERC" }, burns: { type: "array", items: { type: "object", properties: { amount, at: { type: "string", format: "date-time" }, signature: { type: "string" }, explorer: { type: "string", format: "uri" } } } } } },
+  };
   const paths: Record<string, unknown> = {};
   for (const e of PERC_API_ENDPOINTS) {
     paths[e.path || "/"] = { get: { operationId: e.id, summary: e.title, description: e.about,
-      parameters: e.params.map((p) => ({ name: p.name, in: p.where, required: p.where === "path", description: p.about, schema: { type: p.name === "limit" || p.name === "offset" || p.name === "before" ? "integer" : "string" } })),
-      responses: { "200": { description: "The answer, as JSON.", content: { "application/json": { schema: { type: "object" } } } }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" }, "502": { $ref: "#/components/responses/Error" } } } };
+      parameters: e.params.map((p) => ({ name: p.name, in: p.where, required: p.where === "path", description: p.about, schema: p.name === "limit" ? { type: "integer", minimum: 1, maximum: e.id === "prices" ? PERC_API_PAGE.pricesMax : PERC_API_PAGE.max, default: PERC_API_PAGE.size } : p.name === "offset" || p.name === "before" ? { type: "integer", minimum: p.name === "before" ? 1 : 0 } : { type: "string" } })),
+      responses: { "200": { description: "The answer, as JSON. Null fields are unread, not zero.", content: { "application/json": { schema: e.id === "openapi" ? { type: "object", required: ["openapi", "paths"] } : { type: "object", required: ["data", "meta"], properties: { data: schemaOf[e.id] ?? { type: "object" }, meta: { $ref: "#/components/schemas/Meta" } } } } } }, "400": { $ref: "#/components/responses/Error" }, "404": { $ref: "#/components/responses/Error" }, "405": { $ref: "#/components/responses/Error" }, "502": { $ref: "#/components/responses/Error" } } } };
   }
   return {
     openapi: "3.1.0",
     info: { title: "PERC public API", version: PERC_API_VERSION, description: "Read-only data about PERC's perpetual markets, pools, trades, prices, launched coins and burns on Solana. No key needed. Amounts are exact decimal text with six decimals. Nothing here places an order or moves money." },
     servers: [{ url: `${origin}${PERC_API_BASE}` }],
     paths,
-    components: { responses: { Error: { description: "The request could not be answered.", content: { "application/json": { schema: { type: "object", required: ["error"], properties: { error: { type: "object", required: ["code", "message"], properties: { code: { type: "string" }, message: { type: "string" } } } } } } } } } },
+    components: {
+      schemas: {
+        Amount: amount,
+        Meta: { type: "object", required: ["network", "readAt"], properties: { network: { type: "string" }, readAt: { type: "string", format: "date-time" }, chainRead: { type: "boolean" }, recentRead: { type: "boolean" }, total: { type: "integer", minimum: 0 }, limit: { type: "integer" }, offset: { type: "integer" }, nextBefore: { type: ["integer", "null"] } }, additionalProperties: true },
+        Market: { type: "object", required: ["market", "ticker", "marginCoin", "tradable", "engine", "priceFeed"], properties: { market: { type: "string" }, ticker: { type: "string" }, name: { type: "string" }, launcher: { type: "string" }, marginCoin: { type: "object", properties: { mint: { type: "string" }, name: { type: ["string", "null"] }, decimals: { const: 6 } } }, tradable: { type: "boolean", description: "A verified pool is listed. Not a guarantee of feed freshness or immediate execution." }, engine: { type: ["object", "null"], properties: { price: amount, insurance: amount, openInterestLong: amount, openInterestShort: amount, maxLeverage: { type: ["number", "null"] } } }, priceFeed: { type: ["object", "null"], properties: { state: { enum: ["fresh", "stale", "unread"] }, age: { type: ["number", "null"] }, ageUnit: { enum: ["seconds", "slots"] } } } } },
+        Pool: { type: "object", required: ["market", "currency", "balance", "capital", "lockedMargin", "access", "yield"], properties: { market: { type: "string" }, currency: { type: "object" }, balance: amount, capital: amount, lockedMargin: amount, access: { const: "launcher-only" }, yield: { type: "object", properties: { apy: { type: "null" }, reason: { type: "string" } } } } },
+        Trade: { type: "object", required: ["id", "type", "signature", "marketPrice"], properties: { id: { type: "integer" }, type: { enum: ["order", "liquidation"] }, side: { type: ["string", "null"], enum: ["buy", "sell", null] }, size: amount, marketPrice: amount, signature: { type: "string" }, at: { type: "string", format: "date-time" } } },
+        Price: { type: "object", required: ["id", "price", "at"], properties: { id: { type: "integer" }, price: amount, at: { type: "string", format: "date-time" } } },
+        Coin: { type: "object", required: ["mint", "venue", "pairedWith"], properties: { mint: { type: "string" }, venue: { enum: ["pump.fun", "meteora"] }, pairedWith: { enum: ["SOL", "PERC"] }, confirmedAt: { type: "string", format: "date-time" }, image: { type: "string", format: "uri" }, launchSignature: { type: "string" } } },
+      },
+      responses: { Error: { description: "The request could not be answered.", content: { "application/json": { schema: { type: "object", required: ["error"], properties: { error: { type: "object", required: ["code", "message"], properties: { code: { type: "string" }, message: { type: "string" } } } } } } } } },
+    },
   };
 }

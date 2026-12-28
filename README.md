@@ -17,6 +17,8 @@ This repository holds its client: the rules, account readers and unsigned transa
 | Check a market or a transaction on Solana | [Verification](docs/verification.md) · `src/lib/perc-mainnet.ts` |
 | Build a launch or an order | `src/lib/perp-launch-tx.ts` · `src/lib/perp-trade-tx.ts` |
 | Read accounts and a market's own trades | `src/lib/perp-trade.ts` · `src/lib/perp-activity.ts` |
+| Read public markets, pools and histories | [HTTP API](docs/perc-api.md) · [TypeScript SDK](docs/perc-sdk.md) |
+| Review Phase 2 engineering and limits | [Phase 2](docs/perc-phase-2-engineering.md) · [Security review scope](docs/perc-security-review.md) |
 | Review liquidation and fee-burn rules | `src/lib/perp-keeper.ts` · `src/lib/perp-fees.ts` · `src/lib/perp-burn-tx.ts` |
 | Review the pump.fun fee burn | `src/lib/perc-pump-burn.ts` · `src/lib/perc-pump-burn.server.ts` |
 | Read the governance proofs | [Lean research](docs/research.md) · `programs/perc-governance` |
@@ -31,7 +33,7 @@ The PERC core, oracle adapter and matcher are deployed on Solana mainnet. Market
 - [First market counted in PERC](https://solscan.io/account/3PAK7dqyJwfuVSHXFpEcbyqrGFmAqCGh3J5qpbkgZsF7)
 - [First mainnet liquidation](https://solscan.io/tx/4AyfyT6cyEMJPiMFzS2FSUKfeq182burVuLNKi8nQmY6AtFViUojGoWEzHpE8qLToim7NhQEA2BSavf7NCY489Xp)
 
-The deployed engine is experimental and has not had an independent security review. The completed real-money trading test used 10x; 100x has not been traded with real money, and 500x was withdrawn after a private-chain measurement in which no order filled. Governance is research software, not deployed or connected to trading. Resting orders and scheduled funding are not implemented. No market with the burn fee destination exists on mainnet yet, so nothing has been burned there.
+The deployed engine is experimental and has not had an independent security review. Normal mainnet launch and sizing controls offer up to 20x; 100x is disabled as research-only in the UI, and 500x was withdrawn after a private-chain measurement in which no order filled. Existing engine settings are unchanged. Governance is research software, not deployed or connected to trading. Resting orders and scheduled funding are not implemented. Confirmed fee burns, if any, are reported by the public API; an enabled runner is not evidence of a burn.
 
 ## Mainnet programs
 
@@ -106,7 +108,7 @@ A coin launched from the site on a Meteora curve trades against PERC. Its curve 
 
 Coins launched from the site on pump.fun name `FRSMefEiyVicsqrnh2JMGDf2soivjknXgr9YQQCivaTh` as their creator, so pump.fun pays their creator fees to that wallet. Its runner does three things: collects the fees into the wallet itself, swaps the SOL above a 0.02 SOL reserve for PERC, and burns the PERC.
 
-`perc-pump-burn.ts` holds the rules as pure functions: which step comes next, which swap quote is accepted, and how the wallet's balances may move. `perc-pump-burn.server.ts` is the pass: it builds one transaction, simulates it, and signs only if the simulated balances satisfy `percPumpMoveProblem` and the wallet and its token account keep their owner; the signature is recorded before the send, and nothing new is sent while an earlier send is unsettled. The whole path (launch, trading, collection, purchase, burn, supply check) passed on a private copy of Solana holding pump.fun's program and PERC's pool as mainnet had them. Fees paid after a coin graduates to pump.fun's pool were not part of that run. No coin has been launched on mainnet yet, so nothing has been collected or burned there.
+`perc-pump-burn.ts` holds the rules as pure functions: which step comes next, which swap quote is accepted, and how the wallet's balances may move. `perc-pump-burn.server.ts` is the pass: it builds one transaction, simulates it, and signs only if the simulated balances satisfy `percPumpMoveProblem` and the wallet and its token account keep their owner; the signature is recorded before the send, and nothing new is sent while an earlier send is unsettled. The whole path passed on a private copy of Solana. Coins have since launched on mainnet; current confirmed burns and receipts are available at `/api/public/v1/burns`. This shared wallet's receipts cannot automatically be attributed to a single coin. No new claim, purchase or burn is authorized by this source revision.
 
 ## Verification
 

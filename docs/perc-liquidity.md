@@ -27,3 +27,9 @@ Holders can use **Request liquidity access** on Earn to leave a self-reported wa
 Requests are saved privately in `perc_liquidity_requests`, starting with `status = new`. The owner can use `status` (`new`, `contacted`, `closed`) and `follow_up_notes` to track follow-up in the Cloud table. Visitors cannot read, update or delete requests. An identical retry uses the same request ID and does not insert twice.
 
 The server attempts one owner email after saving, using the request ID as its notification idempotency key. A failed email never discards a saved request. Requests do not grant liquidity access, change launcher-only pool ownership or move funds.
+
+## Access timing and withdrawal limits
+
+There is no promised access-review time, published queue position or automatic acceptance. Requests take no deposit, so they have no withdrawal queue. Existing pool owners can withdraw only free collateral accepted by the engine's settlement and margin checks; locked exposure, losses and stale prices can limit withdrawals. No future public-share or shared-vault withdrawal timetable is offered.
+
+The [Transparency dashboard](/analytics) shows pool capital, locked margin and counterparty inventory. These are readings, not a promise that an amount can be withdrawn.

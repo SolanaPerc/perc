@@ -40,6 +40,10 @@ export function percSortMarkets<M extends { market: string; symbol: string; coin
   });
 }
 export type PercFindCoin = { mint: string; name: string; symbol: string; venue: "pump" | "meteora" };
+/** Stable discovery ordering from verified launch timestamps, never guessed market value. */
+export function percSortCoins<C extends PercFindCoin & { confirmedAt: string }>(coins: readonly C[], sort: "newest" | "oldest" | "symbol"): C[] {
+  return [...coins].sort((a, b) => sort === "symbol" ? a.symbol.localeCompare(b.symbol) || a.mint.localeCompare(b.mint) : (sort === "newest" ? b.confirmedAt.localeCompare(a.confirmedAt) : a.confirmedAt.localeCompare(b.confirmedAt)) || a.mint.localeCompare(b.mint));
+}
 /** Coins matching the typed text (ticker with or without $, name, or the exact address) and the venue. */
 export function percFindCoins<C extends PercFindCoin>(coins: readonly C[], f: { text?: string; venue?: "pump" | "meteora" | null }): C[] {
   const q = (f.text ?? "").trim().toLowerCase().replace(/^\$/, "");
