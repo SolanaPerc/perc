@@ -9,7 +9,8 @@
 import { PERC_BURN_COIN } from "./perp-fees";
 
 /** The one curve offered: values are counted in PERC. One billion coins, all of them on the curve. */
-export const PERC_METEORA = { quote: PERC_BURN_COIN, quoteSymbol: "PERC", quoteDecimals: 6, start: 10_000_000, graduation: 150_000_000, fee: 1, locked: 100, guard: 5 } as const;
+/** The launcher's first buy sits inside the coin's own creation and pays the normal fee; every later buy in the first seconds pays the guard's high fee (measured on the private chain: without this the first buy lost 99% to the fee). */
+export const PERC_METEORA = { quote: PERC_BURN_COIN, quoteSymbol: "PERC", quoteDecimals: 6, start: 10_000_000, graduation: 150_000_000, fee: 1, locked: 100, guard: 5, minFeeFirstBuy: 1 } as const;
 /** PERC units of buying that graduate the curve, as Meteora's own arithmetic gives for `PERC_METEORA` (checked in the tests). */
 export const PERC_METEORA_THRESHOLD = 30_781_964_423_650n;
 export const PERC_METEORA_SUPPLY = 1_000_000_000;

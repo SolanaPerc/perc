@@ -16,8 +16,13 @@ Notable changes to the public client. Dates are UTC.
 - Coin markets: prices read from a pump.fun curve or a listed Orca pool (`perc-meme.ts`).
 - Coins launched on Meteora pay their fees to the coin's own wallet, burned or used as margin (`perc-meteora.ts`, `perc-fuel.ts`).
 - Every coin launch includes the launcher's first buy, limited by `percFirstBuyProblem`.
+- Coin launches paid from a one-time address instead of a wallet, on pump.fun and Meteora: the order's steps, what its key may sign and what the first-buy swap may cost (`perc-walletless.ts`). The pump.fun flow ran on mainnet on 2026-12-28.
+- Search for markets and coins, price-feed status and a position's entry and profit from the wallet's own confirmed orders (`perc-discover.ts`).
+- Orders can be sized by the amount put behind them and a chosen leverage (`percSizeFor`, `percLeverageChoices`).
 
 ### Changed
+- The first buy inside a Meteora coin's creation pays the coin's normal fee instead of the opening anti-sniper fee.
+- A hand-over from a one-time address asks the chain for its exact fee, so the address ends empty; a refund before the coin exists no longer fails.
 - 500x is no longer an offered leverage: measured on a private chain with the mainnet programs, no order fills on a 500x market.
 - Pool verification checks the market's fee recipient against the listed destination (`percPoolProblem`).
 

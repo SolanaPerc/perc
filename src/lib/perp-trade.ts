@@ -141,6 +141,15 @@ export const percMarginFor = (qty: bigint, price: bigint, imBps: bigint, minMarg
   const need = (((qty * price + UNIT - 1n) / UNIT) * imBps + 9_999n) / 10_000n;
   return need > minMargin ? need : minMargin;
 };
+/** The order size that `margin` buys at `leverage` and this price: margin times leverage, divided by the price, rounded down. */
+export function percSizeFor(margin: bigint, leverage: number, price: bigint): bigint {
+  return margin <= 0n || price <= 0n || !Number.isInteger(leverage) || leverage < 1 ? 0n : (margin * BigInt(leverage) * UNIT) / price;
+}
+/** The leverages a trader can pick on a market: whole steps up to the market's own most. */
+export function percLeverageChoices(max: number): number[] {
+  const top = Math.max(1, Math.floor(max));
+  return [...new Set([1, 2, 3, 4, 5, 10, 15, 20, 25, 50, top].filter((n) => n <= top))].sort((a, b) => a - b);
+}
 /** Why an order cannot be sent, or null. The engine has the last word; this only catches what is certain to fail. */
 export function percOrderProblem(o: { qty: bigint; reduces: boolean; price: bigint; free: bigint; imBps: bigint; minMargin: bigint; maxFillQty: bigint }): string | null {
   if (o.qty <= 0n) return "Enter a size above zero.";
