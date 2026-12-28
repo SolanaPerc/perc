@@ -57,7 +57,7 @@ export const PERC_THEOREMS = [
 
 /** Further things that ran with real money on mainnet on 28 Dec 2026, each a confirmed transaction. */
 export const PERC_MORE_RECEIPTS = [
-  { label: "Market counted in PERC launched", note: "SOL-PERP, 10x, 10,000 PERC pool", sig: "5313m3ujjtjEVcdHwmRZZmzCSixpEuoatbK9KKBC5KVF1XwX1FN1StbGFyzduSwsBY6DhtndwyXX2aYgDZ76zUUX" },
+  { label: "Market counted in PERC launched", note: "SOL / PERC, 10x, 10,000 PERC pool", sig: "5313m3ujjtjEVcdHwmRZZmzCSixpEuoatbK9KKBC5KVF1XwX1FN1StbGFyzduSwsBY6DhtndwyXX2aYgDZ76zUUX" },
   { label: "Long opened in PERC", note: "1,000 PERC deposited, about 2x", sig: "2C7bejdDYhLvRCu1TS1THz4BKgDws8xGUHg5E1JHkKLGhgYxP3zCf1ZWtjgGqGiq89W3fqAC8s3QeatTxqB1WjDa" },
   { label: "Closed and withdrawn in PERC", note: "993.14 PERC back after fees and spread", sig: "5fciUY58SGgj3QEgHP5DGaJZf8sCPyFZvAf9B745jo6f7iPMgZ48Zd1GFexs2PGyG7P4ipLcNbjeX1zrfs3XTDjb" },
   { label: "Coin launched without a wallet, pump.fun", note: "paid to a one-time address", sig: "3tcnMedRWx5wFNCSv9WC4CcSnSBtxbbzYxsdq7kzzfGohV5wsLa8xY9S2dyTJzaTpwZQGSvL6tpEnAs9ABcKRePT" },
@@ -136,7 +136,7 @@ export const PERC_PROOF_REGISTRY: PercProofEntry[] = [
     limits: "A statement about share and allocation arithmetic only. The vault and Fair Launch programs are not deployed, so nothing on Solana runs these rules yet.",
     reproduce: "cd programs/perc-vault && lake build --wfail (Lean 4.36.0, no dependencies)", theorem: { name: t.name, file: `programs/perc-vault/PercVault/${t.file}` },
   })),
-  receipt("mainnet-launch", "Market launched", "SOL-PERP at 10x with a 100 USDC pool", PERC_FIRST_MARKET.launch),
+  receipt("mainnet-launch", "Market launched", "SOL / USDC at 10x with a 100 USDC pool", PERC_FIRST_MARKET.launch),
   receipt("mainnet-long", "Long opened and closed", "2 USDC of margin", PERC_FIRST_MARKET.long),
   receipt("mainnet-short", "Short opened and closed", "on the same account", PERC_FIRST_MARKET.short),
   receipt("mainnet-withdraw", "Margin withdrawn", "back to the trader's wallet", PERC_FIRST_MARKET.withdraw),

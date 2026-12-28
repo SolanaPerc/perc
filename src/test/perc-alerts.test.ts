@@ -8,7 +8,7 @@ const r = (over: Partial<PercAlertReading>): PercAlertReading => ({ mark: 90n * 
 describe("alerts", () => {
   it("a price alert fires at or past its level and not before", () => {
     expect(percAlertDue(a({}), r({ mark: 99n * U }), fmt)).toBeNull();
-    expect(percAlertDue(a({}), r({ mark: 100n * U }), fmt)).toBe("SOL-PERP is at $100, at or above your $100 alert.");
+    expect(percAlertDue(a({}), r({ mark: 100n * U }), fmt)).toBe("SOL perp is at $100, at or above your $100 alert.");
     expect(percAlertDue(a({ kind: "below", price: (80n * U).toString() }), r({ mark: 79n * U }), fmt)).toMatch(/at or below your \$80/);
     expect(percAlertDue(a({ kind: "below", price: (80n * U).toString() }), r({ mark: 81n * U }), fmt)).toBeNull();
   });

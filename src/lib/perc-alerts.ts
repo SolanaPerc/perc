@@ -1,3 +1,4 @@
+import { percMarketName } from "@/lib/perp-network";
 /**
  * Alerts. Pure. An alert is a rule kept on the visitor's device and checked by the page against numbers it reads
  * from Solana while a PERC tab is open; nothing is sent to a server and no alert reaches a closed browser. Each
@@ -11,18 +12,19 @@ export type PercAlert = { id: string; market: string; symbol: string; kind: Perc
 export type PercAlertReading = { mark: bigint | null; feedAge: number | null; feedLimit: number; liquidation: bigint | null; long: boolean | null };
 
 /** The message when an armed alert's condition holds on this reading, else null. */
-export function percAlertDue(a: PercAlert, r: PercAlertReading, fmt: (price: bigint) => string): string | null {
+export function percAlertDue(a: PercAlert, r: PercAlertReading, fmt: (price: bigint) => string, coin?: string | null): string | null {
+  const name = percMarketName(a.symbol, coin);
   if (!a.armed) return null;
   if (a.kind === "above" || a.kind === "below") {
     if (r.mark === null || r.mark <= 0n || !a.price || !/^\d+$/.test(a.price)) return null;
     const level = BigInt(a.price);
-    if (a.kind === "above" ? r.mark >= level : r.mark <= level) return `${a.symbol}-PERP is at $${fmt(r.mark)}, ${a.kind === "above" ? "at or above" : "at or below"} your $${fmt(level)} alert.`;
+    if (a.kind === "above" ? r.mark >= level : r.mark <= level) return `${name} is at $${fmt(r.mark)}, ${a.kind === "above" ? "at or above" : "at or below"} your $${fmt(level)} alert.`;
     return null;
   }
-  if (a.kind === "feed_stale") return r.feedAge !== null && r.feedAge > r.feedLimit ? `The ${a.symbol} price feed is stale, so ${a.symbol}-PERP takes no orders until it updates.` : null;
+  if (a.kind === "feed_stale") return r.feedAge !== null && r.feedAge > r.feedLimit ? `The ${a.symbol} price feed is stale, so ${name} takes no orders until it updates.` : null;
   if (r.mark === null || r.mark <= 0n || r.liquidation === null || r.long === null || a.percent === null) return null;
   const gap = r.long ? r.mark - r.liquidation : r.liquidation - r.mark, bps = gap <= 0n ? 0n : (gap * 10_000n) / r.mark;
-  return bps <= BigInt(Math.round(a.percent * 100)) ? `Your ${a.symbol}-PERP ${r.long ? "long" : "short"} is ${(Number(bps) / 100).toFixed(2)}% from its estimated liquidation price of $${fmt(r.liquidation)}.` : null;
+  return bps <= BigInt(Math.round(a.percent * 100)) ? `Your ${name} ${r.long ? "long" : "short"} is ${(Number(bps) / 100).toFixed(2)}% from its estimated liquidation price of $${fmt(r.liquidation)}.` : null;
 }
 /** Why an alert cannot be added, or null. */
 export function percAlertProblem(a: { kind: PercAlertKind; price: bigint | null; percent: number | null }, count: number): string | null {

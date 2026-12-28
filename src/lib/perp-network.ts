@@ -44,6 +44,14 @@ export const PERC_MARGINS: readonly PercMargin[] = [
 ];
 export const percMargin = (coin: string): PercMargin | null => PERC_MARGINS.find((m) => m.coin === coin) ?? null;
 export const percMarginName = (coin: string): string => percMargin(coin)?.name ?? "coins";
+/**
+ * A market's name on the site: the coin it follows, then the coin it is counted in ("SOL / PERC").
+ * `coin` is a margin coin's address or its name; without one the market is only a reference ("SOL perp").
+ */
+export const percMarketName = (symbol: string, coin?: string | null): string => {
+  const paid = coin ? percMargin(coin)?.name ?? PERC_MARGINS.find((m) => m.name === coin)?.name ?? null : null;
+  return paid ? `${symbol} / ${paid}` : `${symbol} perp`;
+};
 
 /** A page on a public explorer for an address or a transaction on the chosen network. */
 export const percExplorer = (net: PercNetId, address: string, kind: "address" | "tx" = "address") =>
