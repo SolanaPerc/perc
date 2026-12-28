@@ -65,7 +65,7 @@ scripts/build-onchain.sh /tmp/perc-gov   # about 20 minutes the first time: fetc
                                          # builds the rules, the program and the compiler, compiles every entry of
                                          # onchain/programs.json with --certify, and compares size and SHA-256
 cd runner
-PERC_SO=/tmp/perc-gov/out/perc_governance.so PERC_CORE_SO=/tmp/perc-gov/out/perc_governance_core.so cargo test --locked
+PERC_SO=/tmp/perc-gov/out/perc_governance.so PERC_CORE_SO=/tmp/perc-gov/out/perc_governance_core.so PERC_POOLS_SO=/tmp/perc-gov/out/perc_governance_pools.so cargo test --locked
 
 scripts/build-engine-fixtures.sh /tmp/perc-eng   # optional, about 15 minutes: rebuilds the two engine programs
 ```
@@ -132,27 +132,32 @@ What this does **not** give yet:
   per slot). If the key posts another number, or nothing, there is no reading.
 - The vault is lamports of the pair account. Core's collateral is a token.
 
-## A pool for each side (28 Dec 2026, rules only, not in any program)
+## A pool for each side (28 Dec 2026, rules and a third program, not deployed)
 
-The fills above let two signers name a price for nothing. The replacement is written and proved as rules; no program
-computes it yet and nothing on Solana changed.
+The fills above let two signers name a price for nothing. The replacement is written and proved as rules, and a third
+compiled program, `PercChain.Pools.dispatch`, runs it in LiteSVM. It is not deployed and nothing on Solana changed.
 
 | File | What it holds |
 |---|---|
 | `PercGov/Pool.lean` | one pool per side holding that side's claims on the governed coin and on money; the price is `quote / base` of what it holds. Proved: a trade never empties the pool and never lowers `base * quote` (`out_lt`, `k_buy`, `k_sell`); whatever happens inside a slot leaves that slot's reading unchanged, so money that comes and goes in one slot moves nothing (`step_keeps_reading`, `flash_moves_nothing`), and a new slot reads the price left standing before it (`reading_is_last_close`); while the proposal is open nothing accepted lowers depth or shares and removing is refused (`locked_while_open`, `remove_refused_while_open`, `depth_kept`); shares are charged rounded up and paid rounded down (`add_fair`, `remove_fair`, `last_out_takes_all`); a price that is read needs `quote² ≥ P * k / 10⁶` in the pool (`price_needs_money`); one observation moves the counted price by one step (`one_observation_one_step`) |
 | `PercGov/PoolMarket.lean` | the pools as accounts 0 and 1 of two `Conditional.Pair` vaults (coin and money). Proved: a trade keeps both vaults good, takes nothing out of them and changes the pool exactly by `Pool.lean`'s arithmetic (`buy_is_pool_math`, `sell_is_pool_math`); the other side is untouched (`buy_leaves_other_side`); the decision moves no money (`settle_good`); a pool's owner is paid only after the decision, only from the side that happened, never more than the pool's claim, and exactly that amount leaves the vault (`pay_good`, `no_pay_while_open`) |
 | `PercGov/PoolExample.lean` | the attacks on numbers, checked by the kernel: a one-slot push that quadruples the price and reads as nothing, a push left across a slot counted one step at a time, a refused removal |
+| `onchain/PercChain/Pools.lean`, `PoolsProgram.lean` | the program: a `Book` record (304 bytes) with two classic SPL token vaults that only the program's address for that book can move, the two pools and the price each had before the current slot; a `Stake` record (104 bytes) with one owner's four claims. Twelve handlers (list in `PoolsProgram.lean`). Compiled with `--certify`: 32,752 bytes, lowering, optimisation and refinement certified, read-bounds NOT certified |
+| `runner/tests/pools.rs` | eight stories on the compiled bytes with the real SPL Token program: the old named-price fill is refused as an unknown instruction; two wallets of one person leave the reading where it was; five times the pool's money pushed in and taken out inside one transaction moves no reading and comes back short by rounding; a push left across a slot is counted one step per reading; liquidity cannot leave before the decision and only its owner takes it after; a passing proposal pays every claim and empties both vaults; vaults the program does not control are refused; and a push on the side that turns out void is refunded |
 | `scripts/PoolCost.lean` | what a push costs on the pool's own arithmetic; the table in `docs/perc-governance-pools.md` is its output |
 
 What these rules do **not** give, stated in full in `docs/perc-governance-pools.md`:
 
-- No program. No handler, no 64-bit version of the arithmetic, no run in LiteSVM. These are theorems about Lean
-  functions on natural numbers.
+- No proofs about accounts for the new handlers, and no theorem that the program computes the rules. The theorems
+  are about Lean functions on natural numbers; the program divides with the toolkit's 128-bit `mulDiv64`. The
+  stories in `runner/tests/pools.rs` are runs, not proofs.
+- The program is smaller than the rules: liquidity comes in once, from whoever opens the proposal, with no shares;
+  and no minimum depth is enforced because the number is not chosen.
 - No proof that pushing a price loses money. A push on the side that ends up void is returned to the pusher at
   settlement (`Conditional.other_side_is_void`); so is the money of whoever traded against it.
 - Resistance to borrowed money is per slot. Money that stays for longer than a slot is read.
 - Depth has to come from somebody. A shallow pool is cheap to move; the rules only keep the depth that was put in.
-- No independent review. The owner's rule: none of this goes to mainnet before one.
+- No independent review has been made. Not deployed; a mainnet upgrade needs the owner's word.
 
 ## What is NOT here yet
 

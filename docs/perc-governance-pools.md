@@ -1,8 +1,8 @@
 # Governance pricing: a pool for each side
 
-Status, 28 Dec 2026: **rules and proofs only.** No program computes these rules, nothing was deployed or upgraded,
-governance on PERC stays closed, and the upgrade key of the governance program stays where it is. Nothing here has
-been independently reviewed. The owner's rule is that no mainnet upgrade happens before such a review.
+Status, 28 Dec 2026: **rules, proofs and a compiled program run on a private chain. Not deployed.** Nothing on
+Solana was deployed or upgraded, governance on PERC stays closed, and the upgrade key of the governance program stays
+where it is. Nothing here has been independently reviewed. A mainnet upgrade needs the owner's word.
 
 ## The problem
 
@@ -92,12 +92,38 @@ for many slots is read, one step per observation.
 
 **Depth has to be supplied.** The rules keep depth from leaving; they do not create it.
 
+## The program and its private-chain run
+
+`programs/perc-governance/onchain/PercChain/Pools.lean` is the program, compiled as a third entry point
+(`PercChain.Pools.dispatch`, 32,752 bytes, recorded in `onchain/programs.json`). The compiler certified lowering,
+optimisation and refinement; it did **not** certify read bounds. A proposal's coin and money sit in two classic SPL
+token accounts that only the program's own address for that proposal can move.
+
+`programs/perc-governance/runner/tests/pools.rs` runs the compiled bytes in LiteSVM with the real SPL Token program.
+Eight stories pass:
+
+| Story | Result |
+|---|---|
+| The old fill with a named price | refused: the instruction does not exist |
+| Two wallets of one person, one buys and the other sells it back | the pool holds what it held; the next reading is where it started; the pair is out by rounding |
+| Five times the pool's money in and out inside one transaction, with a reading taken in the middle | the reading does not move; the money comes back short by rounding |
+| A push left standing across a slot | read, one step per reading |
+| Liquidity before the decision | cannot be taken out; after it, only by its owner |
+| A proposal that passes | every claim paid, both vaults end empty |
+| Vaults somebody else can move, a vault that is not empty, Token-2022 | refused |
+| A push on the side that turns out void | decides the vote and is refunded in full |
+
+The last story is the limit described above, run for real: with nobody on the other side, the pusher got every coin
+back.
+
+The handlers have no proofs about accounts, and it is not proved that the program computes the rules; the stories
+are runs.
+
 ## Not built
 
-- Program handlers, the 64-bit version of the pool arithmetic with its no-wrap proofs, and a run in LiteSVM with a
-  two-wallet attacker and a one-slot borrowed push.
-- A vault for the governed coin. The deployed program's vault is lamports only; a coin vault needs token transfers.
+- Shares for several liquidity owners and a minimum depth: in the rules, not in the program.
+- A defence for the push on the void side.
+- A page to propose, trade and settle.
 - Fees to pool owners. None are taken in this model, so `coin * money` grows by rounding only.
 - The numbers: pass margin, minimum depth, step, period. They are the economic security of the whole thing and
   belong to the review.
-- An independent review.

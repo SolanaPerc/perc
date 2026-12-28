@@ -76,4 +76,5 @@ jobs:
         env:
           PERC_SO: ${{ runner.temp }}/perc-gov/out/perc_governance.so
           PERC_CORE_SO: ${{ runner.temp }}/perc-gov/out/perc_governance_core.so
+          PERC_POOLS_SO: ${{ runner.temp }}/perc-gov/out/perc_governance_pools.so
         run: cargo test --locked
