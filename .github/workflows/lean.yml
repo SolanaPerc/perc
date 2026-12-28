@@ -50,3 +50,30 @@ jobs:
       - name: Build with warnings as errors
         working-directory: programs/perc-governance/onchain
         run: lake build --wfail
+
+  bytes:
+    name: Compiled program in LiteSVM
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/perc-gov/lean-svm
+          key: lean-svm-tool-${{ hashFiles('programs/perc-governance/scripts/build-onchain.sh', 'programs/perc-governance/onchain/lean-toolchain') }}
+      - name: Compile every entry with --certify and compare with programs.json
+        run: programs/perc-governance/scripts/build-onchain.sh "$RUNNER_TEMP/perc-gov"
+      - name: The engine fixtures are the recorded bytes
+        working-directory: programs/perc-governance/runner/fixtures/engine
+        run: sha256sum -c SHA256SUMS
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run the compiled programs in LiteSVM
+        working-directory: programs/perc-governance/runner
+        env:
+          PERC_SO: ${{ runner.temp }}/perc-gov/out/perc_governance.so
+          PERC_CORE_SO: ${{ runner.temp }}/perc-gov/out/perc_governance_core.so
+        run: cargo test --locked

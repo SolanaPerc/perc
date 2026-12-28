@@ -55,3 +55,11 @@ open PercGov
 #print axioms Connected.decided_then_paid
 #print axioms admits_spec
 #print axioms observeMarkets_rep
+#print axioms mark64_spec
+#print axioms mark64_le_cap
+#print axioms mark64_pos
+#print axioms split64_spec
+#print axioms merge64_spec
+#print axioms move64_spec
+#print axioms outcome64_spec
+#print axioms payout64_spec

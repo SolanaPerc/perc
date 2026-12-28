@@ -83,10 +83,20 @@ Install Lean through elan. The package pins Lean 4.36.0.
 ```sh
 cd programs/perc-governance
 lake build --wfail            # the rules and their proofs, no dependencies
-cd onchain && lake build --wfail   # the program on lean-svm, at the commit percolator-lean pins
+cd onchain && lake build --wfail   # the program on lean-svm, at the revision onchain/lakefile.toml pins (dea58dfc); the deployed engine pins a different one (d3694c16)
 ```
 
-Both builds run in CI on every change (`.github/workflows/lean.yml`).
+Compile the governance program to Solana bytes and run it, about 20 minutes the first time:
+
+```sh
+programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov        # compiles every entry of onchain/programs.json with --certify and compares size and SHA-256
+cd programs/perc-governance/runner
+PERC_SO=/tmp/perc-gov/out/perc_governance.so PERC_CORE_SO=/tmp/perc-gov/out/perc_governance_core.so cargo test
+```
+
+The runner is LiteSVM, a local virtual machine: nothing is sent to a network. Its tests load two programs of the upstream engine unchanged (`runner/fixtures/engine`, with their fingerprints and the script that rebuilds them). The governance program is not deployed anywhere.
+
+All of this runs in CI on every change (`.github/workflows/lean.yml`).
 
 `PercGov` includes TWAP observations, proposal decisions, conditional-market settlement and machine-word refinements. These proofs do not establish deployment safety or audit the full trading system.
 

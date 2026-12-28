@@ -14,8 +14,8 @@ This replaces the earlier 456-byte view, which was pinned to a later upstream re
 PERC runs. `src/test/perc-governance-layout.test.ts` fails if the offsets here and the offsets in the vendored client
 ever disagree.
 
-The dispatch still uses the PGMK stand-in until binding creation, authenticated byte-level admission and conditional
-price economics are joined; see `ObserveCore.lean`.
+`Core.lean` reads this record in the compiled program `PercChain.Core.dispatch` (`CoreProgram.lean`). The older
+program `PercChain.dispatch` (`Program.lean`) still reads the PGMK stand-in and is kept for its own tests only.
 -/
 namespace PercChain
 open LeanSVM LeanSVM.Verify
@@ -70,9 +70,11 @@ abbrev PAIR_MAGIC : UInt32 := 0x52504750 -- "PGPR"
 /-- The magic of a market account of the deployed Core, the same value the vendored client checks. -/
 abbrev CORE_MARKET_MAGIC : UInt32 := 0x50544B4D -- "MKTP"
 
-/-- The record of one conditional pair (`216` bytes). It belongs to the pair program, the realm's `marketProgram`,
-which holds the vault and is the price key of both markets. It says which two Lean Percolator markets are the two
-sides of which proposal. -/
+/-- The record of one conditional pair (`256` bytes), an account of this program. It is written once, in the same
+instruction that opens its proposal, so a proposal has exactly one pair. It names the two Lean Percolator markets of
+the proposal, their program, their exchange and their price key; it counts the money in its vault; and it keeps one
+mark for each side, which only fills on that side move (`PercGov.mark64`). `base` is what the account held before
+any money came in: the vault is the lamports above it. -/
 svm_struct Pair where
   magic       : u32    @ 0
   outcome     : u8     @ 4
@@ -84,12 +86,28 @@ svm_struct Pair where
   failMarket  : pubkey @ 168
   maxAge      : u64    @ 200
   vault       : u64    @ 208
+  passMark    : u64    @ 216
+  failMark    : u64    @ 224
+  minSize     : u64    @ 232
+  base        : u64    @ 240
+  step        : u64    @ 248
+
+abbrev POSITION_MAGIC : UInt32 := 0x53504750 -- "PGPS"
+
+/-- What one owner holds in one pair (`88` bytes): a claim on the pass side and a claim on the fail side. -/
+svm_struct Position where
+  magic : u32    @ 0
+  pair  : pubkey @ 8
+  owner : pubkey @ 40
+  pass  : u64    @ 72
+  fail  : u64    @ 80
 
 /-- The words of a market that the joined reading of `PercGov/ConnectedMachine.lean` takes. -/
 def PercolatorMarket.words (m : PercolatorMarket) : PercGov.Mark64 :=
   { magic := m.magic, status := m.status, mark := m.markPrice, slot := m.lastOracleSlot, maxStaleness := m.maxStaleness }
 
-example : Pair.size = 216 := by decide
+example : Pair.size = 256 := by decide
+example : Position.size = 88 := by decide
 example : CORE_MARKET_MAGIC.toNat = 0x50544B4D := by decide
 
 end PercChain

@@ -39,10 +39,16 @@ market record it reads is pinned to the deployed engine's 464-byte layout instea
 | `onchain/PercChain/DecideProofs.lean` | the proofs of those six |
 | `onchain/PercChain/HistoryAudit.lean` | what holds over any sequence of transactions of this and of other programs, the page to read: every successful call is one of the four; a realm's rule never changes; a written decision is final; a proposal keeps its two markets |
 | `onchain/PercChain/HistoryProofs.lean` | the proofs of those four |
-| `onchain/PercChain/Program.lean` | the table of handlers: ops 0, 3, 4 and 5 |
-| `runner/tests/life.rs` | the compiled program in LiteSVM: a proposal that passes, one that fails without readings, one wild price, markets that are refused |
+| `onchain/PercChain/Program.lean` | the older program, `PercChain.dispatch`: ops 0, 3, 4 and 5, on 48-byte stand-in market accounts. Kept for its own tests |
+| `onchain/PercChain/Core.lean` | the handlers that read real Lean Percolator markets and run the pair: open a proposal with its pair (3), read the two markets (4), an account (7), money in (8), money out (9), a fill (10), settle (11), payout (12), veto (13). Written directly against the accounts; **no promises and no proofs about accounts** |
+| `onchain/PercChain/CoreProgram.lean` | the second program, `PercChain.Core.dispatch`: those nine handlers with ops 0 and 5 of the older program |
+| `runner/tests/life.rs` | the older program in LiteSVM: a proposal that passes, one that fails without readings, one wild price, markets that are refused |
+| `runner/tests/core.rs` | the second program in LiteSVM beside the engine's own Core: a reading of two engine markets, what is refused, a pair from money in to payout when the proposal passes and when it fails, the two sides priced apart |
+| `runner/tests/incentives.rs` | the second program in front of the engine's own Incentives: a passed decision is applied, an open or failed one is refused, a veto cancels the pending change |
+| `runner/fixtures/engine/` | percolator-lean's Core and Incentives at `a0f07682`, unchanged, with their fingerprints. Not PERC's code |
+| `scripts/build-onchain.sh`, `scripts/build-engine-fixtures.sh` | rebuild PERC's two programs, and the two engine programs, from source |
 | `onchain/PercChain/Proofs.lean` | op 5: the handler stays inside its accounts (the toolkit's `Safe` and `Bounded`), and what it computes is the 64-bit rule `finalize` |
-| `onchain/programs.json` | size and SHA-256 of the compiled program, as `lean-svm build --certify` produced it |
+| `onchain/programs.json` | size and SHA-256 of each compiled program, as `lean-svm build --certify` produced it |
 
 The 64-bit form caps prices, the length of a decision period and the step at 2^24, and the margin at 100%, so that
 no sum or product can wrap. Both markets are read in the same slot.
@@ -53,21 +59,26 @@ no sum or product can wrap. Both markets are read in the same slot.
 lake build --wfail
 lake env lean scripts/AxiomAudit.lean   # only propext, Quot.sound, Classical.choice
 
-cd onchain
-lake build                               # fetches lean-svm at the pinned commit; about 20 minutes the first time
-lake build lean-svm:lean-svm
-lake env .lake/packages/lean-svm/.lake/build/bin/lean-svm build PercChain.Program PercChain.dispatch \
-  -o build/perc_governance.so --certify
-sha256sum build/perc_governance.so       # compare with programs.json
+scripts/build-onchain.sh /tmp/perc-gov   # about 20 minutes the first time: fetches lean-svm at the pinned commit,
+                                         # builds the rules, the program and the compiler, compiles every entry of
+                                         # onchain/programs.json with --certify, and compares size and SHA-256
+cd runner
+PERC_SO=/tmp/perc-gov/out/perc_governance.so PERC_CORE_SO=/tmp/perc-gov/out/perc_governance_core.so cargo test --locked
 
-cd ../runner && cargo test               # runs build/perc_governance.so in LiteSVM
+scripts/build-engine-fixtures.sh /tmp/perc-eng   # optional, about 15 minutes: rebuilds the two engine programs
 ```
 
-Reproduced 28 Dec 2026: that recipe produced `build/perc_governance.so` at 13,312 bytes with SHA-256
-`3ca15c2a2155d8e30ce5e699079460bdc5edb376e9006f0afc22228110ab57d3` — the fingerprint `programs.json` records —
-and `cargo test` ran those bytes in LiteSVM with all four stories passing. The compiled entry point is
-`PercChain.dispatch`, whose table imports `OpenRealm`, `Propose`, `Observe` and `Finalize` only: the pinned
-`PercolatorReader` is not reachable from it, so the bytes that run still read the stand-in `PGMK` market.
+| Compiled file | Bytes | SHA-256 | First built |
+|---|---:|---|---|
+| `perc_governance.so` (`PercChain.dispatch`, the older program) | 13,312 | `3ca15c2a2155d8e30ce5e699079460bdc5edb376e9006f0afc22228110ab57d3` | 27 Dec 2026 |
+| `perc_governance_core.so` (`PercChain.Core.dispatch`) | 20,472 | `1886a46d6e7825e5ba1593045f69a2c614c8c903f3211066dd35c74397c4191c` | 28 Dec 2026 |
+
+Reproduced 28 Dec 2026 from a clean copy of the exported source: the script produced both files with these
+fingerprints, and `cargo test` ran them in LiteSVM with all 11 stories passing (4 of the older program, 5 beside
+the engine's Core, 2 in front of the engine's Incentives). For both files the compiler certified translation,
+lowering, optimisation and refinement, and gave **no certificate** for read-bounds.
+
+LiteSVM is a virtual machine on one computer. Neither program was ever run on a validator or a network.
 
 ## Chosen market integration (27 Dec 2026)
 
@@ -80,13 +91,15 @@ cover success, expiry, future timestamps, zero/oversized marks, wrong keys/owner
 wrong length, and the market's own shorter freshness limit.
 `onchain/PercChain/PercolatorReader.lean` implements a typed view of the deployed engine's 464-byte `MKTP` Core record;
 Lean checks its field offsets against the inspected upstream layout, and `src/test/perc-governance-layout.test.ts`
-binds them to the vendored engine client. This is a **candidate reader**, not a handler
-installed in the compiled dispatch. Keys in its numeric model must eventually be supplied by authenticated
-account comparisons, never by the instruction caller. No new compiled artifact is claimed.
+binds them to the vendored engine client. Since 28 Dec 2026 the second compiled program reads this record
+(`Core.lean`, op 4). The keys are compared as whole keys against the proposal's pair record, which the program
+itself wrote; none comes from the instruction's caller.
 
 Important: Core's `markPrice` is an **oracle mark in E6**, not its last execution price. Creating two Core
-markets alone does not give two manipulation-resistant conditional prices. Their oracle/matcher path and
-outcome-dependent collateral/settlement still need implementation and proof. The reader rejects values above
+markets alone does not give two conditional prices at all, manipulation-resistant or not. The program therefore
+counts a Core mark only when it equals the pair's own mark for that side, and only fills on that side move that
+mark (`docs/perc-governance-integration.md`, section 4). A fill's price is named by its two signers and checked
+against nothing, so these marks are **not** manipulation-resistant. The reader rejects values above
 the governance cap instead of saturating both sides; E6 marks above about 16.78 units cannot be admitted
 without a separately proved common normalization. No normalization is silently selected here.
 
@@ -98,40 +111,40 @@ without a separately proved common normalization. No normalization is silently s
 | `PercGov/ConditionalMark.lean` | the mark of a conditional market follows its own fills: only from a minimum size on, one step per fill. Proved: `one_fill_one_step`, `small_fill_ignored`, `dust_moves_nothing`, `mark_stays_positive`, and `moving_costs_volume`: a move of `d` needs `d * minSize / step` of volume |
 | `PercGov/Connected.lean` | the join. A reading counts only when both markets of the pair are admitted by `PercolatorPrice.read` in the same slot, and then the proposal takes exactly the two marks (`reading_exact`, `one_bad_market_refuses`, `two_markets`, `reading_in_range`). The pair takes its outcome only from the decided proposal (`settle_follows_decision`, `open_settles_nothing`, `settled_once`); an unread proposal fails and pays the fail side (`unread_pays_fail_side`); after the decision every account can be paid (`decided_then_paid`) |
 | `PercGov/ConnectedMachine.lean` | the joined reading in 64-bit words, proved to admit exactly what the rules admit (`admits_spec`) and to be the rules' step (`observeMarkets_rep`) |
-| `onchain/PercChain/PercolatorReader.lean` | the `Pair` record (216 bytes) that names a proposal, its two Lean Percolator markets, their program, exchange, price key and age limit |
-| `onchain/PercChain/ObserveCore.lean` | a **candidate** for op 4 that reads the pair record and the two 464-byte Core markets and checks them with `Mark64.admits`. It type-checks as a declared handler. It is **not** in the table of handlers and not in the compiled program |
+| `PercGov/ConditionalMachine.lean` | the pair's arithmetic in 64-bit words, each proved to be the rules' arithmetic without wrapping: the mark after a fill (`mark64_spec`, `mark64_le_cap`, `mark64_pos`), money in and out (`split64_spec`, `merge64_spec`), a settled trade (`move64_spec`), the outcome and the payout (`outcome64_spec`, `payout64_spec`) |
+| `onchain/PercChain/PercolatorReader.lean` | the `Pair` record (256 bytes) that names a proposal, its two Lean Percolator markets, their program, exchange, price key and age limit, counts the vault and keeps one mark per side; and the `Position` record (88 bytes), one owner's two claims |
+| `onchain/PercChain/Core.lean` | the pair on Solana: the handlers of the second program (table above) |
 
 What this does **not** give yet:
 
-- The compiled program (`programs.json`, 13,312 bytes) is unchanged. It still reads the stand-in `PGMK` market format.
-- The pair program does not exist on Solana: nothing creates a `Pair` record, holds a vault, moves tokens or posts a
-  mark to Core. `Conditional.lean` is its rulebook, in natural numbers, without a 64-bit form.
-- `ObserveCore` has no promises (`WhoCan`, `Effect`, `Keeps`) and no proofs, and was never compiled or run.
-- A trade in `Conditional.lean` is a given transfer of claims. That Core's own bookkeeping of a market whose collateral
-  is one side's claim makes exactly such transfers is not proved.
-- `moving_costs_volume` bounds volume, not loss. Trading with oneself costs the fees only. No fee is modelled.
-- Core moves a mark by `maxMoveBps` per update at most and refuses a second update in one slot; that the mark keeper
-  of `ConditionalMark.lean` fits inside those limits is not shown.
+- Proofs about accounts for the nine handlers of `Core.lean`. Only the arithmetic they call is proved. That the
+  records of a pair, taken together, are a `Conditional.Pair` is not proved, so `good_step` is a theorem about the
+  model, not about the program.
+- A price that is found. A fill is a transfer of one side's claims between two accounts that both sign, with the
+  price they name. Nothing checks that price, and no fee is taken.
+- `moving_costs_volume` bounds volume, not loss. Trading with oneself costs nothing here.
+- Trading on Core. The fills are transfers inside the pair; Core's matching, margin and liquidation are not
+  connected. That Core's bookkeeping of a market whose collateral is one side's claim would make exactly such
+  transfers is not proved and not built.
+- The program does not post its mark to Core. A key does, within Core's limits (`maxMoveBps` per update, one update
+  per slot). If the key posts another number, or nothing, there is no reading.
+- The vault is lamports of the pair account. Core's collateral is a token.
 
 ## What is NOT here yet
 
-- The market program. The two markets of a proposal are fixed when it is opened and proved never to change, and
-  each must be an account of the realm's market program that names the proposal and its side. That the price in such
-  an account is a real market price that cannot be set for free is up to that program, and nothing here proves it.
-  In the LiteSVM run the markets are plain accounts of a stand-in program.
-- One statement that at every time every proposal "stands for" a proposal of the rules. Proved are the parts: each
-  op is the rules' step on the records, every successful call is one of the four ops, and over any history the rule,
-  the proposal's content, a written decision and the two markets stay. Not proved: the invariant that pairs every
-  decision record with its proposal and realm and carries `StandsFor` through any history (percolator-lean's `Good`).
+- One statement that at every time every proposal "stands for" a proposal of the rules. Proved for the older
+  program are the parts: each op is the rules' step on the records, every successful call is one of the four ops,
+  and over any history the rule, the proposal's content, a written decision and the two markets stay. None of this
+  is proved for the second program.
 - An example call of each op that succeeds (percolator-lean's `...NV` statements), so that `WhoCan` is shown not to
   be empty.
-- Nobody is paid to send op 4. If nobody sends it, no time is read and the proposal fails. The toolkit's proved
-  handler forms move lamports only when an account is closed, so a reward needs either a close-based design or new
-  proofs about lamports.
-- The program was run in LiteSVM only, never on a validator or a network.
-- Op 3 lets anyone open any number of proposals for the rent of two accounts, as the test module does. No bond, no
-  limit.
-- The two markets themselves as a Solana program. Their rules and the join are proved (section above); the pair program is not written.
-- The compiler's "read-bounds" check gave no certificate, as for most programs of percolator-lean.
+- Nobody is paid to send op 4. If nobody sends it, no time is read and the proposal fails.
+- Both programs were run in LiteSVM only, never on a validator or a network.
+- Op 3 lets anyone open any number of proposals for the rent of the accounts, with the least fill size and the age
+  limit they choose. No bond, no limit.
+- A veto (op 13) is an ordinary proposal decided by its own two markets. Nothing weighs it against the decision it
+  takes back. The engine's own veto needs a larger coin majority than the original had.
+- The compiler's "read-bounds" check gave no certificate for either program.
 - Nothing ties the compiled bytes to the Lean program beyond what `lean-svm --certify` checks (lean-svm#173).
-- The design (margin, step, minimum time, failing on a tie, the caps) is ours. Toly has not reviewed it.
+- The design (margin, step, minimum time, failing on a tie, the caps, the pair, the veto) is ours. Toly has not
+  reviewed it. Nobody outside PERC has.

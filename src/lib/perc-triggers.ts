@@ -60,3 +60,17 @@ export function percTriggerSay(t: PercTrigger, symbol: string, fmt: { qty: (v: b
 export type PercTriggerStatus = "open" | "sending" | "filled" | "cancelled" | "failed" | "expired" | "ended";
 export const PERC_TRIGGER_STATUS_WORDS: Record<PercTriggerStatus, string> = { open: "Waiting", sending: "Being sent", filled: "Filled", cancelled: "Cancelled", failed: "Not filled", expired: "Expired", ended: "Ended" };
 export type PercTriggerRow = { id: string; market: string; symbol: string; kind: PercTriggerKind; long: boolean; qty: string; price: string; status: PercTriggerStatus; createdAt: string; expiresAt: string; signature: string | null; note: string | null; settledAt: string | null };
+
+/**
+ * How a waiting order is kept and sent, for the trade screen and the orders page. Each line restates a rule of the
+ * runner or a constant above; none promises a fill.
+ */
+export const PERC_TRIGGER_FACTS: readonly { title: string; text: string }[] = [
+  { title: "Where it is kept", text: "In PERC’s own records, not on Solana. The engine has no order book, so nothing rests in a market and saving an order moves no money." },
+  { title: "Who sends it", text: "The site’s runner, signing with your PERC account’s key, which the site holds. A connected wallet keeps its own key, so it cannot have waiting orders." },
+  { title: "When it is looked at", text: `Every ${PERC_TRIGGER_EVERY_MINUTES} minutes, against the price feed after its freshness check. The price can pass your level and come back between two looks, and a sent order then needs Solana’s confirmation time. It is not immediate.` },
+  { title: "At what price", text: `A limit is sent with its own price as the worst price. A stop or take-profit accepts a fill up to ${PERC_TRIGGER_EXIT_SLIPPAGE_BPS / 100}% from the market price at that moment, or does not fill.` },
+  { title: "Reducing only", text: "The engine has no reduce-only setting. The site cuts a stop or take-profit to the position it reads from Solana just before sending, and ends the order if that position is gone or on the other side. A limit can open or add to a position." },
+  { title: "When it ends", text: `After ${PERC_TRIGGER_DAYS} days, after ${PERC_TRIGGER_MAX_TRIES} sends that did not fill, when you cancel it, or when it fills. At most ${PERC_TRIGGER_MAX_OPEN} can wait per account.` },
+  { title: "What has been shown", text: "One stop sent by the runner has filled with real money on Solana mainnet. A limit and a take-profit have not, and the delay between a level being reached and the order landing has not been measured." },
+];

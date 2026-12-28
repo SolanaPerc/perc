@@ -19,8 +19,8 @@ marked *hosted*.
 | Fee destination rules and the burn builders | `src/lib/perp-fees.ts`, `src/lib/perp-burn-tx.ts` | Destination is fixed on chain at launch; the burn itself is a site runner. |
 | PERC's own price-account program, so a coin with no oracle can still have a market | `programs/perc-feed` (source, lockfile and build recipe), `src/lib/perc-meme.ts` | Deployed on mainnet at `83RJ…Yh`, no upgrade key. Rebuild it with `cargo-build-sbf 4.3.0 --tools-version v1.57 --arch v3` and compare the fingerprint. The price comes from a key the site holds. |
 | Shared-vault share accounting and Fair Launch allocation arithmetic, with 13 Lean theorems behind it | `src/lib/perc-vault.ts`, `programs/perc-vault` | Rules and theorems only. No program built from them. |
-| Lean governance: a decision-market model, its theorems, and an on-chain Lean program | `programs/perc-governance` | Compiles. Not deployed, not connected to a market. |
-| What connecting that governance to the engine would take: the exact account the engine reads, the two places PERC's output differs from it, and what is missing | `docs/perc-governance-integration.md` | A contract, not a claim. Nothing in it is deployed, and none of it has been run against the engine's own bytes. |
+| Lean governance: a decision-market model, its theorems, and two on-chain Lean programs | `programs/perc-governance` | Both compile to recorded bytes and run in LiteSVM, a local virtual machine. Not deployed. The second reads engine market accounts that the engine's own Core creates in the test; it is connected to no live market. |
+| What PERC's governance program does next to the engine: the accounts it reads, where its two prices come from, what the engine's Incentives does with its decisions, and what is missing | `docs/perc-governance-integration.md` | Local simulation only: LiteSVM with the engine's own Core and Incentives bytes. Nothing in it is deployed or independently reviewed, and the handlers that do it have no proofs about accounts. |
 | The deployment manifest: every program, its fingerprint, its source revision, and which rules the programs enforce versus which only the website applies | `src/lib/perc-deployment.ts`, `docs/perc-deployment.json` | Generated from the same constants the site uses. |
 | The upstream tracker: how far the deployed engine sits behind the engine's repository, and which of those commits touch the deployed files | `src/lib/perc-upstream.ts`, `scripts/perc-upstream/track.ts`, `docs/perc-upstream.md` | Title-based classification; the diff review is in `docs/perc-state.md`. |
 | The stale-price monitor: reads every market account of the core program and says whether its price has fallen into the engine's frozen or held band | `scripts/perc-stale-price/monitor.ts` (writes its reading to `docs/perc-stale-price-monitor.json` when run), `docs/perc-stale-price-migration.md` | Read-only, no keys. Exits non-zero when a market is inside a band. |
@@ -74,7 +74,7 @@ Check them with `sh scripts/verify-programs.sh`, or read `docs/perc-deployment.j
 
 - No independent security or economic review of anything.
 - No proof about compiled execution: the theorems are about models, not about the running bytes.
-- The governance work is not connected to real market accounts.
+- The governance work is not connected to any live market. It reads real engine market accounts only inside a local virtual machine.
 - No Fair Launch escrow program.
 - The deployed engine carries the stale-price defect and cannot be patched in place.
 - The SDK is not published to a package registry.
@@ -88,8 +88,9 @@ Two different counts, and they answer different questions.
 
 | Count | What it covers | How to repeat it |
 | --- | --- | --- |
-| **1,517 tests in 193 files** | the whole site: the client rules, the hosted passes, the pages, the archived projects | `bunx vitest run` in the site's own repository |
-| **311 tests in 37 files** | only what this public repository carries: the client rules, the account readers, the transaction builders, their fixtures | `bun install && bun run test` here |
+| **1,522 tests in 193 files** (28 Dec 2026, 17:00 UTC: 1,521 passed and 1 failed; the failing one, `launch-draft-retry`, tries to start a background run, which an unpublished draft refuses while it is being edited) | the whole site: the client rules, the hosted passes, the pages, the archived projects | `bunx vitest run` in the site's own repository |
+| **316 tests in 37 files** | only what this public repository carries: the client rules, the account readers, the transaction builders, their fixtures | `bun install && bun run test` here |
+| **11 stories in 3 files** | PERC's two compiled governance programs in LiteSVM, a local virtual machine, beside the engine's own Core and Incentives bytes | `cargo test --locked` in `programs/perc-governance/runner`, after `scripts/build-onchain.sh` |
 
 The public number is the one an outsider can reproduce. The larger number includes code that is not published —
 the hosted passes that hold keys, the pages, and the earlier projects the site still serves. Neither number is a

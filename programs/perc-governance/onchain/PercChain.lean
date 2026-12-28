@@ -14,4 +14,5 @@ import PercChain.DecideProofs
 import PercChain.HistoryAudit
 import PercChain.HistoryProofs
 import PercChain.PercolatorReader
-import PercChain.ObserveCore
+import PercChain.Core
+import PercChain.CoreProgram

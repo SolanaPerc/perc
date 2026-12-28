@@ -107,8 +107,22 @@ Upstream issue #405, fixed upstream by `ce7c2e34` (24 Dec 2026), after the revis
 
 - **The governance program's compiled bytes are real and reproducible.** The recipe in `programs/perc-governance/README.md` produced `build/perc_governance.so` at 13,312 bytes with SHA-256 `3ca15c2a2155d8e30ce5e699079460bdc5edb376e9006f0afc22228110ab57d3` — exactly the fingerprint `onchain/programs.json` records. The compiler certified the lowering, the optimisation pass and the refinement (the shipped ELF equals the certified pre-peephole ELF, 0 unverified peephole rewrites); the read-bounds check gave no certificate, as it does for most programs of percolator-lean.
 - **Those bytes ran.** `runner/tests/life.rs` executed them in LiteSVM and all four stories passed: a proposal that passes on its readings, one that fails with none, one wild price that moves the reading one step and still fails, and markets that are refused.
-- **The compiled program does not reach the pinned market reader.** `PercChain.dispatch` imports `OpenRealm`, `Propose`, `Observe` and `Finalize` only, so the 13,312 bytes that run still read the stand-in `PGMK` market, not the 464-byte engine record the reader describes. The reader is correct and tested; it is not yet in the program.
+- **(Superseded by the next section.) The compiled program does not reach the pinned market reader.** `PercChain.dispatch` imports `OpenRealm`, `Propose`, `Observe` and `Finalize` only, so the 13,312 bytes that run still read the stand-in `PGMK` market, not the 464-byte engine record the reader describes. The reader is correct and tested; it is not yet in the program.
 - **The README's two stale 456-byte mentions are corrected** to the deployed engine's 464-byte layout.
+
+## Added 28 December 2026, about 17:00 UTC (governance: real markets, the pair, the engine's consumer)
+
+Everything in this section ran in LiteSVM on one computer, in an unpublished draft. Nothing was deployed, sent to a network, published or pushed. Nobody outside PERC reviewed it.
+
+- **There are now two compiled governance programs, each with its own fingerprint.** The older one (`perc_governance.so`, 13,312 bytes, `3ca15c2a…ab57d3`, 4 handlers, stand-in markets) was rebuilt to the same bytes and is kept for its own four tests. The new one (`perc_governance_core.so`, 20,472 bytes, SHA-256 `1886a46d6e7825e5ba1593045f69a2c614c8c903f3211066dd35c74397c4191c`, 11 handlers) is the one that reads engine markets. Both are in `onchain/programs.json`, and `scripts/build-onchain.sh` rebuilds both and compares.
+- **The exported source now carries what a rebuild needs**: the LiteSVM runner with its lockfile, the two build scripts, the two engine programs the tests load, and a CI job that compiles, compares and runs. Before this the public checkout had no runner.
+- **The observation instruction reads real engine markets.** Op 4 of the new program reads the 464-byte Core market record. In the test the engine's own Core (113,664 bytes, `a79323f1…947e26`, the program PERC runs on mainnet) creates the exchange and the markets and takes the marks. A counted reading and twenty refusals are shown; eleven of the refusals edit the engine's account bytes by hand, and the test says which.
+- **PASS and FAIL prices come from the pair, not from the engine's mark.** Each pair keeps one mark per side, moved only by fills on that side. A reading counts an engine market only when its mark equals the pair's. Stated plainly in `docs/perc-governance-integration.md`: a fill's price is named by its two signers and checked against nothing, no fee is taken, and `moving_costs_volume` is a bound on volume. These marks are not manipulation-resistant.
+- **The pair runs from money in to payout**: account, money in, money out, fills, settlement, payout, with lamports as collateral. A passing life and a failing life end with an empty vault and the pair account holding exactly what it held before.
+- **Proposal status is reconciled with the engine's real consumer.** The engine's Incentives (38,760 bytes, `36c38222…721cbe`, built unchanged at the deployed revision) applies a PERC decision with `passed = 1`, refuses `0` and `3`, and cancels the pending change after PERC's new veto instruction writes `2`. It never reads `snapshotSupply` or `yesVotes`, which stay 0. `3` remains a value the engine's own vocabulary does not contain.
+- **What is proved is the arithmetic, not the handlers.** Eight new theorems (`PercGov/ConditionalMachine.lean`) show the 64-bit mark, money and payout functions equal the rules. The nine new handlers have no proofs about accounts. The compiler's read-bounds check gave no certificate for either program.
+- **Test counts at the end of this section**: 1,521 passed and 1 failed of 1,522 in the site's repository (the failing test, `launch-draft-retry`, is outside governance: it tries to start a background run, which an unpublished draft refuses while it is being edited); 316 passed in 37 files in the staged public export; 11 LiteSVM stories passed.
+- **Not done**: real price discovery, a fee on fills, the program posting its own mark, token collateral, trading through Core's matching, a bound on who opens proposals, a weighed veto, proofs about the new handlers, any run on a network, any outside review.
 
 ## Added 28 December 2026, 17:40–17:46 UTC (the proofs walkthrough)
 
@@ -116,3 +130,40 @@ Upstream issue #405, fixed upstream by `ce7c2e34` (24 Dec 2026), after the revis
 - The two classes PERC has nothing for, compiled execution and independent review, appear as steps that say so rather than being filled from another class.
 - The path is derived from the registry itself by pure `percWalkthrough` in `src/lib/perc-registry.ts`, so it cannot list something the registry does not; `src/test/perc-walkthrough.test.ts` holds it to the list.
 - Checked in a browser at 1280 and 390 px: all nine steps walk in order, Back and jumping to a step work, and the empty classes read correctly.
+
+## Added 28 December 2026, 16:35–17:00 UTC (Phase 4 product work, unpublished draft only)
+
+None of this is published, pushed to the public repository or deployed. No real-money transaction was sent and no live record, runner, switch or money rule was changed.
+
+- **Home.** Same headline and mountains, a two-sentence message, two actions, fewer sections. The credit line says the engine is Anatoly Yakovenko's and that PERC is independent and not endorsed by him. On phones a fixed bar offers Trade, Launch a market and Portfolio on every PERC page.
+- **Order preview** (`src/lib/perc-preview.ts`, `src/test/perc-preview.test.ts`). Reference prices (the engine's stored market price, the feed with its age and freshness, the pool's quoting rule) are shown apart from the order's arithmetic. The pool's quote appears only from a rehearsal and is labelled as one. The page says a confirmed transaction records side, size and the market price the pool was asked at, not the fill price.
+- **Waiting orders** (`PERC_TRIGGER_FACTS` in `src/lib/perc-triggers.ts`). Kept in PERC's records, sent by the site's runner with the account key the site holds, looked at every five minutes, no reduce-only setting in the engine. One stop has filled with real money; a limit and a take-profit have not; the delay is not measured.
+- **Launch form** (`src/lib/perc-launch-plan.ts`, `src/test/perc-launch-plan.test.ts`). Risk limits at the feed price, total cost with Solana's deposits read from the chain, checks before approval, a rehearsal that stops before signing, a confirmation tick box. It states that the stale-price check and the 20x ceiling are website rules and cannot change the engine.
+- **Economics page** `/economics` (`src/lib/perc-economics.ts`, `src/test/perc-economics.test.ts`). Project test wallets apart from other wallets; fees claimed apart from fees waiting; confirmed burns apart from planned ones; working uses of PERC apart from proposed ones. It shows no wallet address.
+- **Engineering page** `/engineering` (`src/lib/perc-engineering.ts`, `src/test/perc-engineering.test.ts`, `scripts/perc-engineering/collect.ts`, `docs/perc-engineering.json`). Five claims in five rows; compiled execution and independent audit are empty and say so.
+
+Evidence classes for this work, kept apart:
+
+| Class | What exists |
+| --- | --- |
+| Local simulation | Unit tests of the new rules; browser checks of the draft at 1280, 440 and 390 pixels without a wallet, reading the two real markets from Solana. |
+| Deployed evidence | None new. Nothing in this draft is on the published site. |
+| Independent review | None. |
+
+Not checked: any screen with a funded wallet; the launch rehearsal button end to end; the economics figures against the published site's records (the draft has its own example data).
+
+| Where | What | State |
+| --- | --- | --- |
+| `docs/perc-upstream.json` | Its `reviewedLineByLine` field says 0, while this file says the 54 title-flagged commits were reviewed from their diffs on 28 Dec 2026 | Open: the tracker does not record reviews; the Engineering page shows only the tracker's counts |
+| `src/test/launch-draft-retry.test.ts` | Calls the live workflow service instead of a stand-in, so it fails wherever that service refuses a run (409 while a draft is edited) | Open: reported, test unchanged |
+
+## Added 28 December 2026, 17:07–17:50 UTC (product draft: test boundary, accessibility, reconciliation)
+
+Draft only. Nothing published, pushed, deployed or signed; no live record written.
+
+- **Launch retry test.** `src/test/launch-draft-retry.test.ts` now stands in for the workflow service (`startRun`, `getRun`) and the watcher definition, with a fixed run id; `src/lib/launch-private.server.ts` is unchanged. It asserts the watcher input `{ mint }`, the key `shield-launch:<mint>`, the saved run id, no second start while a run is active, a new key `sl:<mint>:<last 12 of the closed run>` after a run ended, and no start for a draft, a missing or failing picture, a finished launch or a wrong recovery code. Any network call fails the test. 17 tests pass alone; the full site suite is 197 files passed / 3 skipped, 1,575 tests passed / 0 failed / 9 skipped (the nine are private-chain integration tests that need a local validator).
+- **Accessibility, local browser.** Eight pages at 1280, 440 and 390: one visible heading, no unnamed control, no image without a description, visible focus on every keyboard stop, no sideways scroll, no console or page error. Two defects were found and fixed: the waiting-orders explanation was laid out in a zero-width column (the page was about 13,000px tall), and the closed menu drawer still took keyboard focus off screen. A skip link was added. Not fixed: 81 controls smaller than 24px in one direction; no screen reader was run, only names and roles were read.
+- **Stand-in wallet.** A wallet object with a random address and no key, at 1280 and 390: the connect dialog opens and closes by keyboard and returns focus; the order preview shows "Deposit first" for account rows; the launch checks block on SOL and USDC for an empty wallet, and pass the SOL check when the browser is handed a 2 SOL balance for that address; the rehearsal refuses before any signature. Zero signing calls, zero sends. Limits: no funded account, no signed order, launch, deposit or withdrawal, no rehearsal that passes.
+- **Economics reconciliation, read-only.** The draft's figures were compared with the live site's public figures and one read-only count of the live records. Equal: 2 markets, 15 orders, 1 liquidation, project tests 9 orders, other wallets 6 orders, 7 signing wallets, volumes per coin, fees waiting (4.000000 PERC, 0.074142 USDC), fees claimed 0. Different because this draft holds no such records: confirmed burns (draft 0; live 1,447,415.520489 PERC in 10 receipts) and coins (draft 0; live 8). The draft's two markets are example data copied from public chain addresses; its 16 activity rows were read from Solana by the draft itself.
+- **Not built:** a launcher's dashboard (own markets, pool result, fees earned over time) and realised profit and loss with a trade history. Portfolio shows only an open position's estimate.
+- **Hosted preview:** answers 401 without sign-in, so every browser check here is the local server on the draft's working files, not the hosted preview.

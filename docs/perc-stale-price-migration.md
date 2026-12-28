@@ -36,6 +36,11 @@ falls inside either band. Every launch path on the site builds its transaction t
 `src/lib/perp-launch-tx.ts`, which calls it before any instruction is built, and the launch form shows the rule
 before the wallet is asked to approve anything. The rule is tested in `src/test/perp-launch-guard.test.ts`.
 
+The launch form also shows, before approval, how many times the feed price sits above the band at the chosen
+leverage, lists the band check among its checks, and states in words that the check cannot change the engine
+(`PERC_BAND_LIMITS` in `src/lib/perc-launch-plan.ts`). The Engineering page lists the defect with its upstream issue,
+the reproduction, the last reading of live markets and what the website's rule does not do.
+
 **This is a website rule, not a lock on Solana.** It binds what this site builds. It does not bind:
 
 - anyone who builds the same instruction themselves and sends it to the core program;
