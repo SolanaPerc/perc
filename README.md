@@ -46,12 +46,13 @@ The deployed engine is experimental and has not had an independent security revi
 | Oracle adapter | `5iwrujMGjp2v1JvYuAnEmEn29BZaaN16E2qN63zSHLFV` |
 | Matcher | `7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg` |
 
-None of the three has an upgrade authority. The program lengths and SHA-256 hashes are in `src/lib/perc-mainnet.ts`; `sh scripts/verify-programs.sh` reads them back from Solana without keys or Solana tools. The hashes tie mainnet to the engine's devnet deployment, not to a reproducible build from source; see [Trust assumptions](docs/trust.md). Upstream client constants may name upstream deployments; use PERC's explicit network configuration for PERC markets.
+None of the three has an upgrade authority. The program lengths and SHA-256 hashes are in `src/lib/perc-mainnet.ts`; `sh scripts/verify-programs.sh` reads them back from Solana without keys or Solana tools. `bash scripts/rebuild-engine.sh` rebuilds the three programs from upstream revision `a0f07682` to the same hashes (run by PERC on 28 Dec 2026, not yet repeated by an outside party); see [Trust assumptions](docs/trust.md). Upstream client constants may name upstream deployments; use PERC's explicit network configuration for PERC markets.
 
 ## Source layout
 
 ```text
 scripts/verify-programs.sh       read-only check of the deployed programs
+scripts/rebuild-engine.sh        rebuild the engine programs from upstream source and print their fingerprints
 src/lib/                         client rules, account parsers and transaction builders
 src/test/                        unit tests and public chain fixtures
 programs/pumpfolio-perps/client/  vendored upstream client and its license

@@ -53,21 +53,24 @@ compiles to; it is not PERC's rebuild.
 
 ## PERC's own rebuild
 
-Not finished. A rebuild of revision `a0f07682` with the pinned toolkit, from source archives, was started on
-28 December 2026; until its three output hashes are published here, treat the paragraph above as the upstream
-author's record only.
+Done on 28 December 2026. Revision `a0f07682dd3add187260e7fa8e16fa7c1adcffb2` was built with Lean 4.36.0 and the
+pinned toolkit (`lean-svm` `d3694c16`, `iris-lean` `40e64184`, `batteries` `b4b25a38`, `quote4` `ff055a2f`), all
+fetched as source archives, and the three programs were compiled with the toolkit's `--certify` option. Output:
+
+```
+a79323f143268571169ff496118d9e8149e0eb942297a40779e5280d0d947e26  percolator.so          113664
+2b4c1e5a6cffe48634e00213b1ff4a4a5c15350a540b7c4b0dc0b957beba4182  oracle_adapter.so       25152
+763e3465f58fa70bfe94f40ab688420fdfd240a9e89bbb52ea3fa634757990bc  oracle_amm_matcher.so   35472
+```
+
+These are the three fingerprints on mainnet, byte for byte. Repeat it with `bash scripts/rebuild-engine.sh`
+(about ten minutes, no keys, nothing sent).
 
 ## What is not established
 
-- **Source to bytes.** No one has rebuilt these bytes from a named source revision. The upstream repository and the Lean toolkit revision it pins are public, but the exact revision, compiler and settings that produced the devnet deployment are not recorded, so a rebuild could differ without meaning anything is wrong. Until a rebuild from a stated revision gives the same hashes, the correspondence between the published source and the running programs is an assumption.
-- **Safety.** A matching hash says the bytes are the expected ones. It says nothing about whether they are correct. No outside review has been done.
+- **Independent repetition.** The rebuild was run by PERC on one Linux x86-64 machine, not in a published container image and not by an outside party. Anyone can run the script; nobody outside has reported doing so.
+- **Safety.** A matching hash says the running programs are that source, compiled. It says nothing about whether the source is correct. No outside review has been done.
+- **Latest version.** The upstream repository has moved on since 18 December 2026; PERC's programs cannot be upgraded and stay at that revision.
 - **Endorsement.** The engine's author has not reviewed or endorsed this deployment.
-
-## What a reproducible build needs
-
-1. The upstream revision the devnet deployment was built from, stated by its author or found by rebuilding candidate revisions until the hashes match.
-2. The exact Lean toolchain, the pinned toolkit revision and the Solana build tool versions.
-3. A build in a clean container from only those inputs, giving the three hashes above.
-4. The recipe and its output published so a third party can repeat it.
 
 PERC's own price-account program (`programs/perc-feed`) is separate: it is PERC's code, its key is held by the site, and it is not covered by this page.

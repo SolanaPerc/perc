@@ -13,7 +13,7 @@ What you rely on when you use a PERC market, and what has been measured. Each li
 
 ## Not proved
 
-- **Source to bytes.** The fingerprints tie mainnet to the engine's devnet deployment. There is no reproducible build in this repository, or upstream for these exact bytes, that ends in them. That the bytes are the published Lean programs is trust.
+- **Source to bytes.** PERC rebuilt upstream revision `a0f07682` (15–18 Dec 2026) to the three mainnet fingerprints, byte for byte, on 28 Dec 2026; `scripts/rebuild-engine.sh` repeats it. That was one machine run by PERC. Until someone outside repeats it, you are trusting PERC's report or your own run.
 - **Safety.** The engine has had no independent security review. The upstream authors describe it as research software.
 - **Endorsement.** PERC is independent of the engine's author.
 

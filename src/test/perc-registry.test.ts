@@ -13,10 +13,10 @@ describe("proof registry", () => {
       for (const l of e.links) expect(l.url).toMatch(/^https:\/\/(solscan\.io|github\.com\/SolanaPerc\/perc)\//);
     }
   });
-  it("lists the three engine programs with the published fingerprints and never as a source build", () => {
+  it("lists the three engine programs with the published fingerprints and with the rebuild stated as PERC's own", () => {
     const programs = PERC_PROOF_REGISTRY.filter((e) => e.kind === "bytecode");
     expect(programs.map((p) => p.program?.sha256).sort()).toEqual(Object.values(PERC_MAINNET_PROGRAMS).map((p) => p.elf).sort());
-    for (const p of programs) { expect(p.program?.upgradeAuthority).toBeNull(); expect(p.limits).toMatch(/Not a reproducible build/); }
+    for (const p of programs) { expect(p.program?.upgradeAuthority).toBeNull(); expect(p.limits).toMatch(/no outside party has repeated it/); }
     expect(PERC_PROGRAM_RECORDS.reduce((n, p) => n + p.bytes, 0)).toBe(113_664 + 25_152 + 35_472);
   });
   it("names only theorems that exist in the Lean source", () => {
@@ -30,7 +30,7 @@ describe("proof registry", () => {
     }
   });
   it("states what is not proved and funds no bounty by implication", () => {
-    expect(PERC_NOT_PROVED.map((n) => n.title).join(" ")).toMatch(/published source/);
+    expect(PERC_NOT_PROVED.map((n) => n.title).join(" ")).toMatch(/outside PERC has repeated the engine rebuild/);
     expect(PERC_PROOF_REGISTRY.filter((e) => e.kind === "assumption")).toHaveLength(PERC_NOT_PROVED.length);
     expect(JSON.stringify(PERC_RESEARCH_PROBLEMS)).not.toMatch(/reward|prize|\$/i);
   });

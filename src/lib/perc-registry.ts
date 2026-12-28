@@ -80,7 +80,7 @@ export const PERC_PRACTICE_ONLY = [
 
 /** What nobody has established. Shown as its own section so it cannot be missed. */
 export const PERC_NOT_PROVED = [
-  { title: "That the running programs were built from the published source", detail: "The mainnet programs are byte-for-byte copies of a devnet deployment. The revision, compiler and settings that produced those bytes are not recorded, and no rebuild has reproduced the fingerprints." },
+  { title: "That anyone outside PERC has repeated the engine rebuild", detail: "PERC rebuilt the three programs from upstream revision a0f07682 on 28 Dec 2026 and got the mainnet fingerprints byte for byte. That was one machine, run by PERC; the recipe is public, and no outside party has reported repeating it." },
   { title: "That the engine is safe", detail: "No outside security review has been done. Programs that cannot be changed can still contain mistakes, and those mistakes cannot be patched." },
   { title: "That the whole exchange is formally verified", detail: "The Lean theorems listed here are about a governance model that is not deployed. They say nothing about the trading programs, the website or the site-held keys." },
   { title: "That price feeds are honest or always available", detail: "Markets follow a Pyth account, an Orca pool or a price the site itself posts. A stale feed pauses a market; a wrong feed would misprice it." },
@@ -90,7 +90,7 @@ export const PERC_NOT_PROVED = [
 
 /** Open questions for researchers. None carries a funded reward: PERC advertises no bounty it has not funded. */
 export const PERC_RESEARCH_PROBLEMS = [
-  { id: "rebuild", area: "Verification", title: "Reproduce the engine bytes from source", ask: "Find the upstream Percolator revision, Lean toolchain and build settings that produce the three published SHA-256 fingerprints, in a clean container, and publish the recipe.", why: "It would turn the source-to-bytes assumption into a check anyone can repeat." },
+  { id: "rebuild", area: "Verification", title: "Reproduce the engine bytes from source", ask: "Run scripts/rebuild-engine.sh on your own machine, ideally in a published container image, and report the three SHA-256 values you get.", why: "PERC's rebuild matched the mainnet fingerprints; an outside repetition makes that more than PERC's word." },
   { id: "takeover", area: "Liquidation", title: "Loss bounds of takeover-and-close", ask: "State and check the conditions under which a liquidator that takes over a position and closes it against the pool in one transaction can end with a position or a loss.", why: "The runner refuses such moves by rehearsal; a stated bound would not depend on the rehearsal." },
   { id: "leverage", area: "Risk", title: "Offered leverage against price-step limits", ask: "For the engine's price step and maintenance margin, find the largest leverage at which an account is always liquidatable before its margin is exhausted, across feed delays up to the pause limit.", why: "Offered leverage is measured on a private chain today, not derived." },
   { id: "pool-price", area: "Oracles", title: "Cost to move a pool-priced market", ask: "For a market priced from one Orca pool, bound the cost of moving the pool price far enough to drain the market's pool, as a function of pool depth and market size.", why: "It decides which coins may be listed without an independent feed." },
@@ -115,7 +115,7 @@ export const PERC_PROOF_REGISTRY: PercProofEntry[] = [
     status: "Read live at the top of this page", where: "Solana mainnet",
     links: [{ label: "Program on Solscan", url: account(p.address) }, { label: "Provenance statement", url: `${PERC_REPO}/blob/main/docs/perc-build-provenance.md` }],
     assumes: "The published fingerprint is the one recorded when the program was deployed on 27 Dec 2026.",
-    limits: "Not a reproducible build: nobody has rebuilt these bytes from a named source revision. Says nothing about correctness.",
+    limits: "PERC rebuilt these bytes from upstream revision a0f07682 on 28 Dec 2026; no outside party has repeated it. Says nothing about correctness.",
     reproduce: "sh scripts/verify-programs.sh (public repository, no keys) or GET /api/public/v1/programs",
     program: { address: p.address, sha256: p.elf, bytes: p.bytes, upgradeAuthority: null },
   })),
@@ -147,7 +147,7 @@ export const PERC_PROOF_REGISTRY: PercProofEntry[] = [
     limits: "This is something PERC relies on or has not shown. Treat it as unverified.", reproduce: null,
   })),
   { id: "research-governance", kind: "research", title: "Lean governance program", statement: "Decision-market rules written in Lean for Toly's Lean Percolator, with a candidate on-chain program that computes only functions proved equal to those rules.", status: "Research, not deployed", where: "Not deployed", links: [{ label: "Lean sources", url: `${PERC_REPO}/tree/main/programs/perc-governance` }], assumes: null, limits: "Gives no governance rights and is not connected to PERC trading. Any deployment needs its own review.", reproduce: "cd programs/perc-governance && lake build --wfail" },
-  { id: "research-rebuild", kind: "research", title: "Reproducible engine build", statement: "A pinned upstream revision, toolchain and container that rebuild the three programs to the published fingerprints.", status: "Not started: the producing revision is unknown", where: "Not deployed", links: [{ label: "What is needed", url: `${PERC_REPO}/blob/main/docs/perc-build-provenance.md` }], assumes: null, limits: "Until it exists, source-to-bytes stays an assumption.", reproduce: null },
+  { id: "research-rebuild", kind: "research", title: "Reproducible engine build", statement: "A pinned upstream revision, toolchain and container that rebuild the three programs to the published fingerprints.", status: "Done once by PERC on 28 Dec 2026: revision a0f07682 rebuilds to the three mainnet fingerprints", where: "Not deployed", links: [{ label: "Recipe and result", url: `${PERC_REPO}/blob/main/docs/perc-build-provenance.md` }], assumes: null, limits: "One machine, run by PERC, no published container image; not repeated by an outside party.", reproduce: "bash scripts/rebuild-engine.sh (public repository, about ten minutes, no keys)" },
   { id: "research-vault", kind: "research", title: "Shared liquidity vault and Fair Launch", statement: "Pools that many depositors can share and fund together: share accounting, a withdrawal queue, loss allocation, and a raise with one ratio for everyone and refunds.", status: "Rules proved in Lean and tested; no program on Solana", where: "Not deployed", links: [{ label: "Design", url: `${PERC_REPO}/blob/main/docs/perc-shared-vault-design.md` }, { label: "Lean rules", url: `${PERC_REPO}/tree/main/programs/perc-vault` }], assumes: null, limits: "No vault or Fair Launch program exists on Solana and no deposits are taken. Pools today belong to their launcher.", reproduce: "cd programs/perc-vault && lake build --wfail" },
 ];
 

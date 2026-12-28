@@ -67,7 +67,7 @@ The hosted services' operational code and configuration are private. This reposi
 
 ## Not established
 
-- That the running programs were built from the published source. They are copies of a devnet deployment; no rebuild has reproduced the fingerprints.
+- That anyone outside PERC has repeated the engine rebuild. PERC rebuilt upstream revision `a0f07682` to the three mainnet fingerprints on 28 Dec 2026 (`docs/perc-build-provenance.md`), on one machine.
 - That the engine is safe. There has been no outside security review.
 - That anyone outside the project trades here. Wallets outside the published test receipts are reported only as "other wallets".
 - Liquidation reaction time to a single position. Only finished checks are recorded, since 28 Dec 2026.

@@ -10,7 +10,7 @@ Notable changes to the public client. Dates are UTC.
 - Alerts (`perc-alerts.ts`), favourite and recent markets and an estimated liquidation price before an order is sent (`perc-desk.ts`); all device-side.
 - The PERC coin read from its mint account (`perc-asset.ts`): supply and whether a mint or freeze key remains.
 - Real-money click-through of the site's own screens, with receipts.
-- Build provenance: the three engine fingerprints are pinned in the upstream repository's own history; see `docs/perc-build-provenance.md`.
+- Build provenance: upstream revision `a0f07682` rebuilds to the three mainnet fingerprints byte for byte. `scripts/rebuild-engine.sh` repeats it; see `docs/perc-build-provenance.md`.
 - Engineering audit (`docs/perc-audit.md`): what runs on mainnet, what ran only on a private chain, findings and what is not established.
 - Proof registry (`perc-registry.ts`): every claim by kind of evidence (deployed bytes, Lean theorems, tested behaviour, assumptions, in development), with a separate list of what has not been proved. Served at `/proofs` and on the Proofs page.
 - API: `/programs` reads the engine programs back from Solana and compares them with the published fingerprints; `/research`, `/status` and `/transactions/{signature}` are new. Status rules (`perc-status.ts`) never report a part that was not read as healthy.
