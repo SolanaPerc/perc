@@ -166,7 +166,7 @@
         "build": "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov"
       },
       "deployedAt": "2026-12-29",
-      "status": "Upgraded 29 Dec 2026 to the pool-priced version and byte-matched, still unused: no realm or proposal is open and the site has no entry to it. Unreviewed. Prices come from per-side pools with burned buy fees; ops 0 and 29 have account proofs and ops 21, 24, 25, 26 and 30 each pass read-bounds alone, while the whole program has no read-bounds certificate at this toolkit commit. PERC's deploy wallet can still replace it.",
+      "status": "Live since 29 Dec 2026: upgraded to the pool-priced version, byte-matched, and opened with PERC's first mainnet USDC realm (9FzN…ATtJ) on /governance. Unreviewed. Prices come from per-side pools with burned buy fees; ops 0 and 29 have account proofs and ops 21, 24, 25, 26 and 30 each pass read-bounds alone, while the whole program has no read-bounds certificate at this toolkit commit. PERC's deploy wallet can still replace it.",
       "verify": "sh scripts/verify-programs.sh"
     },
     {
@@ -185,7 +185,7 @@
         "target": "Percolator.PercolatorVault"
       },
       "deployedAt": "2026-12-28",
-      "status": "Deployed and byte-matched. One vault is open with it since 29 Dec 2026, holding the project's own 2 USDC behind one SOL market, deposits capped at 10 USDC; the site has no deposit screen. Unreviewed. Its author left one gap open in it himself and removed the vault from his repository the next day; the engine's stale-price defect is not fixed by it; the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
+      "status": "Deployed and byte-matched. First vault open since 29 Dec 2026 behind one SOL 10x market, deposits capped at 10 USDC, with wallet-signed deposits and withdrawals on /shared-vault. Unreviewed. Its author left one gap open in it himself and removed the vault from his repository the next day; the engine's stale-price defect is not fixed by it; the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
       "verify": "sh scripts/verify-programs.sh"
     },
     {

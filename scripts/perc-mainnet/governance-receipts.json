@@ -1,0 +1,23 @@
+{
+  "openedAt": "2026-12-29T00:45:54.219Z",
+  "program": "EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n",
+  "realm": "9FzNMBnpfJ5whdxnj4LxNqRJRtvzKMrZKk5u39DwATtJ",
+  "depth": "Evs5Zp5pAyuaPu3ej8n4vCwpeDuCvCwtrrBiNwmCnQx1",
+  "openTx": "3h2F1jXQ12fAnYPie3PokSscCVfbtSd7upbcuw9LRPBDbccFo8e6rmLaAjJE74WBWyxGVXS44XYduy3hnSVPg7GE",
+  "moneyMint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "refProgram": "CD8iXoY6WgHvmmeULEcu1KdecKsEGucxD7YfkGEEnG4H",
+  "refMarket": "KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT",
+  "terms": {
+    "marginBps": 200,
+    "minSlots": 100,
+    "step": 4000,
+    "periodSlots": 216000,
+    "minMoney": 10000000,
+    "deepMoney": 100000000,
+    "thinBps": 2000,
+    "feeBps": 100,
+    "minBurn": 100000
+  },
+  "spentSol": 0.001251,
+  "deployerSolAfter": 0.327657556
+}

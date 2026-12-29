@@ -67,17 +67,18 @@ export const PERC_DEPLOYMENT_VAULT = {
 
 /**
  * PERC's Lean governance program (`PercChain.Core.dispatch`) on mainnet, deployed 28 Dec 2026 at the owner's decision
- * with its known gaps: nine handlers without account proofs, fill prices named by the signers, no read-bounds
- * certificate, no outside review. PERC's deploy wallet may still replace it. No realm is open and the site has no
- * entry to it.
+ * Upgraded 29 Dec 2026 to the pool-priced version (`PercChain.Pools.dispatch`, 39,936 bytes): prices come from per-side
+ * pools, buys pay a burned fee toward `minBurn`, and op 29 is proved over accounts (`PoolsDecideProofs.lean`). Five
+ * handlers have individual read-bounds certificates; the whole program has none at this toolkit commit. Unreviewed and
+ * replaceable by PERC's deploy wallet. No realm is open and the site has no entry to it.
  */
 export const PERC_DEPLOYMENT_GOVERNANCE = {
   address: "EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n",
   codeAccount: "9JA4u5yEULZyrvK7gMGMFhzwHZkik62qR3J3MzJX8dJf",
-  sha256: "1886a46d6e7825e5ba1593045f69a2c614c8c903f3211066dd35c74397c4191c",
-  bytes: 20_472,
+  sha256: "2dbfe7cf93d063b13012b29ab265518b6ce22a7a7f243bbb7b93d018d502a1a1",
+  bytes: 39_936,
   upgradeAuthority: "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
-  deployTransaction: "4KDNrDLgxs7sJgkAwkc71nLueak3MtP5MKmD2C67Tm5XxUk5AxhcNfZubZCGvvRdhnZfiWV4WtYpaXp6fnzec3PR",
+  deployTransaction: "66nRutceFBmUWqSPv2QDJjS8wNCozihs6JfyHmqGTjyZmbQfaycYvJFaqt4G7jb1HowYdTX9xjm7jC32KgmEVEN9",
 } as const;
 
 /**
@@ -178,13 +179,13 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     verify: "sh scripts/verify-programs.sh",
   },
   {
-    key: "governance", name: "Governance (Lean)", role: "PERC's decision-market governance written in Lean: a proposal, a pass/fail pair, readings of two engine markets, a decision and payout.",
+    key: "governance", name: "Governance (Lean)", role: "PERC's decision-market governance written in Lean: per-side pools, burned trade fees, reference-market rebasing, decision and payout.",
     address: PERC_DEPLOYMENT_GOVERNANCE.address, codeAccount: PERC_DEPLOYMENT_GOVERNANCE.codeAccount,
     sha256: PERC_DEPLOYMENT_GOVERNANCE.sha256, bytes: PERC_DEPLOYMENT_GOVERNANCE.bytes, upgradeAuthority: PERC_DEPLOYMENT_GOVERNANCE.upgradeAuthority,
     origin: "PERC's own code",
-    source: { repository: PERC_REPO, revision: "a5f2632327df14d16e77aeabc98d0366b983598a", target: "programs/perc-governance/onchain (PercChain.Core.dispatch)", build: "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov" },
-    deployedAt: "2026-12-28",
-    status: "Deployed and byte-matched, but unused: no realm or proposal is open and the site has no entry to it. Unreviewed. Nine of its handlers have no proofs about accounts, fill prices are named by the two signers and checked against nothing, and the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
+    source: { repository: PERC_REPO, revision: "9f399bf46f1c11550f8b71a16fe92617ce13cd8e", target: "programs/perc-governance/onchain (PercChain.Pools.dispatch)", build: "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov" },
+    deployedAt: "2026-12-29",
+    status: "Live since 29 Dec 2026: upgraded to the pool-priced version, byte-matched, and opened with PERC's first mainnet USDC realm (9FzN…ATtJ) on /governance. Unreviewed. Prices come from per-side pools with burned buy fees; ops 0 and 29 have account proofs and ops 21, 24, 25, 26 and 30 each pass read-bounds alone, while the whole program has no read-bounds certificate at this toolkit commit. PERC's deploy wallet can still replace it.",
     verify: "sh scripts/verify-programs.sh",
   },
   {
@@ -194,7 +195,7 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     origin: "upstream engine, deployed unchanged",
     source: { repository: PERC_ENGINE_SOURCE.repository, revision: "5dc01fcbe5c19e0016ae529cfa8b33c9ddaf4706", target: "Percolator.PercolatorVault" },
     deployedAt: "2026-12-28",
-    status: "Deployed and byte-matched. One vault is open with it since 29 Dec 2026, holding the project's own 2 USDC behind one SOL market, deposits capped at 10 USDC; the site has no deposit screen. Unreviewed. Its author left one gap open in it himself and removed the vault from his repository the next day; the engine's stale-price defect is not fixed by it; the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
+    status: "Deployed and byte-matched. First vault open since 29 Dec 2026 behind one SOL 10x market, deposits capped at 10 USDC, with wallet-signed deposits and withdrawals on /shared-vault. Unreviewed. Its author left one gap open in it himself and removed the vault from his repository the next day; the engine's stale-price defect is not fixed by it; the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
     verify: "sh scripts/verify-programs.sh",
   },
   {
