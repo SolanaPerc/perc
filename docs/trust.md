@@ -6,8 +6,9 @@ What you rely on when you use a PERC market, and what has been measured. Each li
 
 | Claim | How to check |
 | --- | --- |
-| The three engine programs on mainnet have the published code | `sh scripts/verify-programs.sh`, or the [Verify page](https://solanapercolator.com/verify), which hashes the code in your browser |
-| Nobody can change or replace that code | Same script: the code accounts have no upgrade authority |
+| Every program in [deployments](deployments.md) has the published code | `sh scripts/verify-programs.sh`, or the [Proofs page](https://solanapercolator.com/proofs), which hashes the engine code in your browser |
+| Nobody can replace the three engine programs, the first vault or the coin price accounts | Same script: those code accounts have no upgrade authority |
+| Governance, the patched vault, metric feeds and Farms **can** be replaced, by `7N3v…qiZB` | Same script prints the authority it read |
 | The same bytes run on Solana devnet, where the engine was deployed first | `solana program dump -ud <devnet address>`; addresses are in `src/lib/perc-verify.ts` |
 | A market's fee recipient, launcher and price source | Read the market account with `percReadMarket` and `percPoolProblem` in `src/lib/perp-trade.ts` |
 
@@ -19,12 +20,14 @@ What you rely on when you use a PERC market, and what has been measured. Each li
 
 ## Parties and keys
 
+The full list of roles, with the upgrade authority and the price posters, is in the [threat model](threat-model.md).
+
 | Party | What it can do | What it cannot do |
 | --- | --- | --- |
 | Market launcher | Owns the pool and can withdraw it. Measured on a private chain with the mainnet programs: a whole pool was withdrawn while no position was open against it. Receives the trade fees of a Dev market. | Change the market's leverage, fee, price source or fee recipient after launch. |
 | Liquidation runner `Df8ZJ7PTKmrTwxLsDurw2osqZLzZbNUMgqjaFyoqVLrQ` (key held by the hosted site) | Take over or liquidate an account the engine judges under its margin. | Liquidate a healthy account (the engine refuses, error 116) or withdraw anybody's deposit. |
 | Burn wallet `AiuArpbT8trMWLguuK6oY2MdrGYFZRgHqRNmeCFTKiv9` (key held by the hosted site) | Claim the fees of markets launched with the burn destination. The hosted runner swaps them for PERC and burns it. | Nothing on chain forces the swap and burn; that part is the site's conduct, with public receipts. It cannot touch pools or deposits. |
-| Pyth | Publishes the price each market follows. | A market pauses orders while its feed is older than two minutes. |
+| Pyth | Publishes the price each feed-priced market follows. Coin and metric markets instead follow accounts written by a site-held key. | A market pauses orders while its feed is older than two minutes. |
 | USDC issuer | Can freeze token accounts. | |
 
 ## Measured leverage

@@ -51,7 +51,7 @@ export function percMemeMetadata(data: Uint8Array, mint: string): { name: string
     if (at + 4 > data.length) return null;
     const n = new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(at, true);
     if (n > max || at + 4 + n > data.length) return null;
-    return { value: new TextDecoder().decode(data.subarray(at + 4, at + 4 + n)).replace(/\0/g, "").trim(), next: at + 4 + n };
+    return { value: new TextDecoder().decode(data.subarray(at + 4, at + 4 + n)).replaceAll("\0", "").trim(), next: at + 4 + n };
   };
   // Key (1), update authority (32), mint (32), then name, symbol and URI.
   if (data.length < 69 || mint.length < 32) return null;

@@ -27,7 +27,7 @@ PERC: Toly’s Lean Percolator, open to everyone. Extend the existing engine and
 - Two-step sign-in for PERC accounts, enforced on the server for signing, withdrawing, key export and saving a waiting order.
 - Practice trading, alerts, favourites and recent markets, full-screen chart, liquidation estimate before sending: device-side, no signing.
 - PERC coin page read from the mint account.
-- Shared vault and Fair Launch: 13 Lean theorems (`programs/perc-vault`) and matching tested arithmetic, calculator pages. No program built from those rules and no deployment of them. Separately, the engine author's `PercolatorVault` program is deployed on mainnet at `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp`, byte-matched with no upgrade key, and unused: no vault opened, no deposits, and it must not take public deposits.
+- Shared vault and Fair Launch: 13 Lean theorems (`programs/perc-vault`) and matching tested arithmetic, calculator pages. No program built from those rules and no deployment of them. Separately, the engine author's `PercolatorVault` program is deployed on mainnet at `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp`, byte-matched with no upgrade key, and unused: no vault opened, no deposits, and it must not take public deposits. (Later: a patched vault program was deployed and one capped vault opened on 29 Dec 2026; see `docs/deployments.md`.)
 - Engine rebuild: upstream revision `a0f07682` compiled to the three mainnet fingerprints byte for byte (`docs/perc-build-provenance.md`). Not repeated by an outside party.
 - Real-money click-through of the site's screens with receipts; one live call to the agent endpoint.
 

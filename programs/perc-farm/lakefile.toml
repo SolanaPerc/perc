@@ -1,0 +1,6 @@
+name = "perc-farm"
+version = "0.1.0"
+defaultTargets = ["PercFarm"]
+
+[[lean_lib]]
+name = "PercFarm"

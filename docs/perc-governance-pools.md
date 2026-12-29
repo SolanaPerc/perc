@@ -1,8 +1,10 @@
 # Governance pricing: a pool for each side
 
-Status, 28 Dec 2026: **rules, proofs and a compiled program run on a private chain. Not deployed.** Nothing on
-Solana was deployed or upgraded, governance on PERC stays closed, and the upgrade key of the governance program stays
-where it is. Nothing here has been independently reviewed. A mainnet upgrade needs the owner's word.
+Status, 29 Dec 2026: **on Solana mainnet.** The pool-priced program replaced the earlier one at
+`EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n` (39,936 bytes, SHA-256 `2dbfe7cf…2a1a1`) and one USDC realm is open
+(`scripts/perc-mainnet/governance-receipts.json`); no proposal has been opened on mainnet. PERC's deploy wallet still
+holds the upgrade key. Nothing here has been independently reviewed. The rest of this document was written on
+28 Dec 2026, before the upgrade, and describes the design and its private-chain runs.
 
 ## The problem
 

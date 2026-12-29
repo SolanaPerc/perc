@@ -18,7 +18,7 @@ proved (`PoolsDecideProofs.lean`). There is no op 5 here: a proposal with pools 
  28  the pools' owner is paid 29  decide: beats the fail side, earned on the pass side, held to the close
  30  write a realm's depth record (least money in a pool, and the extra margin of a thin one)
 
-Not deployed to any network. Run in LiteSVM only (`runner/tests/pools.rs`).
+On Solana mainnet since 29 Dec 2026 (address and fingerprint in `docs/perc-deployment.json`). Tested in LiteSVM (`runner/tests/pools.rs`).
 -/
 namespace PercChain.Pools
 

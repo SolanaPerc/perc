@@ -12,6 +12,8 @@ describe("read-only PERC SDK", () => {
   });
   it("does not bind a browser Fetch call to the client instance", async () => {
     let receiver: unknown = "unset";
+    // The receiver itself is what this test records.
+    // oxlint-disable-next-line typescript/no-this-alias
     const transport: typeof fetch = async function (this: unknown) { receiver = this; return answer([]); };
     await new PercClient({ fetch: transport }).markets();
     expect(receiver).toBeUndefined();

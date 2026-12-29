@@ -32,4 +32,4 @@ The server attempts one owner email after saving, using the request ID as its no
 
 There is no promised access-review time, published queue position or automatic acceptance. Requests take no deposit, so they have no withdrawal queue. Existing pool owners can withdraw only free collateral accepted by the engine's settlement and margin checks; locked exposure, losses and stale prices can limit withdrawals. No future public-share or shared-vault withdrawal timetable is offered.
 
-The [Transparency dashboard](/analytics) shows pool capital, locked margin and counterparty inventory. These are readings, not a promise that an amount can be withdrawn.
+The [Transparency dashboard](https://solanapercolator.com/analytics) shows pool capital, locked margin and counterparty inventory. These are readings, not a promise that an amount can be withdrawn.

@@ -35,7 +35,9 @@ PERC did not write any of this and does not claim to.
   `a0f07682dd3add187260e7fa8e16fa7c1adcffb2` (18 Dec 2026) and deployed to PERC's own mainnet addresses with no
   upgrade key. PERC rebuilt that revision to the same bytes; nobody outside has repeated it.
 - **PercolatorVault** — the engine author's own vault program, compiled from the same revision and deployed at
-  `37e2…SmTp`. Unused: no vault opened, no deposits, and it must not take public deposits.
+  `37e2…SmTp`. Unused: no vault opened, no deposits, and it must not take public deposits. The author's patched
+  revision (`5dc01fcb`) is deployed separately at `56zn…51h7`, replaceable by PERC's deploy wallet, with one vault
+  open under a 10 USDC cap since 29 Dec 2026.
 - **The vendored Lean client** in `programs/pumpfolio-perps/client/lean`, copied unchanged, used to check PERC's
   builders byte for byte.
 
@@ -58,15 +60,20 @@ PERC did not write any of this and does not claim to.
 | Pool (Matcher) | `7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg` | none |
 | Trading vault (upstream, unused) | `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp` | none |
 | Price accounts (PERC's own) | `83RJbxVc5AViAdedES6B3njfScLHN9WJzHZeBQLYiYMh` | none |
+| Trading vault (upstream, patched) | `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7` | PERC's deploy wallet |
+| Governance (PERC, from Lean) | `EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n` | PERC's deploy wallet |
+| Metric feeds (PERC's own) | `2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z` | PERC's deploy wallet |
+| Farms (PERC's own) | `5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT` | PERC's deploy wallet |
 
-Check them with `sh scripts/verify-programs.sh`, or read `docs/perc-deployment.json`.
+Check them with `sh scripts/verify-programs.sh`, or read `docs/deployments.md`.
 
 ## 5. Research software, not a product
 
-- **Lean governance** — theorems about a model, and an on-chain Lean program that compiles. Nothing at a Solana
-  address runs it, and no signed transaction has exercised it against the engine.
-- **Shared vault and Fair Launch share accounting** — 13 theorems and tested arithmetic. The deployed vault is
-  upstream's, unused. No Fair Launch escrow program exists.
+- **Lean governance** — theorems about a model, and an on-chain Lean program. Its pool-priced version is on
+  mainnet since 29 Dec 2026 with one realm open (`docs/deployments.md`); it is unreviewed, mostly unproved at the
+  handler level and replaceable by PERC's deploy wallet, so it remains research software.
+- **Shared vault and Fair Launch share accounting** — 13 theorems and tested arithmetic. The deployed vaults are
+  upstream's programs, not derived from these rules. No Fair Launch escrow program exists.
 - **Practice trading and alerts** — device-side. Practice sends nothing to Solana; alerts only fire while a PERC
   page is open.
 

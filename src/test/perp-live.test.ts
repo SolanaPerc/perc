@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { percBookRead, percCandleFollows, percCandleRead, percCandlesList, percTradesMerge, percTradesRead } from "../lib/perp-live";
+import { percTickRead, percBookRead, percCandleFollows, percCandleRead, percCandlesList, percTradesMerge, percTradesRead } from "../lib/perp-live";
 
 const row = { t: 1798385220000, T: 1798385279999, s: "BTC", i: "1m", o: "49918.0", c: "49930.0", h: "49930.0", l: "49907.0", v: "29.38466", n: 242 };
 describe("PERC live market data", () => {
@@ -40,5 +40,18 @@ describe("PERC live market data", () => {
     expect(trades.map((t) => [t.price, t.buy])).toEqual([[99, false], [100, true]]);
     expect(percTradesMerge(trades, trades)).toHaveLength(2);
     expect(percTradesMerge(trades, percTradesRead([{ ...a, time: 9, tid: 9 }], "BTC"), 2).map((t) => t.time)).toEqual([9, 3]);
+  });
+  it("reads the newest trade of a followed coin as the instant price, and nothing else", () => {
+    const row = { coin: "SOL", side: "B", px: "59.61", sz: "2", time: 1000, tid: 1 };
+    const text = JSON.stringify({ channel: "trades", data: [row, { ...row, px: "59.70", time: 2000, tid: 2 }] });
+    expect(percTickRead(text, ["SOL"])).toEqual({ coin: "SOL", price: 59.7, at: 2000 });
+    expect(percTickRead(text, ["BTC"])).toBeNull();
+    expect(percTickRead(JSON.stringify({ channel: "l2Book", data: [row] }), ["SOL"])).toBeNull();
+    expect(percTickRead(JSON.stringify({ channel: "trades", data: [{ ...row, px: "0" }] }), ["SOL"])).toBeNull();
+    expect(percTickRead("not json", ["SOL"])).toBeNull();
+    const quote = (bid: string | null, ask: string | null) => JSON.stringify({ channel: "bbo", data: { coin: "SOL", time: 3000, bbo: [bid && { px: bid, sz: "1", n: 1 }, ask && { px: ask, sz: "1", n: 1 }] } });
+    expect(percTickRead(quote("59.90", "60.00"), ["SOL"])).toEqual({ coin: "SOL", price: 59.95, at: 3000 });
+    expect(percTickRead(quote("60.10", "60.00"), ["SOL"])).toBeNull();
+    expect(percTickRead(quote("59.90", null), ["SOL"])).toBeNull();
   });
 });

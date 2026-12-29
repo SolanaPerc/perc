@@ -82,3 +82,27 @@ export function percTradesMerge(kept: PercTrade[], fresh: PercTrade[], keep = 24
 }
 /** A size as text: fewer digits for big sizes. */
 export const percSize = (size: number) => size.toLocaleString("en-US", { maximumFractionDigits: size >= 1000 ? 0 : size >= 10 ? 2 : 4 });
+
+/** The newest price of one coin as a stream message reports it. */
+export type PercTick = { coin: string; price: number; at: number };
+/**
+ * The newest price in one stream message of one of `coins`: its latest trade, or the midpoint of its best bid and
+ * ask, which moves between trades. Anything else, or a crossed or one-sided quote, is null, never a guess.
+ */
+export function percTickRead(text: string, coins: readonly string[]): PercTick | null {
+  let message: { channel?: unknown; data?: unknown };
+  try { message = JSON.parse(text) as typeof message; } catch { return null; }
+  if (!message) return null;
+  if (message.channel === "bbo") {
+    const d = message.data as { coin?: unknown; time?: unknown; bbo?: unknown } | null;
+    if (!d || typeof d.coin !== "string" || !coins.includes(d.coin) || !Array.isArray(d.bbo)) return null;
+    const bid = num((d.bbo[0] as { px?: unknown } | null)?.px), ask = num((d.bbo[1] as { px?: unknown } | null)?.px), at = num(d.time);
+    if (bid === null || ask === null || at === null || !(bid > 0) || ask < bid) return null;
+    return { coin: d.coin, price: (bid + ask) / 2, at };
+  }
+  if (message.channel !== "trades" || !Array.isArray(message.data)) return null;
+  const coin = (message.data[0] as { coin?: unknown } | null)?.coin;
+  if (typeof coin !== "string" || !coins.includes(coin)) return null;
+  const newest = percTradesRead(message.data, coin)[0];
+  return newest ? { coin, price: newest.price, at: newest.time } : null;
+}

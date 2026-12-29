@@ -1,4 +1,4 @@
-name: Client tests
+name: Client checks
 
 on:
   push:
@@ -15,12 +15,43 @@ concurrency:
 
 jobs:
   test:
+    name: Type check, lint, links, tests with coverage
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
-      - run: bun run test
+      - name: Type check
+        run: bun run typecheck
+      - name: Lint
+        run: bun run lint
+      - name: Documentation links
+        run: bun run docs:check
+      - name: Tests with coverage
+        run: bun run coverage
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            echo "### Coverage of src/lib" >> "$GITHUB_STEP_SUMMARY"
+            jq -r '.total | "| Lines | Statements | Functions | Branches |\n| --- | --- | --- | --- |\n| \(.lines.pct)% | \(.statements.pct)% | \(.functions.pct)% | \(.branches.pct)% |"' coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage
+          if-no-files-found: ignore
+
+  programs:
+    name: Deployed programs match recorded fingerprints
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Reads a public RPC, which can refuse or rate-limit a shared runner; a failure here is reported but does not block.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/verify-programs.sh

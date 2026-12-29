@@ -3,9 +3,9 @@ name: Lean proofs
 on:
   push:
     branches: [main]
-    paths: ["programs/perc-governance/**", "programs/perc-vault/**", ".github/workflows/lean.yml"]
+    paths: ["programs/perc-governance/**", "programs/perc-vault/**", "programs/perc-farm/**", ".github/workflows/lean.yml"]
   pull_request:
-    paths: ["programs/perc-governance/**", "programs/perc-vault/**", ".github/workflows/lean.yml"]
+    paths: ["programs/perc-governance/**", "programs/perc-vault/**", "programs/perc-farm/**", ".github/workflows/lean.yml"]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,9 @@ jobs:
         run: lake build --wfail
       - name: Build the vault and Fair Launch rules
         working-directory: programs/perc-vault
+        run: lake build --wfail && lake env lean scripts/AxiomAudit.lean
+      - name: Build the Farms accounting model
+        working-directory: programs/perc-farm
         run: lake build --wfail && lake env lean scripts/AxiomAudit.lean
 
   program:

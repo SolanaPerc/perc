@@ -1,0 +1,23 @@
+name: Feature or change request
+description: Propose a change to the public client, the Lean packages or the documentation
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What can you not do or verify today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The change you suggest, and which module, program or document it touches.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety and compatibility
+      description: Does it change a financial rule, an account layout, a proof assumption or anything a deployed program relies on?

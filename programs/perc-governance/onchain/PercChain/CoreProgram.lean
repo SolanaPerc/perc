@@ -13,7 +13,7 @@ A second entry point, `PercChain.Core.dispatch`. Ops 0 (open a realm) and 5 (dec
   9  money out                  10  a fill on one side               11  the pair takes the outcome
  12  an account is paid         13  a passed veto takes a proposal back
 
-Not deployed to any network. Run in LiteSVM only (`runner/tests/core.rs`, `runner/tests/incentives.rs`).
+On Solana mainnet from 28 to 29 Dec 2026, then replaced there by the pool-priced program. Tested in LiteSVM (`runner/tests/core.rs`, `runner/tests/incentives.rs`).
 -/
 namespace PercChain.Core
 

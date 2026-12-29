@@ -1,0 +1,83 @@
+# Reproducible builds
+
+How to rebuild each deployed program from source and compare it with Solana. Expected fingerprints are in
+[deployments](deployments.md) and `docs/perc-deployment.json`; `sh scripts/verify-programs.sh` reads the deployed
+side. None of these steps needs a key or sends anything.
+
+PERC has run every build below. **Nobody outside PERC has reported repeating one.** If you do, an issue with your
+machine, toolchain versions and resulting hashes is welcome, whether they match or not.
+
+## Toolchains
+
+| Tool | Version | Used for |
+| --- | --- | --- |
+| Lean | 4.36.0 (`lean-toolchain` files; install through elan) | Engine, governance, vault models |
+| lean-svm | `d3694c162d7f2921cbada334524c6052174c962c` | Engine programs (upstream's own pin) |
+| lean-svm | `dea58dfc7b09bc3f39b1624c7b47a2e7fb626cc5` | Governance program (`onchain/lakefile.toml`) |
+| percolator-lean | `a0f07682dd3add187260e7fa8e16fa7c1adcffb2` | Core, Price link, Pool, first vault |
+| percolator-lean | `5dc01fcbe5c19e0016ae529cfa8b33c9ddaf4706` | Patched vault |
+| iris-lean / batteries / quote4 | `40e64184…` / `b4b25a38…` / `ff055a2f…` (full values in `scripts/rebuild-engine.sh`) | Engine dependencies |
+| Anza platform-tools | v1.59, target `sbpfv3-solana-solana` | Metric feeds, Farms |
+| cargo-build-sbf | 4.3.0, `--tools-version v1.57 --arch v3` | Coin price accounts |
+| Bun | 1.3 or newer (CI pins 1.4.5) | Client tests |
+| Rust | stable | LiteSVM runners |
+
+Lockfiles are committed: `bun.lock`, each program's `Cargo.lock`, and the Lake pins named above.
+
+## Engine: Core, Price link, Pool
+
+```sh
+bash scripts/rebuild-engine.sh /tmp/perc-engine     # about ten minutes on eight cores
+sh scripts/verify-programs.sh
+```
+
+The script fetches the five source archives at the revisions above, builds, and prints three SHA-256 values. They
+must equal the `core`, `adapter` and `matcher` rows. Record of PERC's own runs: [build provenance](perc-build-provenance.md).
+
+## Governance
+
+```sh
+bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov   # about twenty minutes the first time
+```
+
+It compiles every entry of `programs/perc-governance/onchain/programs.json` with `--certify` and fails unless size
+and SHA-256 match the file. The deployed program is the `perc_governance_pools.so` entry. CI repeats this on every
+change under `programs/perc-governance` (job "Compiled program in LiteSVM").
+
+## Rust programs
+
+```sh
+PLATFORM_TOOLS=/path/to/platform-tools-v1.59 sh scripts/build-perc-metric-sbf.sh
+PLATFORM_TOOLS=/path/to/platform-tools-v1.59 sh scripts/build-perc-farm-sbf.sh
+```
+
+Both remap local paths so the output does not depend on where the repository sits. Compare the printed hash with
+the `metric` and `farm` rows. The coin price-account program's recipe and expected hash are in
+`programs/perc-feed/README.md`. These builds are not yet run in CI.
+
+## Vault programs
+
+Both are upstream's `PercolatorVault`, built from the percolator-lean revisions above with upstream's own build.
+The steps, the resulting fingerprints and the private-chain runs are recorded in [perc-vault-test.md](perc-vault-test.md).
+There is no one-command script for them in this repository.
+
+## Local simulation
+
+| What | Command | Needs |
+| --- | --- | --- |
+| Governance, three programs beside the engine's own bytes | `cargo test --locked` in `programs/perc-governance/runner` with `PERC_SO`, `PERC_CORE_SO`, `PERC_POOLS_SO` set | Rust stable; the compiled files from the step above |
+| Metric feeds | `cargo test --locked` in `programs/perc-metric/runner` | Rust stable; uses the committed `build/perc_metric.so` |
+| Farms replay | `python3 scripts/replay-perc-farm.py` | Python 3 |
+| Client against recorded accounts | `bun run test` | Bun |
+
+Fixtures: `src/test/fixtures/` (recorded mainnet and private-chain accounts and transactions) and
+`programs/perc-governance/runner/fixtures/engine/` (two upstream engine programs with `SHA256SUMS`).
+
+The private-chain rehearsals with the full engine (`programs/pumpfolio-perps/trading/rehearse-vault.ts` and its
+result files) are published as records. Running them needs a local validator loaded with the engine programs and
+parts of the hosted source, so they are not reproducible from this repository alone.
+
+## What a match does and does not show
+
+A matching hash shows that this source, with these tools, produces the deployed bytes. It does not show the source
+is correct, and it trusts the compilers. See the [threat model](threat-model.md).

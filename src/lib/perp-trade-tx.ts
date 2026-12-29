@@ -7,7 +7,7 @@ import { Buffer } from "buffer";
 import { PublicKey, SystemProgram, TransactionInstruction } from "@solana/web3.js";
 import { PERC_DEX_SIZE, PERC_MARKET_SIZE, PERC_MEMO_PROGRAM, PERC_PROGRAM, percMemo, percParams, type PercBrief } from "./perp-launch";
 import { percCreateMarket, percHolder, percInitDex, percVault } from "./perp-launch-tx";
-import { PERC_ADAPTER, PERC_ADAPTER_CFG_SIZE, PERC_AMM, PERC_AMM_CTX_SIZE, PERC_FEED_AGE, PERC_FEED_CONF_BPS, PERC_MATCHER, PERC_POOL, PERC_PORTFOLIO_SIZE, PERC_TEST_COIN, percIsPoolSize, percPoolCaps, type PercFeed } from "./perp-trade";
+import { PERC_ADAPTER, PERC_ADAPTER_CFG_SIZE, PERC_AMM, PERC_AMM_CTX_SIZE, PERC_FEED_AGE, PERC_FEED_CONF_BPS, PERC_MATCHER, PERC_POOL, PERC_PORTFOLIO_SIZE, PERC_TEST_COIN, percIsPoolSize, percPoolCaps } from "./perp-trade";
 import { PERC_NET, percMargin, percPoolParts, type PercMargin } from "./perp-network";
 
 const PROGRAM = new PublicKey(PERC_PROGRAM), ADAPTER = new PublicKey(PERC_ADAPTER), MATCHER = new PublicKey(PERC_MATCHER), COIN = new PublicKey(PERC_TEST_COIN);

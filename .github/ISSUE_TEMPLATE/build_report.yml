@@ -1,0 +1,26 @@
+name: Reproducible build report
+description: Report the result of rebuilding a deployed program, matching or not
+labels: [reproducibility]
+body:
+  - type: dropdown
+    id: program
+    attributes:
+      label: Program
+      options: [Engine (Core, Price link, Pool), Governance, Metric feeds, Farms, Coin price accounts, Vault]
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, CPU architecture, tool versions, repository commit.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result
+      description: The command you ran and the sizes and SHA-256 values it printed.
+      render: text
+    validations:
+      required: true

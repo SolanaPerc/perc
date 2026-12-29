@@ -98,7 +98,7 @@ export function percBurnNext(s: { perc: bigint; usdc: bigint; markets: readonly 
   const fullest = (list: typeof s.markets) => [...list].sort((a, b) => (b.accrued > a.accrued ? 1 : b.accrued < a.accrued ? -1 : 0))[0];
   const own = fullest(s.markets.filter((m) => m.perc));
   if (own && own.accrued >= PERC_BURN_MIN_PERC) return { kind: "claim", market: own.market, units: own.accrued, perc: true };
-  const best = [...s.markets.filter((m) => !m.perc)].sort((a, b) => (b.accrued > a.accrued ? 1 : b.accrued < a.accrued ? -1 : 0))[0];
+  const best = s.markets.filter((m) => !m.perc).sort((a, b) => (b.accrued > a.accrued ? 1 : b.accrued < a.accrued ? -1 : 0))[0];
   return best && best.accrued >= PERC_BURN_MIN_UNITS ? { kind: "claim", market: best.market, units: best.accrued } : null;
 }
 

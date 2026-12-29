@@ -1,0 +1,32 @@
+import PercFarm
+open PercFarm
+#print axioms zero_total
+#print axioms zero_duration
+#print axioms before_or_at_start
+#print axioms fully_earned
+#print axioms waiting_never_reduces_reward
+#print axioms reward_le_allocation
+#print axioms allocation_le_budget
+#print axioms reward_le_budget
+#print axioms products_fit_128
+#print axioms reward_bound
+#print axioms rewards_bound
+#print axioms rewards_within_budget
+#print axioms principal_split
+#print axioms cleared_stake
+#print axioms initially_covered
+#print axioms enroll_rules
+#print axioms frozen_total
+#print axioms before_start
+#print axioms exit_covered
+#print axioms exit_conserves
+#print axioms no_second_withdrawal
+#print axioms refund_rules
+#print axioms funded_throughout
+#print axioms clearing_cannot_increase_stake
+#print axioms stays_out
+#print axioms no_replay
+#print axioms closed_book_empty
+#print axioms withdrawal_available
+#print axioms closed_is_terminal
+#print axioms payment_fits_64

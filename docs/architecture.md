@@ -1,6 +1,6 @@
 # Architecture
 
-PERC is a client for Percolator perpetual markets on Solana. This repository contains unsigned transaction builders, account readers, eligibility rules and separate Lean governance research. It does not contain the hosted signing or indexing services.
+PERC is a client for Percolator perpetual markets on Solana. This repository contains unsigned transaction builders, account readers, eligibility rules, the Lean governance and vault packages, and the Rust programs PERC wrote. It does not contain the hosted signing or indexing services. The component diagram is in the [README](../README.md#architecture); deployed addresses are in [deployments](deployments.md).
 
 ## Execution path
 
@@ -31,16 +31,21 @@ The caller must supply verified accounts, simulate the complete transaction befo
 | `perp-activity.ts` | Successful market transaction parsing and chart points |
 | `perp-live.ts` / `perp-majors.ts` | External reference data; never PERC execution receipts |
 | `perp-fees.ts` | Fee destination rules and unavailable burn gate |
-| `perc-mainnet.ts` | Deployed program addresses, byte lengths and hashes |
+| `perc-mainnet.ts` / `perc-deployment.ts` | Deployed program addresses, byte lengths and hashes |
+| `perc-governance.ts` | Decoding of the governance program's realm, proposal and pool accounts |
+| `perc-vault-tx.ts` / `perc-vault.ts` | Shared-vault transaction builders and share arithmetic |
+| `perc-metric.ts` | Metric-feed terms, bounds and account decoding |
+| `perc-farm-tx.ts` / `perc-farm-chain.ts` | Farms transaction builders and account decoding |
 
 ## Trust boundaries
 
 - A ticker or a submitted signature is not verification. Check program ownership, market, collateral, pool, oracle and transaction success.
 - Market trades fill against a creator-funded pool. This is not a resting-order exchange.
-- Mainnet collateral is six-decimal USDC. Paying with SOL is a separate swap, not SOL margin.
+- A market's collateral is USDC or PERC, both six decimals, fixed at launch. Paying with SOL is a separate swap, not SOL margin.
 - Feed freshness is checked separately from chart freshness. The current age threshold is 120 seconds.
 - Activity prices are the market prices requested by the pool, not a claim about the exact execution price.
 - The public keeper module is not an operational liquidation service and has no signing key.
-- Lean governance is a separate model. It is not deployed or connected to the trading programs.
+- Governance is a separate program compiled from Lean and deployed on mainnet since 28 Dec 2026 (pool-priced version since 29 Dec, one realm open). It reads a Core market's price as a reference and holds its own vaults; it does not control the trading programs or any market's parameters. It is unreviewed and replaceable by PERC's deploy key.
+- Programs with an upgrade authority (governance, patched vault, metric feeds, Farms) can be replaced by one PERC key. See the [threat model](threat-model.md).
 
-See [verification](verification.md) for receipt and program checks and [research](research.md) for the scope of the proofs.
+See [verification](verification.md) for receipt and program checks, [research](research.md) for the scope of the proofs and the [threat model](threat-model.md) for roles and trust boundaries.

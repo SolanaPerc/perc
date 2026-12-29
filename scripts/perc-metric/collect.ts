@@ -1,6 +1,6 @@
 // Computes PERC's three metric values now, from the data their definitions name, and prints each with the snapshot
 // it was computed from and that snapshot's SHA-256. Read-only: it holds no key, signs nothing and sends nothing.
-// Nothing is posted anywhere: the metric-feed program is not deployed.
+// This script posts nothing. The metric-feed program is on mainnet; posting is done by the hosted poster, not here.
 //
 //   bun scripts/perc-metric/collect.ts [out.json]
 //
@@ -62,4 +62,4 @@ const list = (xs: string[]) => xs.map((x) => `'${x.replace(/[^1-9A-HJ-NP-Za-km-z
   add("profit", X.percProfitValue({ balances, deposits: of("deposit"), withdrawals: of("withdraw") }), { accounts: accounts.map((a, i) => `${a}:${balances[i]}`), flows: flows.map((f) => `${f[0]}:${f[1]}:${f[2]}:${f[3]}:${f[4]}`), poolsExcluded: [...pools].sort() });
 }
 for (const o of out) console.log(`${o.name}: ${o.value}  (feed price $${o.priceUsd})  snapshot sha256 ${o.evidence}`);
-const file = process.argv[2]; if (file) writeFileSync(file, JSON.stringify({ at, slot, posted: false, note: "Computed only. The metric-feed program is not deployed and nothing was posted.", metrics: out }, null, 1) + "\n");
+const file = process.argv[2]; if (file) writeFileSync(file, JSON.stringify({ at, slot, posted: false, note: "Computed only. This script posts nothing.", metrics: out }, null, 1) + "\n");

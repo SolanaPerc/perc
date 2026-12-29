@@ -1,8 +1,8 @@
-# PERC Farms · local prototype
+# PERC Farms
 
 > On Solana mainnet since 28 Dec 2026 at `5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT`, replaceable by PERC's deploy wallet and without outside review. The deployed bytes are the instruction-set version 3 build (96,232 bytes, SHA-256 `71e1048821eef842d72266d6a78822558711089dc3764feb06c80552395f326d`); the sizes further down describe the older version-0 test build of the same source. Current facts: `programs/perc-farm-solana/README.md`.
 
-PERC Farms is a separate, prefunded staking round. A sponsor supplies a fixed PERC budget. Holders enroll before a cutoff, then earn a share of that budget over a set number of Solana slots. The prototype has no deployed program ID, public deposits, trading integration, published proof receipt or independent audit.
+PERC Farms is a separate, prefunded staking round. A sponsor supplies a fixed PERC budget. Holders enroll before a cutoff, then earn a share of that budget over a set number of Solana slots. It has no trading integration, published proof receipt or independent audit.
 
 This is independent of the deployed Percolator trading vault and the conditional-market governance research. It never trades against a market. It has no oracle, keeper, leveraged position, automatic compounding, token emission or advertised annual return. No fee transfer from the existing exchange is assumed.
 
@@ -45,7 +45,7 @@ With 1,000 PERC prefunded, 9,000 staked by one other participant and 1,000 stake
 | Unsigned instructions | [TypeScript builders](../src/lib/perc-farm-tx.ts) and [account and byte checks](../src/test/perc-farm-tx.test.ts) |
 | Solana research program | [Rust crate and instruction layout](../programs/perc-farm-solana/README.md) |
 | Compiled behavior | [Local LiteSVM replay](../scripts/replay-perc-farm.py) with disposable signers and a synthetic SPL mint at the configured address |
-| Future CI | [Farm workflow](../.github/workflows/farm.yml) |
+| CI | The [Lean workflow](../.github/workflows/lean.yml) builds the proofs and runs the axiom audit; the [client workflow](../.github/workflows/client.yml) runs the TypeScript tests |
 
 The Lean theorems refer to the accounting definitions and assume authenticated actors, a funded budget and a reliable slot. They do not prove that the Rust program, the compiled executable, the TypeScript or Solana implements every detail. The differential check compares reward amounts for concrete inputs. The local replay exercises instructions in LiteSVM. Neither check substitutes for a compiled execution proof or an independent review.
 
@@ -65,7 +65,7 @@ The audit fails if a named result uses an axiom outside Lean's standard propext,
 
 ## Compile and replay locally
 
-Use [Anza platform-tools v1.59](https://github.com/anza-xyz/platform-tools/releases/tag/v1.59) on Linux x86-64. The release archive SHA-256 is `638ec41a63206a612885bfa8622c75f175f02a39d18f37e765b77b19f3bd7e0a`. Set PLATFORM_TOOLS to the extracted folder containing rust/ and llvm/. The [workflow](../.github/workflows/farm.yml) also shows the download and digest check.
+Use [Anza platform-tools v1.59](https://github.com/anza-xyz/platform-tools/releases/tag/v1.59) on Linux x86-64. The release archive SHA-256 is `638ec41a63206a612885bfa8622c75f175f02a39d18f37e765b77b19f3bd7e0a`. Set PLATFORM_TOOLS to the extracted folder containing rust/ and llvm/. This build is not run in CI; check the archive digest yourself before using it.
 
 ```sh
 export PLATFORM_TOOLS=/path/to/extracted/platform-tools

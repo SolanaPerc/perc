@@ -123,8 +123,8 @@ version. It is recorded here because it happened.
 - Still not exercised: the vault's own liquidation takeover, the lockup, the deposit limit, more than one market
   per vault, PERC as the margin coin, long waits. Still no outside review.
 
-So the vault stays closed. With the owner's word, the next step would be deploying the patched version and
-exercising the remaining instructions before any deposit screen.
+At the time of that run the vault stayed closed. Since then the patched version was deployed and one capped vault
+opened (see "Patched deployment" below); the instructions listed above are still not exercised.
 
 ## Deployment
 
@@ -136,3 +136,14 @@ The owner was told the above and chose to deploy the 18 December version. Deploy
 
 No vault has been opened with it, the site has no deposit screen for it, and no market's pool is owned by it.
 Anyone could open a vault with this program themselves; that would be theirs, not PERC's.
+
+## Patched deployment
+
+Deployed 28 December 2026 with the owner's word: program `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7`, 74,192
+bytes, SHA-256 `18aaa6b5…2fe4af86`, read back equal to the build of upstream revision `5dc01fcb`. Unlike the
+first program it has an upgrade authority, PERC's deploy wallet, so it can be replaced.
+
+On 29 December 2026 one vault was opened with it (`9euC1pbQ4iHmyv3KYqfvDQ2Loj93HAsToPbxZgSQKcrK`) behind a SOL 10x
+market, with a 10 USDC deposit cap and 2 USDC of the project's own money; a test wallet deposited, traded and
+withdrew. Every transaction is in `scripts/perc-mainnet/vault-receipts.json`. The site takes wallet-signed deposits
+and withdrawals for this vault. It is unreviewed, and the engine's stale-price defect is not fixed by it.

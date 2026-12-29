@@ -20,7 +20,7 @@ sh scripts/verify-programs.sh
 By hand:
 
 1. Use a Solana mainnet RPC and check its genesis hash against `PERC_MAINNET_GENESIS` in `src/lib/perc-mainnet.ts`.
-2. Read the three program accounts listed in that file. Check that they are executable and inspect their loader and program-data accounts.
+2. Read the program accounts listed in [deployments](deployments.md). Check that they are executable and inspect their loader and program-data accounts.
 3. Inspect upgrade authority on chain rather than relying on repository text.
 4. With the Solana CLI, dump each deployed program and compare its byte length and SHA-256 digest with `PERC_MAINNET_PROGRAMS`.
 
@@ -30,7 +30,11 @@ wc -c core.so
 sha256sum core.so
 ```
 
-Repeat for the adapter and matcher addresses. A matching hash identifies bytes; it is not an independent security audit.
+Repeat for every address in [deployments](deployments.md). A matching hash identifies bytes; it is not an independent security audit. To go from source to those bytes, see [reproducible builds](reproducible-builds.md).
+
+## Verify governance, the vault and the metric markets
+
+The realm, vault and market addresses and the transactions that opened them are in [deployments](deployments.md), copied from the receipt files under `scripts/`. Read each account on Solana and check its owner is the program listed; `src/lib/perc-governance.ts` decodes the governance accounts.
 
 ## Verify a transaction
 
@@ -44,9 +48,9 @@ Repeat for the adapter and matcher addresses. A matching hash identifies bytes; 
 
 ```sh
 bun install --frozen-lockfile
-bun run test
+bun run check     # type check, lint, link check, tests with coverage
 ```
 
 Tests exercise account fixtures, transaction-builder parity, activity parsing, margin checks and safety gates. They do not broadcast transactions or require wallet credentials. Some fixtures come from a private chain; passing them is not a new mainnet receipt.
 
-CI runs the same client test command for pushes and pull requests. Read the job result on the exact commit; the existence of a workflow does not mean it passed.
+CI runs the same command for pushes and pull requests. Read the job result on the exact commit; the existence of a workflow does not mean it passed.

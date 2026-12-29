@@ -1,3 +1,3 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
-export default defineConfig({ resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } }, test: { environment: "node", include: ["src/test/**/*.test.ts"] } });
+export default defineConfig({ resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } }, test: { environment: "node", include: ["src/test/**/*.test.ts"], coverage: { provider: "v8", include: ["src/lib/**/*.ts"], reporter: ["text-summary", "json-summary", "lcov"] } } });

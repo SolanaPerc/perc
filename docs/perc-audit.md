@@ -87,10 +87,10 @@ The hosted services' operational code and configuration are private. This reposi
 
 ## Not built
 
-Cross-margin, an open vault with a deposit screen (the vault program is deployed and unused, see `perc-vault-test.md`), the Fair Launch escrow program, server-side alerts that reach a closed browser, an npm release of the SDK, passkeys, and funded bounties.
+Cross-margin, the Fair Launch escrow program, server-side alerts that reach a closed browser, an npm release of the SDK, passkeys, and funded bounties.
 
 ## Order of work from here
 
-1. Shared vault: the engine author's vault passed a full private-chain run and is deployed on mainnet (`perc-vault-test.md`), unused. It is a superseded version. Before any deposit screen: exercise the untested instructions, read the author's later fixes against it, and decide whether to open vaults on it at all. Fair Launch escrow after that.
+1. Shared vault: done in a limited form on 29 Dec 2026. The author's patched vault is deployed, one vault with a 10 USDC cap is open and the site takes wallet-signed deposits (`deployments.md`, `perc-vault-test.md`). The first, unpatched program stays deployed and unused. Still open: the untested instructions (liquidation takeover, lockup, more than one market per vault) and any outside review. Fair Launch escrow after that.
 2. Alerts that reach a closed browser.
 3. A paid price-update source for ETH.

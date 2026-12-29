@@ -4,8 +4,12 @@ What problem does this solve?
 
 ## Verification
 
-Commands run and results. Identify fixture tests, proof builds and chain receipts separately.
+Commands run and their results. Keep these apart: unit and fixture tests, proof builds, private-chain runs, mainnet receipts.
+
+- [ ] `bun run check` (type check, lint, link check, tests with coverage)
+- [ ] `lake build --wfail` for each Lean package touched
+- [ ] Recorded fingerprints updated if compiled bytes changed (`onchain/programs.json`, `scripts/verify-programs.sh`)
 
 ## Safety and compatibility
 
-Describe changed rules or assumptions, upstream compatibility and any limitations.
+Changed rules or assumptions, upstream compatibility, limitations. State anything that is not proved or not tested.

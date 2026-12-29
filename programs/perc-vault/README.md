@@ -3,13 +3,18 @@
 Share accounting for a shared liquidity vault and the allocation rule of a Fair Launch raise, stated and proved in
 Lean 4 with no dependencies.
 
-**Status: rules only.** These Lean rules are not a program and nothing built from them is on Solana. Nothing here takes deposits.
+**Status: model only.** These Lean rules are not a program and nothing built from them is on Solana. The vaults on
+Solana are the engine author's program, which is not derived from these rules.
 
 The engine author's own `PercolatorVault` program is a separate thing: PERC deployed it on mainnet at
 `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp` on 28 Dec 2026, read back byte for byte with no upgrade key. It is
 **unused** — no vault has been opened, no deposit screen exists, and it must not take public deposits. Its author
 patched it on 22 Dec and removed it from his repository on 23 Dec; PERC's copy is the 18 Dec revision. The
 private-chain run of it with the mainnet engine is in `docs/perc-vault-test.md`.
+
+The author's patched revision is deployed separately at `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7` (replaceable by
+PERC's deploy wallet, unreviewed). One vault with a 10 USDC cap is open with it since 29 Dec 2026; see
+`docs/perc-vault-test.md`.
 
 | File | What it states |
 | --- | --- |
