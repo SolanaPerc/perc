@@ -1,7 +1,7 @@
 # perc-metric
 
 An oracle module for Percolator markets on numbers that are not coin prices: how many accounts hold a coin, how much
-was traded, how traders are doing. On Solana mainnet since 28 Dec 2026 at `2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z` (77,560 bytes, SHA-256 `e17bfcac88745fcc727c2ff7ef5d94abb2bf305270e3e513a6675d64cb330881`, read back equal, deploy transaction `4uCLzPu9NtXHwDGfW6izBvGcUkfqoX6sNpi8G6n9tEagbyohpLBmaaaP12rMwhsBgtSeXxpfN2ahSErV89AakSt8`), replaceable by PERC's deploy wallet and without outside review. **Unused:** no feed is open, nothing has been posted, no market reads it.
+was traded, how traders are doing. On Solana mainnet since 28 Dec 2026 at `2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z` (77,560 bytes, SHA-256 `e17bfcac88745fcc727c2ff7ef5d94abb2bf305270e3e513a6675d64cb330881`, read back equal, deploy transaction `4uCLzPu9NtXHwDGfW6izBvGcUkfqoX6sNpi8G6n9tEagbyohpLBmaaaP12rMwhsBgtSeXxpfN2ahSErV89AakSt8`), replaceable by PERC's deploy wallet and without outside review. **In use since 29 Dec 2026:** three feeds are open (holders, 24-hour volume, trader result), each pricing one market PERC launched with a pool of one USDC; receipts in `scripts/perc-metric/open-receipts.json`, including a real round trip on the holders market. The volume metric is version 2 (a floor of 100 and a 10% step): version 1 could not have moved from a small value.
 
 The Percolator engine can price a market from a "Custom FEED" account: 32 bytes holding a price (USD, six decimals),
 a confidence and the slot it was published in. The engine pins the account and its owner program when the market is

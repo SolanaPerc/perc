@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-29T00:13:07.774Z",
+ "network": "Solana mainnet",
+ "program": "56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7",
+ "vault": "9euC1pbQ4iHmyv3KYqfvDQ2Loj93HAsToPbxZgSQKcrK",
+ "vaultAddress": "6b7RctfVeRmcsjetmAKfTYH1eaBSVmLniQk6nLfDmhVL",
+ "market": "4hEopW7M3V1czUtAHQHL5rQL5o89ntCbNtZdMUKbBJ1Y",
+ "dex": "4Z3sQbrE2sRAQaNp6a1UouFDvpgyi2BaSo9DTHVbViDr",
+ "cfg": "5aMaLiWW3neEb1jgTE5pReyDWnCQtdzqEB9o14jjJUbF",
+ "rules": "8yHqnPeJejBUvKc7QBSs3cGhSScYGckEe151xrCa9T9W",
+ "pool": "5StdD8CopQAemjzf86EQoe6ptFHSNi1xWJLy35FPYV2x",
+ "firstReceipt": "CAafArjHPWME9um3zSqD2hagYsdkzKNp1jF8CgYRNSw6",
+ "terms": {
+  "lockupSlots": "0",
+  "depositCapUsdc": "10.00",
+  "minDepositUsdc": "1.00",
+  "withdrawDelaySlots": "0"
+ },
+ "launcher": "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
+ "testDepositor": "8GJfdMtPLoUXM63tmdVL98uWNsA1hHyFYnAZVQ6usvcn",
+ "testDepositorChangeUsdc": "-0.00",
+ "vaultValueUsdc": "2.00",
+ "totalShares": "2000000",
+ "receipts": {
+  "swap": "2Q5pcNLwNuVTiGnBrUB3kf7Hmxe3xmTstWSpY1shZ5oHnk5iWGh3gt5Qs8a4TGoZT2btncXt8ec8rBXz6yRrHxKn",
+  "exchange + market": "5NFdx1zynhKCavkCfadpB71B1fJQGxcYzWLWd8pY9TQJiMZmjfCaEXrkJedMnqpE6MatvG6nWbYECjoKc4CACb4n",
+  "price link, buffer and insurance from the launcher": "JnWnnoq2HM6AqW8p1ayWBmRC4rQkP8uiYTPYA9T8zGDh1NX9Jb59eKZcUzu42QuKFgNhQNwujuwuMh88yREVzFo",
+  "vault fee account": "2aedd11tc1XdDQJ6UfPzdYvSJa4jgmfyvicmGKCPahskCo1Sb3PrcGmBndnDYn6gpqjmroyAYE1EDj6hNvJoRjvW",
+  "vault: terms fixed, pool owned by the vault's own address": "4TpaZoP1BVqiYGNX4A8X5ocJRFBBh9bet8xsNRg1nBJKMTMKCBbRJD388qm6oFfntizoGYTcY7CDEHgE9rZZp7Rn",
+  "pool rules bound to the vault": "168XGND9jDmQRPGUsHMzjTGJcPQSmA6mFLFVkyYWF8d2fKKWwFBQ6Nf4Vi31Nw1JNsZ8AgNzJcLeMem7Msw5xqq",
+  "vault first deposit": "3QK1w32w86nPoRf2VLcFPdCif5ib9r3HmZs9EzoqUFx6Eqo9ZXYaYPbesxgzDHz6YtdnYR5tV186YYHYFMWHTwho",
+  "listed": "4hEopW7M3V1czUtAHQHL5rQL5o89ntCbNtZdMUKbBJ1Y",
+  "fund depositor": "4mUfKxMijCsNHKz8wCpynyo5u4hk1okU2SUv4YboTcam7w3VWfPiMJGNvuYVKmT6CY2JsHsBY3hJguVaZHKxfcoK",
+  "depositor deposits 1 USDC": "CVJa7GU5NsfAevE47uqFSSsBF6ZkjgoHzLA8GN6BkdM385dgzBvEp6MGXjmJbc5oUmTGmGHbVpSC9rsA9Q7eh75",
+  "trader margin in": "N2NJWBBx4neR51giDFPH7T69JYVaCNifuS4kJrHc4q9Yypcv7kbinRKioHDnfp1mhCYRw477iS7sHCUVVtW58yB",
+  "open long against the vault's pool": "5NY19wZ3vymaeLUFtcTaigdW8csy6FQo2TVVZBRSyztUcnqrC6KVKjTaZuAXjgQBy1oLPyeyPi6pEib8h5Hb5PKc",
+  "close long": "3yov848QcprK61CwDH6qCpWvUw5F8ZPaWESfDtsjPFyomw8JxCPcydBJekV6UQRorkceewDC6TzQYeQzNJPKKrD1",
+  "trader margin out": "5KdZXHHv9pPgtsupsVfw5djyK8PX473dab8rv8sRPnn7pw2LDSgMsrr8JMu25d7xi7HmJGX72Rqck3V7xKRnw6AJ",
+  "depositor withdraws every share": "i4bvcQoxL9MsKeq1FKKJo6MR4Nf2cPeDEfweadHzYp4ns52FSWMHRXQnRns7oc3GjBz8pvPYsjyCPJpvfuQgtSj"
+ }
+}

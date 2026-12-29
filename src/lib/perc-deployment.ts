@@ -194,7 +194,7 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     origin: "upstream engine, deployed unchanged",
     source: { repository: PERC_ENGINE_SOURCE.repository, revision: "5dc01fcbe5c19e0016ae529cfa8b33c9ddaf4706", target: "Percolator.PercolatorVault" },
     deployedAt: "2026-12-28",
-    status: "Deployed and byte-matched, but unused: no vault has been opened and no deposit screen exists. Unreviewed. Its author left one gap open in it himself and removed the vault from his repository the next day; the engine's stale-price defect is not fixed by it; the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
+    status: "Deployed and byte-matched. One vault is open with it since 29 Dec 2026, holding the project's own 2 USDC behind one SOL market, deposits capped at 10 USDC; the site has no deposit screen. Unreviewed. Its author left one gap open in it himself and removed the vault from his repository the next day; the engine's stale-price defect is not fixed by it; the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
     verify: "sh scripts/verify-programs.sh",
   },
   {
@@ -204,7 +204,7 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     origin: "PERC's own code",
     source: { repository: PERC_REPO, revision: "9f399bf46f1c11550f8b71a16fe92617ce13cd8e", target: "programs/perc-metric", build: "sh scripts/build-perc-metric-sbf.sh" },
     deployedAt: "2026-12-28",
-    status: "Deployed and byte-matched, but unused: no feed is open, nothing has been posted and no market reads it. Unreviewed. One key the site holds decides every number inside each feed's limits, so it is not an independent oracle and the program cannot check a number. PERC's deploy wallet can still replace it.",
+    status: "Live since 29 Dec 2026: three feeds (PERC holders, 24-hour volume, trader result), each pricing one market with a pool of one USDC. Unreviewed. One key the site holds decides every number inside each feed's limits, so it is not an independent oracle and the program cannot check a number; a number moves only when someone posts and can lag. PERC's deploy wallet can still replace it.",
     verify: "sh scripts/verify-programs.sh",
   },
 ] as const;
@@ -233,6 +233,8 @@ export const PERC_SITE_ENFORCED = [
   "The liquidation runner, the burn runner, the price poster and PERC account wallets are keys the site holds. Their rules are code on a server, not locks on Solana.",
   "A market is listed on the site only after it has been read back from the chain.",
   "A coin market is priced from PERC's own price account, written only by the site's poster key.",
+  "A number market (holders, volume, trader result) is priced by a number PERC's server computes and its metric poster key writes; the program bounds each move and stores the hash of the published reading, and only PERC's deploy wallet's markets on these feeds are listed.",
+  "A market backed by a shared vault is listed only by PERC's own script, after the vault, its pool and the stale-price margin were read from the chain.",
 ] as const;
 
 /** Defects the deployed programs still carry. They cannot be patched in place. */

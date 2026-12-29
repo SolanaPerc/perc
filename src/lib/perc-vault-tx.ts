@@ -21,10 +21,17 @@ export const PERC_VAULT_SIZE = 304, PERC_VAULT_RECEIPT_SIZE = 152;
 /**
  * The vault's author patched it on 22 Dec 2026 (upstream 5dc01fcb: three fixes around pausing the pool while withdrawals wait). The patched
  * program keeps a 320-byte vault and refuses the 304-byte one. On mainnet since 28 Dec 2026 at a new address (the unpatched program above cannot
- * be changed), read back byte for byte, replaceable by PERC's deploy wallet. Unused: no vault is open, the builders in this file still point at
- * the older program, and `PERC_VAULT_LIVE` stays false. Rehearsed on a private chain (`docs/perc-vault-test.md`).
+ * be changed), read back byte for byte, replaceable by PERC's deploy wallet. The site's vault work uses this program, never the older one. Rehearsed on a private chain
+ * (`docs/perc-vault-test.md`); one vault is open with it (`PERC_VAULT_FIRST`).
  */
 export const PERC_VAULT_PATCHED = { revision: "5dc01fcbe5c19e0016ae529cfa8b33c9ddaf4706", size: 320, program: "56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7", sha256: "18aaa6b5efe8f7898950f5e7e006977842bf1ed4549540017b70e8952fe4af86", bytes: 74_192, deployTransaction: "5jxQjfwcpXsk1Eo1Lscg22zUSktkedWgZhFKv3QS3A2Bwvdm3baXgerAoLKMCctbXb7XfWHypGVfJJtvpFrZAHHT" } as const;
+/**
+ * The first vault, opened by PERC's deploy wallet on 29 Dec 2026 at the owner's word (`scripts/perc-mainnet/open-vault.ts`,
+ * receipts beside it): a SOL market at 10x whose pool belongs to the vault's own address. Deposits are capped at ten USDC
+ * by the vault's fixed terms, withdrawals are paid at once, and it holds the project's own two USDC. The site has no
+ * deposit screen, so `PERC_VAULT_LIVE` stays false. Pages read its state from Solana, never from here.
+ */
+export const PERC_VAULT_FIRST = { program: PERC_VAULT_PATCHED.program, vault: "9euC1pbQ4iHmyv3KYqfvDQ2Loj93HAsToPbxZgSQKcrK", address: "6b7RctfVeRmcsjetmAKfTYH1eaBSVmLniQk6nLfDmhVL", market: "4hEopW7M3V1czUtAHQHL5rQL5o89ntCbNtZdMUKbBJ1Y", pool: "5StdD8CopQAemjzf86EQoe6ptFHSNi1xWJLy35FPYV2x" } as const;
 /** Shares locked for good out of the first deposit, and the smallest first deposit the program accepts. */
 export const PERC_VAULT_DEAD_SHARES = 1_000n, PERC_VAULT_MIN_FIRST_DEPOSIT = 1_000_000n;
 /** The longest lockup (about a day) and withdrawal wait (about a week) the program accepts, in slots. */

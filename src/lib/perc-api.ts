@@ -3,6 +3,7 @@
  * shapes it answers with. Pure: no network. The docs page and the OpenAPI file are built from `PERC_API_ENDPOINTS`, so
  * they cannot describe an endpoint that does not exist. Nothing here writes, signs or names a private table.
  */
+import { percMetricByFeed } from "./perc-metric";
 import { PERC_MARGINS, percMargin, percMarginName } from "./perp-network";
 import type { PercFeedState } from "./perc-discover";
 import { percPoolResult } from "./perc-analytics";
@@ -74,7 +75,7 @@ export function percApiMarket(r: PercApiRow, read: PercApiRead | null, recent: P
   const e = read?.engine ?? null;
   return {
     market: r.market, exchange: r.dex, ticker: `${r.symbol}-PERP`, symbol: r.symbol, name: r.name,
-    marginCoin: coinOf(r.coin), underlyingCoin: r.underlying, launcher: r.launcher, launchSignature: r.signature, confirmedAt: r.confirmed_at,
+    marginCoin: coinOf(r.coin), underlyingCoin: percMetricByFeed(r.underlying) ? null : r.underlying, launcher: r.launcher, launchSignature: r.signature, confirmedAt: r.confirmed_at,
     feeRecipient: r.fee_destination === "burn" ? "perc-burn-wallet" as const : "launcher" as const,
     tradable: hasPool(r),
     engine: e ? { status: e.status, price: percApiAmount(e.price), maxLeverage: e.imBps > 0n ? Number(10_000n / e.imBps) : null, maintenanceMarginBps: Number(e.mmBps), tradeFeeBps: Number(e.feeBps), priceStepBps: Number(e.stepBps), openInterestLong: percApiAmount(e.oiLong), openInterestShort: percApiAmount(e.oiShort), insurance: percApiAmount(e.insurance), stalePriceBand: percMarketStalePriceRisk({ price: String(e.price), stepBps: Number(e.stepBps) }) } : null,

@@ -1,0 +1,78 @@
+{
+ "at": "2026-12-29T00:06:40.024Z",
+ "network": "Solana mainnet",
+ "program": "2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z",
+ "launcher": "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
+ "trader": "8GJfdMtPLoUXM63tmdVL98uWNsA1hHyFYnAZVQ6usvcn",
+ "poolUsdc": "1.00",
+ "markets": {
+  "holders": {
+   "market": "8uj4upvoM7a32iKEHcMjsqp5HHYhKhS8rbmyEisj2Xyn",
+   "dex": "GiLwJNCRRcNwdhxcdE5m32Ty6idxznMtke1Fpvw6TjVw",
+   "cfg": "7Xw8NXwj6akD7Fu5A7YGYVbT6fzRhcSAkvgyHxQpbD5Y",
+   "rules": "DyNbkuUBXNBMiyttR4nNzxsFGHuwPBCJxGBVAmwsGaUT",
+   "pool": "9bPbVHuASuD23FUeqA3JuZGtupBbwDi88ASPsU28xVX7"
+  },
+  "volume": {
+   "market": "2Hf5fCACSCtuq98zrsLS2HK7MnBwRe1QujyjvoQpByZa",
+   "dex": "HsaGChTQygfqSJu1Tew7vmcszvgcrEqDDnXtyA4zR1sb",
+   "cfg": "7BHhw7g6xg7xi7tYpkXomgCS1tt9gA9dXNBMahGMdBWQ",
+   "rules": "8RfCGFVEQJZaavJDTNT8recZ1r2gnimnVHghW3mNN2VC",
+   "pool": "Hzicu9utpke5J8b8U2ks8CX7F2EyyQ1mdz3sxt8UKZh"
+  },
+  "profit": {
+   "market": "2JdUiQmxiqBe3CGy97FrTKqz7vqm729cyRUvrjVpkqPr",
+   "dex": "6SXU9deuhaCmRFfzmVeNwAuAtURTjk2vnZPqtvsfGduU",
+   "cfg": "2a2kZavkX9ikGQk7WqZ6a8Njvzmry8VzjMxQynm969nq",
+   "rules": "GfZP5NdzVzAS7PYUihaTSEaQBnxdmdU4YDB44u6sdr2R",
+   "pool": "34baufA3sNhY8Yg7ieWTudNJsa789WcDK8e9JNYwnyih"
+  }
+ },
+ "feeds": {
+  "holders": {
+   "value": "986",
+   "priceUsd": "9.86",
+   "posts": "5",
+   "evidence": "7490264b8f8c60880e97d80773a0a649cd845d5b562cf610872c44b2e2ea43ca"
+  },
+  "volume": {
+   "value": "123",
+   "priceUsd": "1.23",
+   "posts": "3",
+   "evidence": "bc7cb558b0b1204aab74caba52c59d7b5fdc7441ac3f09a0fddcded995ed0419"
+  },
+  "profit": {
+   "value": "99999",
+   "priceUsd": "999.99",
+   "posts": "3",
+   "evidence": "2ff6e068059cbf91b335fcce8afecb65634a56a2216c87bb272419a52af0bd88"
+  }
+ },
+ "traderChangeUsdc": "0.00",
+ "receipts": {
+  "swap": "5eRar1TJWm82L8rR9yc8DDiMyRDUGmzcW8crGThXtLqR2NKhcnbFGnxx4Nx1WnzE1PYJCcHUcgoBc3SzBz8a3hVD",
+  "holders open feed": "3CbjPcFTxUwjc9S59E5Qe7BidF8J9tqvgXEsGpCfpwgewA2VhXLDoXAjYs7dFtUipxFyC88vTSQDfLtn6BhqZvew",
+  "holders first post": "2PNeJEhkMNZAaH7MdZ7sqXczAzmwDW3uZLpsbVQDeapndyiBpdFw4NUxi49hXBHkdemSNdCLkPZPLU2ygdrosegu",
+  "holders launch 1/3 exchange + market": "5qCrjZyMchKhYATZWqyH8p7JC37xeQ1Uxrg7kndbf4mLty3dGvg1MDy1oSPjAbUBcXmHJdXjh6GJWvABdG6bbEJ9",
+  "holders launch 2/3 price link + pool funds": "6NF3yH6fD8ES6vSJ13XfZcx9czSEAcn8epsCHZWCf9cZYcjALoP1yN24qzEczYXMaKY25MLQrYMU4saTwLrc67E",
+  "holders launch 3/3 pool rules + open": "5U2HxUJUqw4fHL57vkQi8kroGDaCvfAnzZcGHFkJLfhRCrfYtdxcpKVF196gsAzSCwTXbWrrktwKnAa3rttfkUTR",
+  "holders listed": "8uj4upvoM7a32iKEHcMjsqp5HHYhKhS8rbmyEisj2Xyn",
+  "fund trader": "AxW7GiXrY4Kj3yExAnGbqwDHvAp6CYEZuu5kZobfAFdChBGUA7cquim571HwgbiugH24fJGXY4ZhKhW5vESEsgx",
+  "deposit": "3bQjA15hkj9wbdcKrovG2wAqfqYgd2knU8shhypjkRTBLe6icPhfdty9DbHJbSzSMBXUW1jPPPpuzbs95daQyPAN",
+  "open long": "3UD4F78ZCw97KJXusr35pqEdU5Ff3zrp42f7DPANAjkQy1NVP2Vp7gMaPiKM1qDK9cJs4NBhXVw8fpbeJJzdvrvy",
+  "close long": "7rKXs94DSE1bTMArjRTywNCx6pRPq9Q5k5w9N1qYeHKe8v7wWHZ3V3D4Ey3XzCDN39u3tMXi3B4YVkBQgA823dd",
+  "withdraw": "2zBV9sBnBhbJLHvz8EpR97hypH8fp5s4VtvPg2tMugCtofXfp7VEbjsjiCpRW9e2tGJwbkNt4NpC2jKdP6LLt2xb",
+  "volume open feed": "2BGxsn8PZu3RNKPMNMAyyqqiii2vSewoAdgLqFuJvqEs8v3SMSUXgfUJhtV2zEWWL4WbjNr1VBNUx7tkkkL52vvA",
+  "volume first post": "4PVNUAyiKzoZiBFfZDo3Uoa7pj2whdY62fcuTpF8sgQzgNE9VyJtsKmm9wbXoY9wWG3FEL5CDFFcuddvmfdkdK6J",
+  "volume launch 1/3 exchange + market": "4QRAoJ7q7PH1VYAXZqFQ5pfP2LiHupgT5hjQXMC4LxuYCzG1CPugowqLj1FgxvnjB72tJQzhSBNoLskm2TfcXiWE",
+  "volume launch 2/3 price link + pool funds": "2jbTHMYcgD6xJmxvksitAz45P63T2DTHdTejn8qS7duzbDm5bsorZLBYzv7NhR8U72DXb6xxJ2YnFt8vkfZE6cGX",
+  "volume launch 3/3 pool rules + open": "2BQQtwkKuFzceGResCvz2j75nw157t31vRm58Q12RnatUFhnw8UETBhyXGfczHBnVCuER2PJ2EP7whtoTmTPqHMT",
+  "volume listed": "2Hf5fCACSCtuq98zrsLS2HK7MnBwRe1QujyjvoQpByZa",
+  "profit open feed": "248MCj6hj9cQn6QkFLJG3tQaiMDpkc4ZLKv6NTv7Q5PM4scwWjH7cgX5eGh2zyLPTaYXyz8ji9kyBCHU6pxPAxuM",
+  "profit first post": "33JfXcDbLXApXmt2JTR3VJPbyHBZSVw9BUTDVv4N3571gm78bEn8189Gs8GBxz2nXLoD3qaaFRigX6ksgsDBtdDe",
+  "profit launch 1/3 exchange + market": "NSxAW9e4PiFKK2MmqHdAFtrBfiMgQP2zDGyEQgWVgcsg68h1kaaL6kFxLU2tXwCBBoiJjeDzdDj57e8Bb4GTJZ9",
+  "profit launch 2/3 price link + pool funds": "3gNUAMmJPpMLjHMEh1Lh12FEEJvRMH8JLzzSkebKNRAK2mqEiop1DyzhJuohxRPM9ktVTso7teEMsLzPLM3U9TfT",
+  "profit launch 3/3 pool rules + open": "37wm6iBQW8x7bfjWnoV2Jwnzdz6w6hfrnm92x7PKkRGn4TmWBQRi2U4otYqMjAk6AmPbyyXVtBdb612aUmU8ExR6",
+  "profit listed": "2JdUiQmxiqBe3CGy97FrTKqz7vqm729cyRUvrjVpkqPr"
+ }
+}

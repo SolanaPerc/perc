@@ -223,7 +223,7 @@ export type PercChainAccount = { owner: string; data: Uint8Array } | null;
  * from `cfg` and from the launcher.
  */
 // A price link with a second (quote) feed or a hybrid price (flag bits 1 and 8) is refused: the price would not be the ticker's feed alone.
-export function percPoolProblem(p: { engine: string; market: string; dex: string; launcher: string; /** The key the market pays its fees to when that is not the launcher (a burn market). */ feesTo?: string; coin: string; symbol: string; cfg: string; rules: string; pool: string; priceAuthority: string;
+export function percPoolProblem(p: { engine: string; market: string; dex: string; launcher: string; /** The key the market pays its fees to when that is not the launcher (a burn market). */ feesTo?: string; /** The pool account's owner when it is not the launcher: a shared vault's own address. */ poolOwner?: string; coin: string; symbol: string; cfg: string; rules: string; pool: string; priceAuthority: string;
   feed?: { symbol: string; feed: string; custom?: unknown };
   accounts: { market: PercChainAccount; cfg: PercChainAccount; rules: PercChainAccount; pool: PercChainAccount } }): string | null {
   const pyth = p.feed ? null : percFeed(p.symbol), feed = p.feed ?? pyth, a = p.accounts;
@@ -237,7 +237,7 @@ export function percPoolProblem(p: { engine: string; market: string; dex: string
   const rules = a.rules?.owner === PERC_MATCHER ? percReadPoolRules(a.rules.data) : null;
   if (!rules || rules.pool !== p.pool || rules.dex !== p.dex || rules.marketId !== market.marketId || rules.feed !== feed.feed) return "The pool's rules do not belong to this market.";
   const pool = a.pool?.owner === p.engine ? percReadPortfolio(a.pool.data) : null;
-  if (!pool || pool.owner !== p.launcher || pool.dex !== p.dex || pool.matcher !== p.rules) return "The launcher's pool is not open to traders.";
+  if (!pool || pool.owner !== (p.poolOwner ?? p.launcher) || pool.dex !== p.dex || pool.matcher !== p.rules) return p.poolOwner ? "The vault's pool is not open to traders." : "The launcher's pool is not open to traders.";
   return null;
 }
 

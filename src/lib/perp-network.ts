@@ -58,8 +58,8 @@ export const percExplorer = (net: PercNetId, address: string, kind: "address" | 
   net === "mainnet" ? `https://solscan.io/${kind === "tx" ? "tx" : "account"}/${address}` : `https://explorer.solana.com/${kind}/${address}?cluster=devnet`;
 
 /** What a launch puts behind its market for a pool of `deposit`: a tenth more as bad-debt buffer and a tenth as insurance. */
-export function percPoolParts(deposit: bigint): { deposit: bigint; buffer: bigint; insurance: bigint; total: bigint } {
-  if (deposit < 100n * USD) throw new Error("A pool needs at least 100 coins.");
+export function percPoolParts(deposit: bigint, least: bigint = 100n * USD): { deposit: bigint; buffer: bigint; insurance: bigint; total: bigint } {
+  if (deposit < least || deposit < 10n) throw new Error(`A pool needs at least ${least / USD} coins.`);
   const tenth = deposit / 10n;
   return { deposit, buffer: tenth, insurance: tenth, total: deposit + 2n * tenth };
 }

@@ -6,6 +6,8 @@
  */
 /** False until a vault is opened on mainnet and the site takes deposits into it. The vault program being deployed does not make this true. Pages quote this. */
 export const PERC_VAULT_LIVE = false;
+/** The market backed by the first vault (`PERC_VAULT_FIRST` in `perc-vault-tx.ts`, tested equal); kept here so pages need no Solana library to name it. */
+export const PERC_VAULT_FIRST_MARKET = "4hEopW7M3V1czUtAHQHL5rQL5o89ntCbNtZdMUKbBJ1Y";
 /** Shares locked for good out of the first deposit, so the first depositor cannot inflate the share price to round later ones to zero. */
 export const PERC_VAULT_LOCKED_SHARES = 1_000n;
 export const PERC_VAULT_MIN_FIRST = 10_000_000n; // 10 coins at six decimals

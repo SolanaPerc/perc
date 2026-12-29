@@ -8,8 +8,8 @@
  */
 import { sha256 } from "@noble/hashes/sha2.js";
 
-/** False until the owner has switched posting on. The program is on mainnet (below), but no feed is open and nothing is posted. Pages and launch code quote this. */
-export const PERC_METRIC_LIVE = false;
+/** True since the owner's word of 28 Dec 2026 23:57 UTC: the three feeds are open and each order on their markets carries a post. Pages and launch code quote this. */
+export const PERC_METRIC_LIVE = true;
 /** On Solana mainnet since 28 Dec 2026, read back byte for byte and equal to `PERC_METRIC_BUILD`; PERC's deploy wallet can still replace it. */
 export const PERC_METRIC_PROGRAM: string | null = "2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z";
 export const PERC_METRIC_DEPLOY_TX = "4uCLzPu9NtXHwDGfW6izBvGcUkfqoX6sNpi8G6n9tEagbyohpLBmaaaP12rMwhsBgtSeXxpfN2ahSErV89AakSt8";
@@ -33,18 +33,37 @@ export type PercMetricTerms = {
   maxMoveBps: bigint;
   /** The least number of slots between two posts. */
   minSlots: bigint;
+  /** The feed's two accounts on Solana, derived from the terms above (tested); markets are priced by `feed`. */
+  feed: string; spec: string;
+  /** What the project's own market on it launches with. */
+  leverage: 2 | 5; feeBps: 30;
 };
 /** One post per 150 slots (about a minute) and 2% a post: a number can at most double in about 35 posts. */
 const PACE = { maxMoveBps: 200n, minSlots: 150n } as const;
 export const PERC_METRICS: readonly PercMetricTerms[] = [
-  { key: "holders", name: "PERC holders", symbol: "HOLDERS", unit: 10_000n, ...PACE,
+  { key: "holders", name: "PERC holders", symbol: "HOLDERS", unit: 10_000n, ...PACE, feed: "9xrpyLxvhUgr8yJzj2vagAuDdHZB9MXvET261f1Ht4kV", spec: "2GZczqy2AKo49F11e3qDo7KjtYrspsu89VHZ5FTZr4h9", leverage: 5, feeBps: 30,
     definition: "PERC holders, v1. The number of SPL token accounts of mint 2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc on Solana mainnet that hold more than zero, counted from one finalized reading of every account of that mint. One holder is priced at $0.01. Token accounts are counted, not people: one person with two accounts counts twice, and a pool or an exchange counts once." },
-  { key: "volume", name: "PERC 24h volume", symbol: "VOLUME", unit: 10_000n, ...PACE,
-    definition: "PERC 24-hour volume, v1. One, plus the whole US dollars of confirmed buys and sells in the 24 hours before the reading, over every market listed by PERC on Solana mainnet whose margin coin is USDC: for each fill, quantity (six decimals) times price (six decimals), summed and rounded down to a dollar. Liquidations and markets margined in other coins are not counted. One dollar of volume is priced at $0.01. The added one keeps the number above zero on a day without trades." },
-  { key: "profit", name: "PERC trader result", symbol: "PNL", unit: 10_000n, ...PACE,
+  // Version 2, before any feed was opened: a floor of 100 so that one dollar is at most 1% (a value of 24 could never move inside a 2% step), and 10% a post because a day's volume can change many times over.
+  { key: "volume", name: "PERC 24h volume", symbol: "VOLUME", unit: 10_000n, maxMoveBps: 1_000n, minSlots: 150n, feed: "BRL6U7jgb7oobxevJXBYDu3njiubkZFJunkw9hhUQGBA", spec: "B3ofkPVahSjAaFPxAaqeck2V8ReUTthgyhk3kRWAQXKw", leverage: 2, feeBps: 30,
+    definition: "PERC 24-hour volume, v2. One hundred, plus the whole US dollars of confirmed buys and sells in the 24 hours before the reading, over every market listed by PERC on Solana mainnet whose margin coin is USDC: for each fill, quantity (six decimals) times price (six decimals), summed and rounded down to a dollar. Liquidations and markets margined in other coins are not counted. One dollar of volume is priced at $0.01. The added hundred keeps the number above zero on a day without trades and one dollar within one step." },
+  { key: "profit", name: "PERC trader result", symbol: "PNL", unit: 10_000n, ...PACE, feed: "6va84BVSaaFn4CbaTSPCUAMXTC3sPAnTFkivsDgoW443", spec: "8GLwFz9XyCCMzh11fak17ZfBFzSFwtEMNkcDL8TbJcSj", leverage: 5, feeBps: 30,
     definition: "PERC trader result, v1. 100,000, plus the whole US dollars by which what traders hold and have taken out exceeds what they put in, over every USDC-margined market listed by PERC on Solana mainnet: (free balance of every trader account at the reading, plus all confirmed withdrawals) minus (all confirmed deposits), pool accounts excluded, rounded down to a dollar, and never less than 1. Unrealised gains and losses of open positions are not counted until they are closed. One dollar is priced at $0.01. The added 100,000 keeps the number above zero while traders are down by less than that." },
 ] as const;
 export const percMetric = (key: string): PercMetricTerms | null => PERC_METRICS.find((m) => m.key === key) ?? null;
+/** The metric a price account belongs to, or null: a market whose saved underlying is this address is a metric market. */
+export const percMetricByFeed = (address: string | null | undefined): PercMetricTerms | null => (address ? PERC_METRICS.find((m) => m.feed === address) ?? null : null);
+/** A saved reading is used for posts this long before the number is computed again. */
+export const PERC_METRIC_READING_MS = 5 * 60_000;
+/**
+ * The project's markets on these feeds start with a pool of one USDC (owner's choice, 29 Dec 2026). The engine's usual
+ * smallest margin of one coin would leave such a pool unable to take any order, so these markets set it to a cent:
+ * one order is then about ten cents at most.
+ */
+export const PERC_METRIC_POOL = 1_000_000n, PERC_METRIC_MIN_MARGIN = 10_000n;
+/** The only wallet whose market on a metric feed is listed. */
+export const PERC_METRIC_LAUNCHER = "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB";
+/** What every page showing a metric market says about its price. */
+export const PERC_METRIC_TRUST = "This number is computed by PERC's server from public data and written by one key the site holds. The program limits how far and how often it moves and keeps the hash of each reading; it cannot check the number, and nobody outside has reviewed it. It moves only when someone posts, one step at a time, so it can lag the real figure.";
 
 const u64 = (v: bigint): Uint8Array => { if (v < 0n || v >= 1n << 64n) throw new Error("That number does not fit."); const b = new Uint8Array(8); new DataView(b.buffer).setBigUint64(0, v, true); return b; };
 const join = (...parts: Uint8Array[]): Uint8Array => { const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0; for (const p of parts) { out.set(p, at); at += p.length; } return out; };
@@ -94,6 +113,18 @@ export function percMetricNextValue(t: Pick<PercMetricTerms, "unit" | "maxMoveBp
   return value === last && target !== last && t.unit === 1n ? percMetricStep(last, target, t.maxMoveBps) : value;
 }
 
+/**
+ * The value a post should carry now. Before the first post: the target. While the feed's wait since its last move is
+ * not over, or the target is where the feed already is: the feed's own value again, which only renews its slot.
+ * Otherwise one step towards the target. `spec` is the chain's record, `slot` the chain's slot now.
+ */
+export function percMetricPostValue(t: Pick<PercMetricTerms, "unit" | "maxMoveBps" | "minSlots">, spec: Pick<PercMetricSpec, "posts" | "value" | "slot"> | null, slot: bigint, target: bigint): bigint {
+  if (!spec || spec.posts === 0n) return percMetricNextValue(t, null, target);
+  // One slot of slack: a post rehearsed now must still be allowed when it lands.
+  if (target === spec.value || slot < spec.slot + t.minSlots + 1n) return spec.value;
+  return percMetricNextValue(t, spec.value, target);
+}
+
 export type PercMetricFeed = { price: bigint; conf: bigint; slot: bigint };
 export function percMetricReadFeed(data: Uint8Array | null | undefined): PercMetricFeed | null {
   if (!data || data.length !== PERC_METRIC_FEED_SIZE) return null;
@@ -113,11 +144,11 @@ export function percMetricReadSpec(data: Uint8Array | null | undefined): PercMet
 const DOLLAR = 1_000_000n;
 /** Holders: token accounts with more than zero. */
 export const percHoldersValue = (balances: readonly bigint[]): bigint => BigInt(balances.filter((b) => b > 0n).length);
-/** 24-hour volume: one, plus whole dollars of buys and sells. `qty` and `price` carry six decimals. */
+/** 24-hour volume: one hundred, plus whole dollars of buys and sells. `qty` and `price` carry six decimals. */
 export function percVolumeValue(fills: readonly { kind: string; qty: bigint | null; price: bigint | null }[]): bigint {
   let micro = 0n;
   for (const f of fills) if ((f.kind === "buy" || f.kind === "sell") && f.qty !== null && f.price !== null && f.qty > 0n && f.price > 0n) micro += (f.qty * f.price) / DOLLAR;
-  return 1n + micro / DOLLAR;
+  return 100n + micro / DOLLAR;
 }
 /** Trader result: 100,000 plus whole dollars of (free balances + withdrawals - deposits), never under 1. All in USDC's six decimals. */
 export function percProfitValue(r: { balances: readonly bigint[]; deposits: readonly bigint[]; withdrawals: readonly bigint[] }): bigint {

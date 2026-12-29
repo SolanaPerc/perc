@@ -149,11 +149,12 @@ export type PercTradableRents = { dex: number; market: number; cfg: number; acco
  * With `fees`, the market's trade fees belong for good to `fees.to` instead of the launcher, and the first transaction
  * sends that key `fees.gas` lamports for its network fees; the pool stays the launcher's either way.
  */
-export async function percTradableLaunch(brief: PercBrief, feed: PercFeedLink, k: PercTradableKeys, rents: PercTradableRents, poolDeposit: bigint = PERC_POOL.deposit, fees?: { to: PublicKey; gas: bigint }, margin?: PercMargin): Promise<{ market: TransactionInstruction[]; pool: TransactionInstruction[]; open: TransactionInstruction[]; poolAccount: PublicKey }> {
+export async function percTradableLaunch(brief: PercBrief, feed: PercFeedLink, k: PercTradableKeys, rents: PercTradableRents, poolDeposit: bigint = PERC_POOL.deposit, fees?: { to: PublicKey; gas: bigint }, margin?: PercMargin, /** A project market with a pool below the offered sizes and its own smallest margin (metric markets). */ small?: { minMargin: bigint }): Promise<{ market: TransactionInstruction[]; pool: TransactionInstruction[]; open: TransactionInstruction[]; poolAccount: PublicKey }> {
   if (feed.symbol !== brief.symbol) throw new Error("The price feed does not belong to this coin.");
-  if (margin ? !percMargin(margin.coin)?.poolSizes.includes(poolDeposit) : !percIsPoolSize(poolDeposit)) throw new Error("That pool size is not offered.");
+  if (!small && (margin ? !percMargin(margin.coin)?.poolSizes.includes(poolDeposit) : !percIsPoolSize(poolDeposit))) throw new Error("That pool size is not offered.");
+  if (small && (small.minMargin <= 0n || small.minMargin * 10n > poolDeposit / 10n)) throw new Error("That smallest margin leaves the pool unable to take an order.");
   const coin = margin ? new PublicKey(margin.coin) : COIN, freezable = margin ? margin.freezable : PERC_NET.coinFreezable;
-  const parts = percPoolParts(poolDeposit), params = percParams(brief), caps = percPoolCaps(params.initPrice, params.imBps, poolDeposit), pool = await percAccountOf(k.payer, k.dex), v = { dex: k.dex, wallet: k.payer, coin };
+  const parts = small ? percPoolParts(poolDeposit, poolDeposit) : percPoolParts(poolDeposit), params = small ? { ...percParams(brief), minMm: small.minMargin } : percParams(brief), caps = percPoolCaps(params.initPrice, params.imBps, poolDeposit), pool = await percAccountOf(k.payer, k.dex), v = { dex: k.dex, wallet: k.payer, coin };
   const fresh = (key: PublicKey, space: number, lamports: number, owner: PublicKey) => SystemProgram.createAccount({ fromPubkey: k.payer, newAccountPubkey: key, space, lamports, programId: owner });
   return {
     poolAccount: pool,
