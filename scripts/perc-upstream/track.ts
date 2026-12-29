@@ -36,7 +36,7 @@ async function main() {
     const d = await get(`https://api.github.com/repos/${REPO}/compare/${DEPLOYED.revision}...main?per_page=250&page=${page}`);
     total = d.total_commits;
     if (!d.commits.length) break;
-    for (const c of d.commits) commits.push({ sha: c.sha, date: c.commit.author.date, title: c.commit.message.split("\n")[0].slice(0, 200) });
+    for (const c of d.commits) commits.push({ sha: c.sha, date: c.commit.author.date, title: (c.commit.message.split("\n")[0] ?? "").slice(0, 200) });
     head = d.commits[d.commits.length - 1] ?? head;
     if (commits.length >= total) break;
   }

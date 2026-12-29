@@ -53,7 +53,14 @@ PLATFORM_TOOLS=/path/to/platform-tools-v1.59 sh scripts/build-perc-farm-sbf.sh
 
 Both remap local paths so the output does not depend on where the repository sits. Compare the printed hash with
 the `metric` and `farm` rows. The coin price-account program's recipe and expected hash are in
-`programs/perc-feed/README.md`. These builds are not yet run in CI.
+`programs/perc-feed/README.md`.
+
+`PLATFORM_TOOLS=… sh scripts/check-rust-builds.sh` runs both builds and compares size and SHA-256 with the rows of
+`scripts/verify-programs.sh`; the `rust.yml` workflow does the same after checking the tools archive against a
+pinned SHA-256 (`638ec41a…7e0a` for `platform-tools-linux-x86_64.tar.bz2`, v1.59). On 29 Dec 2026 PERC ran it from
+a fresh copy of this repository on a second machine and both programs matched. That is a deterministic rebuild by
+PERC, not a reproduction by an outside party. The coin price-account program needs a different toolchain
+(`cargo-build-sbf 4.3.0`, tools v1.57) and is not covered by the script or by CI.
 
 ## Vault programs
 

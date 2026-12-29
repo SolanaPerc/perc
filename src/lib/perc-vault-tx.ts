@@ -13,7 +13,7 @@ import { PERC_MATCHER } from "./perp-trade";
 /**
  * The vault program on Solana mainnet: deployed 28 Dec 2026 with no upgrade key, read back and matching the compiled
  * bytes. It is the upstream revision of 18 Dec 2026, which its author later patched and withdrew; no vault has been
- * opened with it and the site takes no deposits.
+ * opened with it and the site builds no transaction for it. The vault that is open runs on `PERC_VAULT_PATCHED` below.
  */
 export const PERC_VAULT_PROGRAM = "37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp", PERC_VAULT_PROGRAM_SHA256 = "abffc0196a2bdc86a626a7eb5907c8e02cafad9fe3747482a328303d870ec4e2", PERC_VAULT_PROGRAM_BYTES = 69_120;
 export const PERC_VAULT_DEPLOY_TX = "26YNzETMveEyFEzpqHe8W1axr4fX9cA3ssmHeJ9MyK1kvPadBgX1pzNKLZsPm5fUVhcFPeMGGphPexYbiefBgReF";

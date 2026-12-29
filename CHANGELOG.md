@@ -4,6 +4,33 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+### Phase 6: formal models of the price programs
+
+- `programs/perc-oracle`: Lean 4 models of `perc-metric`, `perc-feed` and the posting code, with 54 audited
+  theorems (price bounds, the exact step with its integer rounding, the wait, refreshes, unchanged terms, poster
+  only, no word wraps) and the stated exceptions (first post free, a refresh is always allowed and may replace the
+  stored hash, coin prices have no movement limit). Models, not proofs about the deployed programs.
+- Differential tests: the Lean definitions print 16,745 vectors; the program files with the mainnet fingerprints
+  agree on 1,600 posts, 45 openings and 300 coin-price posts in LiteSVM; the Rust `step` on 10,300 inputs; the
+  TypeScript on 4,500 more.
+- `scripts/perc-metric/recompute.mjs`: a dependency-free, read-only tool that recomputes a published reading and
+  compares its hash and value with the feed on Solana; six real example readings in `docs/perc-metric-examples`.
+- `docs/perc-oracle-trust.md` (formulas, data sources, missing-data behaviour, trust) and
+  `docs/perc-proof-coverage.md` (every statement with its label, theorem, function, assumptions, unproven part).
+- `programs/perc-vault/PercVault/Sequence.lean`: share value never falls over any sequence of deposits and
+  withdrawals (model only).
+- `scripts/verify-all.sh` and the `Verify everything` workflow: one command, PASS / FAIL / NOT RUN per step.
+- Found and stated, not changed: a 2% feed cannot move below a value of 50; the first post of a feed is unbounded;
+  a feed can lag the real figure (986 on Solana against 909 read on 29 Dec 2026).
+
+- Pool ownership (`perc-pool-owner.ts`): a pool is called launcher-funded or shared-vault only from the listed vault record and the owner written in the pool account; when the two disagree nothing is said and no deposit is offered. A ticker or a name never decides it. The earlier wording that every pool belongs to its launcher is gone from the site and from `docs/perc-shared-vault-design.md`, which now states that one small vault is open and was deployed without an outside review.
+- Order ticket rules (`perc-ticket.ts`): the single reason an order cannot be sent, connection status from the age of the last reading, the distance of a rehearsed fill from the market price (unknown without a rehearsal, never zero), the steps of a transaction, and the typed order kept for the visit.
+- Practice (`perc-practice-guide.ts`): markets that share a pair are told apart by the market's own name and shortened address; a guided first trade driven by what the practice account shows; a worked example of leverage, margin, fees and liquidation at the market's real price and rules. Saved practice accounts load unchanged.
+- Portfolio totals per margin coin (`perc-portfolio.ts`): deposited, locked, withdrawable at most and unrealized result, with USDC and PERC never added together and an unread account reported as missing instead of as zero.
+- What a visitor is told before funding (`perc-onboarding.ts`): a market deposit, a PERC account (custody by the site) against a connected wallet, and a shared-vault deposit. No sentence promises an exit, a fill or a return.
+- Fee runner tested offline (`perc-pump-burn-pass.test.ts`): the pump.fun fee collection, purchase and burn pass run against a stand-in for Solana and for the swap service. Covers the switch being off, every refusal before sending (fee limit, failed rehearsal, wrong amounts, a changed account owner or delegate, a foreign payer, an unusable quote), the save-before-send order, and every outcome after sending (node refusal, dropped connection left unsettled, rejected, expired, unreadable status). `perc-pump-burn.server.ts` had no test in this package before.
+- Deployment verification: the manifest (`docs/perc-deployment.json`) lists all nine programs including Farms, `scripts/verify-programs.sh` reads it instead of its own list and exits 0 for a match, 1 for a confirmed mismatch and 2 when Solana could not be read; CI fails on a mismatch in one job and reports an unreadable network in another. The parity test covers every program instead of a hardcoded eight and runs the script against a local stand-in for each exit code.
+
 - Documentation brought in line with mainnet (29 Dec 2026): new [deployments](docs/deployments.md) page generated from the verify script and the receipt files (nine programs, the governance realm and its opening transaction, the open vault, the three metric markets), a [threat model](docs/threat-model.md) with every privileged role and a proved/not-proved table, and [reproducible builds](docs/reproducible-builds.md) with toolchain versions. README rewritten with an architecture diagram. Statements that governance, the patched vault or metric feeds were undeployed or unused are corrected; entries below this one describe the state at their own date.
 - CI: the client workflow now type-checks `src/` (strict), lints with oxlint, checks every relative documentation link, runs the tests with v8 coverage and prints the table in the run summary, and reads the deployed programs back from Solana (non-blocking, because it depends on a public RPC). `bun run check` runs the blocking steps locally.
 - Issue templates for change requests and reproducible-build reports; blank issues point vulnerability reports to private reporting.

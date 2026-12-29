@@ -1,6 +1,6 @@
 # Shared liquidity vault: design for review
 
-A design only. Nothing here is deployed, no deposits are accepted, and no return is offered. Today every pool is owned and funded by the wallet that launched its market; a liquidity request on Earn is a request to be contacted, not a share.
+This began as a design only. Status on 29 December 2026: one small vault is open on Solana mainnet behind one SOL market, with a ten USDC deposit limit, running the engine author's vault program in a patched revision that has had no outside review and that PERC's deploy wallet can replace (`docs/perc-vault-test.md`, `docs/perc-deployment.json`). Every other pool is still owned and funded by the wallet that launched its market. No return is offered anywhere. The sections below are the original design and are kept as written; where they say an outside review comes first, that did not happen: the owner chose to deploy without one.
 
 ## Goal
 
@@ -33,7 +33,8 @@ The engine has one pool account per market, owned by one wallet. Sharing it need
 
 | State | Earn says |
 | --- | --- |
-| Now | Pools are launcher-owned. Request contact. No yield figure. |
+| Before the first vault | Pools are launcher-owned. Request contact. No yield figure. |
+| Now (one vault open, unreviewed) | Each pool is marked launcher-funded or shared vault from its owner on Solana. Deposits into the vault are linked, with its limit, its withdrawal condition and the missing review stated. No yield figure. |
 | Program written and tested on a private chain | The same, plus that a shared vault is in testing. |
 | Outside review done and owner approves deployment | Deposits open, with the waiting period, the queue length and the measured result since launch. Never a projected APY. |
 

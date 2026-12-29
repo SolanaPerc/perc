@@ -3,9 +3,9 @@ name: Lean proofs
 on:
   push:
     branches: [main]
-    paths: ["programs/perc-governance/**", "programs/perc-vault/**", "programs/perc-farm/**", ".github/workflows/lean.yml"]
+    paths: ["programs/perc-governance/**", "programs/perc-vault/**", "programs/perc-farm/**", "programs/perc-oracle/**", ".github/workflows/lean.yml"]
   pull_request:
-    paths: ["programs/perc-governance/**", "programs/perc-vault/**", "programs/perc-farm/**", ".github/workflows/lean.yml"]
+    paths: ["programs/perc-governance/**", "programs/perc-vault/**", "programs/perc-farm/**", "programs/perc-oracle/**", ".github/workflows/lean.yml"]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,9 @@ jobs:
       - name: Build the Farms accounting model
         working-directory: programs/perc-farm
         run: lake build --wfail && lake env lean scripts/AxiomAudit.lean
+      - name: Build the price-program models and check their vectors
+        working-directory: programs/perc-oracle
+        run: lake build --wfail && lake env lean scripts/AxiomAudit.lean && sh scripts/vectors.sh
 
   program:
     name: Program on lean-svm

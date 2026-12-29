@@ -19,6 +19,7 @@ PERC's deploy wallet, unreviewed). One vault with a 10 USDC cap is open with it 
 | File | What it states |
 | --- | --- |
 | `PercVault/Shares.lean` | Shares minted and coins paid are rounded against the person acting; a deposit or a withdrawal never lowers the value behind the other holders' shares; depositing and withdrawing at once, or splitting a withdrawal, gains nothing |
+| `PercVault/Sequence.lean` | The same over any sequence of deposits and withdrawals, by anyone, in any order: the coins behind each share never fall, and a holder who waits is paid at least as much. The first deposit (no shares yet) is not specified |
 | `PercVault/FairLaunch.lean` | Every committed coin is charged or refunded; a missed target refunds everyone in full; allocations never exceed the cap; one ratio for everyone |
 
 The same arithmetic in TypeScript, with tests that also run the proved properties on generated cases:

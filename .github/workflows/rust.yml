@@ -1,0 +1,34 @@
+name: Rust program builds
+
+on:
+  push:
+    branches: [main]
+    paths: ["programs/perc-metric/**", "programs/perc-farm-solana/**", "scripts/build-perc-*-sbf.sh", "scripts/check-rust-builds.sh", "scripts/verify-programs.sh", ".github/workflows/rust.yml"]
+  pull_request:
+    paths: ["programs/perc-metric/**", "programs/perc-farm-solana/**", "scripts/build-perc-*-sbf.sh", "scripts/check-rust-builds.sh", "scripts/verify-programs.sh", ".github/workflows/rust.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    name: Metric feeds and Farms rebuild to the recorded bytes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TOOLS_URL: https://github.com/anza-xyz/platform-tools/releases/download/v1.59/platform-tools-linux-x86_64.tar.bz2
+      TOOLS_SHA256: 638ec41a63206a612885bfa8622c75f175f02a39d18f37e765b77b19f3bd7e0a
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the pinned platform tools
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/tools.tar.bz2" "$TOOLS_URL"
+          echo "$TOOLS_SHA256  $RUNNER_TEMP/tools.tar.bz2" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/tools" && tar -xjf "$RUNNER_TEMP/tools.tar.bz2" -C "$RUNNER_TEMP/tools"
+      - name: Rebuild and compare
+        run: PLATFORM_TOOLS="$RUNNER_TEMP/tools" sh scripts/check-rust-builds.sh "$RUNNER_TEMP/build"

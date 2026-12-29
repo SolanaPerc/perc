@@ -40,11 +40,12 @@ definitions name and prints each snapshot's hash; it posts nothing. A reading of
 
 - Build: `PLATFORM_TOOLS=<platform-tools v1.59> scripts/build-perc-metric-sbf.sh`. 28 Dec 2026: 77,560 bytes,
   sha256 `e17bfcac88745fcc727c2ff7ef5d94abb2bf305270e3e513a6675d64cb330881` (`build/perc_metric.so`).
-- Unit tests: `cargo test --lib` (2). Compiled bytes in LiteSVM: `runner/` (4 stories; the two that need the
+- Unit tests: `cargo test --lib` (2). Compiled bytes in LiteSVM: `runner/` (4 stories in `feeds.rs`; the two that need the
   poster's signature read its seed from `PERC_METRIC_POSTER_SEED` and say so when it is missing).
 - Private copy of Solana with the unchanged mainnet engine
   (`programs/pumpfolio-perps/trading/rehearse-metric.ts`, result in `rehearse-metric-result.json`): a market
   launched on the holders feed, orders each carrying a renewing post, a 2% move after the wait, the market's price
   following it, the position closed, an order on an expired price refused, withdrawal; a second open, looser terms
   at the same addresses, a stranger's post, a move inside the wait and a move past the step were refused.
-- **Mainnet: none.** Deploying needs the owner's word and SOL. Not independently reviewed.
+- Mainnet: deployed and in use, as stated at the top. Not independently reviewed.
+- Lean model and theorems: `programs/perc-oracle`. The model is compared with this source (`tests/lean_step.rs`) and with the built bytes (`runner/tests/lean_model.rs`) on generated inputs. The program is not formally verified; what is guaranteed, assumed and unproven is in `docs/perc-oracle-trust.md`.

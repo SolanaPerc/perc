@@ -1,0 +1,6 @@
+name = "perc-oracle"
+version = "0.1.0"
+defaultTargets = ["PercOracle"]
+
+[[lean_lib]]
+name = "PercOracle"

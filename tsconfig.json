@@ -25,6 +25,14 @@
   },
   "include": [
     "src",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "scripts/perc-deployment",
+    "scripts/perc-proofs",
+    "scripts/perc-stale-price",
+    "scripts/perc-upstream",
+    "scripts/perc-metric/collect.ts",
+    "scripts/perc-mainnet/open-governance.ts",
+    "programs/pumpfolio-perps/trading/rehearse-metric.ts",
+    "programs/pumpfolio-perps/trading/rehearse-stale-price.ts"
   ]
 }

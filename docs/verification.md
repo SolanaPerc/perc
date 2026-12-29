@@ -9,6 +9,32 @@
 
 These are project-funded test receipts, not evidence of outside trading volume or adoption. The completed real-money trading test used 10x. A 100x choice does not prove real-money safety at 100x. Measured on a private chain with the mainnet programs, a 100 USDC pool and a 0.1% fee, the most a trader could open was 9.7x, 18.9x and 78.5x on 10x, 20x and 100x markets; no order filled on a 500x market, so 500x is not offered.
 
+## Verify everything at once
+
+```sh
+sh scripts/verify-all.sh                 # or: sh scripts/verify-all.sh <your RPC URL>
+```
+
+One command: Lean builds with warnings as errors, axiom audits, a scan for placeholder proofs, regenerated test
+vectors, the differential tests against the Rust source and the deployed program files, the recomputation of
+published readings, and the programs read back from Solana. Every step prints `PASS`, `FAIL` or `NOT RUN` with its
+reason. Exit 0 only when every step ran and passed; 2 when nothing failed but a step could not run.
+
+What each statement is, and is not, is in [the proof coverage matrix](perc-proof-coverage.md). The deployed
+programs are not formally verified: Lean theorems here are about models, compared with the programs by tests.
+The price programs' trust assumptions and the formulas of the three number markets are in
+[perc-oracle-trust.md](perc-oracle-trust.md).
+
+## Check a posted number
+
+```sh
+node scripts/perc-metric/recompute.mjs docs/perc-metric-examples/volume-on-solana.json --rpc <your RPC URL>
+```
+
+Recomputes a published reading from its listed inputs, hashes it, and compares the hash and the value with the
+feed on Solana. One key PERC holds posts these numbers; a matching hash shows which reading was posted, not that
+the reading is true.
+
 ## Verify the programs
 
 The short way, with no keys and no Solana tools:

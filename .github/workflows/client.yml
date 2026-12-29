@@ -46,12 +46,48 @@ jobs:
           path: coverage
           if-no-files-found: ignore
 
+  # The list of programs is docs/perc-deployment.json. The script exits 1 for a confirmed mismatch and 2 when the
+  # public RPC could not be read; the two get their own jobs so a red mark says which one happened.
   programs:
-    name: Deployed programs match recorded fingerprints
+    name: Deployed programs match the manifest (fails only on a confirmed mismatch)
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    # Reads a public RPC, which can refuse or rate-limit a shared runner; a failure here is reported but does not block.
-    continue-on-error: true
+    outputs:
+      code: ${{ steps.read.outputs.code }}
     steps:
       - uses: actions/checkout@v4
-      - run: sh scripts/verify-programs.sh
+      - name: Read every program in docs/perc-deployment.json from Solana mainnet
+        id: read
+        shell: bash
+        run: |
+          set +e
+          sh scripts/verify-programs.sh | tee verify.txt
+          code=${PIPESTATUS[0]}
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          { echo '```'; cat verify.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+      - name: Confirmed fingerprint mismatch
+        if: steps.read.outputs.code == '1'
+        run: |
+          echo "::error title=Fingerprint mismatch::A program on Solana mainnet differs from docs/perc-deployment.json. This is not a connection problem."
+          exit 1
+      - name: Unexpected result
+        if: steps.read.outputs.code != '0' && steps.read.outputs.code != '1' && steps.read.outputs.code != '2'
+        run: exit 1
+
+  mainnet-readable:
+    name: Solana mainnet could be read (fails on an RPC outage, never on a mismatch)
+    needs: programs
+    runs-on: ubuntu-latest
+    # A public RPC can refuse or rate-limit a shared runner. That leaves the comparison undone, which is shown here
+    # in red without blocking; a mismatch is the job above and does block.
+    continue-on-error: true
+    steps:
+      - name: RPC outage
+        if: needs.programs.outputs.code == '2'
+        run: |
+          echo "::warning title=Programs not compared::The public RPC could not be read, so some programs were not compared. Re-run this workflow; nothing was found to differ."
+          exit 1
+      - name: Mainnet was read
+        if: needs.programs.outputs.code != '2'
+        run: echo "Every program was read."

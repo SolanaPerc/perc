@@ -18,7 +18,7 @@ PERC's mainnet engine was built from `aeyakovenko/percolator-lean` at `a0f07682`
 | matcher | `7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg` | `763e3465f58fa70b…` | `14b7c4ad7c496d0c…` | no |
 | vault | `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp` | see vault test notes | not in upstream head | n/a |
 
-The vault program is the 18 Dec 2026 PercolatorVault. Its author patched it on 22 Dec and removed it from the repository on 23 Dec. It is deployed, no vault is open on it, and it takes no deposits.
+The vault program is the 18 Dec 2026 PercolatorVault. Its author patched it on 22 Dec and removed it from the repository on 23 Dec. That first build is deployed at `37e2…SmTp` and unused: no vault is open on it. The author's 22 Dec patch is deployed separately at `56zn…51h7`, and one vault with a 10 USDC cap is open on that one since 29 Dec 2026 (`docs/perc-deployment.json`).
 
 ## What this does and does not say
 

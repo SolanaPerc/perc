@@ -69,6 +69,8 @@
         "target": "Percolator.Core.entrypoint"
       },
       "deployedAt": "2026-12-27",
+      "use": "in use",
+      "summary": "In use",
       "status": "Live. Markets are open and have been traded with real money.",
       "verify": "sh scripts/verify-programs.sh"
     },
@@ -88,6 +90,8 @@
         "target": "Percolator.OracleAdapter.entrypoint"
       },
       "deployedAt": "2026-12-27",
+      "use": "in use",
+      "summary": "In use",
       "status": "Live.",
       "verify": "sh scripts/verify-programs.sh"
     },
@@ -107,6 +111,8 @@
         "target": "Percolator.OracleAmmMatcher.entrypoint"
       },
       "deployedAt": "2026-12-27",
+      "use": "in use",
+      "summary": "In use",
       "status": "Live.",
       "verify": "sh scripts/verify-programs.sh"
     },
@@ -126,7 +132,9 @@
         "target": "Percolator.PercolatorVault"
       },
       "deployedAt": "2026-12-28",
-      "status": "Deployed and byte-matched, but unused: no vault has been opened, no deposit screen exists, and it must not take public deposits. Its author patched it on 22 Dec and removed it from his repository on 23 Dec; this is the 18 Dec revision.",
+      "use": "unused",
+      "summary": "Unused; superseded by the patched vault",
+      "status": "Deployed and byte-matched, but unused and superseded: no vault has been opened with this program, the site builds no transaction for it, and it must not take public deposits. Its author patched it on 22 Dec and removed it from his repository on 23 Dec; this is the 18 Dec revision. The vault that is open runs on the patched program listed below.",
       "verify": "sh scripts/verify-programs.sh"
     },
     {
@@ -146,6 +154,8 @@
         "build": "cargo-build-sbf 4.3.0 --tools-version v1.57 --arch v3"
       },
       "deployedAt": "2026-12-27",
+      "use": "in use",
+      "summary": "In use; prices posted by a site-held key",
       "status": "Live for coin markets. The price it holds comes from a key the site holds, so it is not an independent oracle.",
       "verify": "sh scripts/verify-programs.sh"
     },
@@ -166,7 +176,31 @@
         "build": "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov"
       },
       "deployedAt": "2026-12-29",
-      "status": "Live since 29 Dec 2026: upgraded to the pool-priced version, byte-matched, and opened with PERC's first mainnet USDC realm (9FzN…ATtJ) on /governance. Unreviewed. Prices come from per-side pools with burned buy fees; ops 0 and 29 have account proofs and ops 21, 24, 25, 26 and 30 each pass read-bounds alone, while the whole program has no read-bounds certificate at this toolkit commit. PERC's deploy wallet can still replace it.",
+      "use": "experimental",
+      "summary": "Experimental; one USDC realm open, no proposal yet",
+      "status": "Live since 29 Dec 2026: upgraded to the pool-priced version, byte-matched, and opened with PERC's first mainnet USDC realm (9FzN…ATtJ) on /governance. No proposal has been opened in it. Unreviewed. Prices come from per-side pools with burned buy fees; ops 0 and 29 have account proofs and ops 21, 24, 25, 26 and 30 each pass read-bounds alone, while the whole program has no read-bounds certificate at this toolkit commit. PERC's deploy wallet can still replace it.",
+      "verify": "sh scripts/verify-programs.sh"
+    },
+    {
+      "key": "farm",
+      "name": "Farms",
+      "role": "Holds staked PERC for a reward round and pays each staker's share; every stake, exit, refund and new round is signed by the visitor's own wallet.",
+      "address": "5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT",
+      "codeAccount": "GRXpTkhh3yYrjWC1hDq4e5aknNhJdRorKqa2NBMPM66m",
+      "sha256": "71e1048821eef842d72266d6a78822558711089dc3764feb06c80552395f326d",
+      "bytes": 96232,
+      "upgradeAuthority": "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
+      "origin": "PERC's own code",
+      "source": {
+        "repository": "https://github.com/SolanaPerc/perc",
+        "revision": "9f399bf46f1c11550f8b71a16fe92617ce13cd8e",
+        "target": "programs/perc-farm-solana",
+        "build": "sh scripts/build-perc-farm-sbf.sh"
+      },
+      "deployedAt": "2026-12-28",
+      "use": "experimental",
+      "summary": "Experimental",
+      "status": "Live on /farms since 28 Dec 2026. Unreviewed. The site holds no farm key and opens no round itself; rounds, stakes and balances are read from Solana. PERC's deploy wallet can still replace it.",
       "verify": "sh scripts/verify-programs.sh"
     },
     {
@@ -185,6 +219,8 @@
         "target": "Percolator.PercolatorVault"
       },
       "deployedAt": "2026-12-28",
+      "use": "experimental",
+      "summary": "Experimental; one vault, 10 USDC cap",
       "status": "Deployed and byte-matched. First vault open since 29 Dec 2026 behind one SOL 10x market, deposits capped at 10 USDC, with wallet-signed deposits and withdrawals on /shared-vault. Unreviewed. Its author left one gap open in it himself and removed the vault from his repository the next day; the engine's stale-price defect is not fixed by it; the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
       "verify": "sh scripts/verify-programs.sh"
     },
@@ -205,6 +241,8 @@
         "build": "sh scripts/build-perc-metric-sbf.sh"
       },
       "deployedAt": "2026-12-28",
+      "use": "experimental",
+      "summary": "Experimental; three markets",
       "status": "Live since 29 Dec 2026: three feeds (PERC holders, 24-hour volume, trader result), each pricing one market with a pool of one USDC. Unreviewed. One key the site holds decides every number inside each feed's limits, so it is not an independent oracle and the program cannot check a number; a number moves only when someone posts and can lag. PERC's deploy wallet can still replace it.",
       "verify": "sh scripts/verify-programs.sh"
     }
@@ -215,7 +253,7 @@
       "A market refuses an order while its price account is older than the staleness limit fixed at its creation.",
       "A market's trade fees can only ever be paid to the wallet fixed when the market was created.",
       "A market's pool belongs to its launcher; only that launcher can fund it or withdraw what is not backing a position.",
-      "The three engine programs, the first vault and the coin price accounts cannot be replaced: none has an upgrade authority. Governance, the patched vault and the metric feeds can still be replaced by PERC's deploy wallet.",
+      "The three engine programs, the first vault and the coin price accounts cannot be replaced: none has an upgrade authority. Governance, the farm, the patched vault and the metric feeds can still be replaced by PERC's deploy wallet.",
       "The vault program refuses a deposit still inside its lockup, a deposit past its limit, a withdrawal that would leave too much of the vault backing open positions, and a market that is not on its own list."
     ],
     "siteEnforced": [
@@ -249,7 +287,7 @@
   "notEstablished": [
     "That anyone outside PERC has repeated the engine rebuild.",
     "That the engine is safe: no independent security review has been done.",
-    "That the whole system is formally verified: the Lean theorems are about models that are not deployed.",
+    "That the whole system is formally verified: the Lean theorems cover written models and parts of the governance program's Lean source, not the compiled programs as they run on Solana.",
     "That anyone has endorsed PERC."
   ]
 }

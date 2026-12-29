@@ -184,6 +184,8 @@ export function percParse(text: string): bigint | null {
 const trimmed = (v: bigint, places: number) => { const neg = v < 0n, a = neg ? -v : v, whole = a / UNIT, frac = (a % UNIT).toString().padStart(6, "0").slice(0, places).replace(/0+$/, ""); return `${neg ? "-" : ""}${whole.toLocaleString("en-US")}${frac ? `.${frac}` : ""}`; };
 /** Coins with two decimals. */
 export const percMoney = (v: bigint) => { const neg = v < 0n, a = neg ? -v : v; return `${neg ? "-" : ""}${(a / UNIT).toLocaleString("en-US")}.${((a % UNIT) / 10_000n).toString().padStart(2, "0")}`; };
+/** Coins with two decimals, except an amount under a cent, which keeps its digits so that a real cost never reads as 0.00. */
+export const percMoneyFine = (v: bigint) => (v !== 0n && v > -10_000n && v < 10_000n ? trimmed(v, 6) : percMoney(v));
 /** A position size, up to six decimals. */
 export const percQty = (v: bigint) => trimmed(v, 6);
 /** A price at a precision fit for its size. */

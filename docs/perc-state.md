@@ -33,7 +33,7 @@ PERC has evidence for 1 and 2 for its three engine programs (built by PERC itsel
 | Liquidation runner | One mainnet liquidation; reaction time not measured; one provider, no failover |
 | Second sign-in step, key export | Exercised once each by hand |
 | Price feeds | BTC seconds old when watched; ETH minutes old at times, which pauses its market. One source per market, no redundancy |
-| Vault program `37e2…SmTp` | Deployed and byte-matched; **unused**: no vault open, no deposit screen. It is the 18 Dec version its author later patched and withdrew. It must not take public deposits. The author's patched version (22 Dec, `5dc01fcb`) was compiled to his pinned fingerprint and passed the vault rehearsal with the mainnet engine on a private chain, including the fixed pause-and-cancel bug; it is on mainnet since 28 Dec 2026 at `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7`, byte-matched, replaceable by PERC's deploy wallet, unreviewed; one vault is open with it since 29 Dec 2026 with the project's own 2 USDC and a 10 USDC deposit limit; the site takes wallet-signed deposits and withdrawals at `/shared-vault` (`perc-vault-test.md`) |
+| Vault program `37e2…SmTp` | Deployed and byte-matched; **unused**: no vault open on this program and no deposit screen for it. It is the 18 Dec version its author later patched and withdrew. It must not take public deposits. The author's patched version (22 Dec, `5dc01fcb`) was compiled to his pinned fingerprint and passed the vault rehearsal with the mainnet engine on a private chain, including the fixed pause-and-cancel bug; it is on mainnet since 28 Dec 2026 at `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7`, byte-matched, replaceable by PERC's deploy wallet, unreviewed; one vault is open with it since 29 Dec 2026 with the project's own 2 USDC and a 10 USDC deposit limit; the site takes wallet-signed deposits and withdrawals at `/shared-vault` (`perc-vault-test.md`) |
 
 ## Locally tested (private chain or unit tests only)
 
@@ -41,7 +41,7 @@ Fee-funded positions and pools, gold and pool-priced Bitcoin markets, markets on
 
 ## Research prototype
 
-Lean governance (`programs/perc-governance`): rules and theorems build clean; the on-chain Lean program compiles and its Core variant is deployed on mainnet since 28 Dec 2026 (`EZdZ…5j9n`, bytes read back equal, upgradeable by PERC's deploy wallet). Unused, unreviewed, no mainnet transaction against the engine yet, not connected to PERC's markets. Fair Launch and shared-vault share accounting in Lean (13 theorems), with calculator pages.
+Lean governance (`programs/perc-governance`): rules and theorems build clean; the on-chain Lean program compiles; its Core variant was deployed on mainnet on 28 Dec 2026 (`EZdZ…5j9n`) and replaced there on 29 Dec 2026 by the pool-priced variant (39,936 bytes, read back equal, upgradeable by PERC's deploy wallet). One USDC realm is open on it since 29 Dec 2026 and shown on /governance; no proposal has been opened. Unreviewed, and it decides nothing about PERC's markets. Fair Launch and shared-vault share accounting in Lean (13 theorems), with calculator pages.
 
 ## Frontend demonstration
 

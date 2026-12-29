@@ -13,3 +13,7 @@ open PercVault
 #print axioms FairLaunch.allocations_within_accepted
 #print axioms FairLaunch.allocations_within_cap
 #print axioms FairLaunch.alloc_monotone
+#print axioms step_keeps_share_value
+#print axioms no_shares_stays
+#print axioms sequence_keeps_share_value
+#print axioms waiting_costs_nothing

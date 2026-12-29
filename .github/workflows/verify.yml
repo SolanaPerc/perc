@@ -1,0 +1,73 @@
+name: Verify everything
+
+# The one documented command, scripts/verify-all.sh: Lean builds with warnings as errors, axiom audits, a scan for
+# placeholder proofs, regenerated test vectors, the differential tests (Rust source and the deployed program files
+# against the Lean model, and the TypeScript), the recomputation of published readings, the rebuild of the Rust
+# programs and the programs read back from Solana. Read-only: no key, no wallet, no transaction.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: scripts/verify-all.sh
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TOOLS_URL: https://github.com/anza-xyz/platform-tools/releases/download/v1.59/platform-tools-linux-x86_64.tar.bz2
+      TOOLS_SHA256: 638ec41a63206a612885bfa8622c75f175f02a39d18f37e765b77b19f3bd7e0a
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan (Lean)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: Fetch the pinned platform tools
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/tools.tar.bz2" "$TOOLS_URL"
+          echo "$TOOLS_SHA256  $RUNNER_TEMP/tools.tar.bz2" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/tools" && tar -xjf "$RUNNER_TEMP/tools.tar.bz2" -C "$RUNNER_TEMP/tools"
+      - name: Run every check
+        id: all
+        shell: bash
+        run: |
+          set +e
+          PLATFORM_TOOLS="$RUNNER_TEMP/tools" sh scripts/verify-all.sh | tee "$RUNNER_TEMP/verify.txt"
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: A failed check fails the run
+        if: steps.all.outputs.code == '1'
+        run: |
+          echo "At least one check FAILED."; exit 1
+      # Exit 2 means a step did not run. Two are allowed here, by name, and nothing else:
+      #  - the governance program's own Lean build, which needs the lean-svm toolkit and is the "Program on lean-svm"
+      #    and "Compiled program in LiteSVM" jobs of lean.yml;
+      #  - reading the programs back from Solana when the public RPC refuses this runner, which is a connection
+      #    problem and never a mismatch (a mismatch is exit 1).
+      # Any other step that did not run fails the run, so a check cannot disappear quietly.
+      - name: An unknown exit code fails the run
+        if: steps.all.outputs.code != '0' && steps.all.outputs.code != '1' && steps.all.outputs.code != '2'
+        run: |
+          echo "scripts/verify-all.sh ended with an exit code it does not document."; exit 1
+      - name: Only the two named steps may be missing
+        run: |
+          grep '^NOT RUN' "$RUNNER_TEMP/verify.txt" | sort -u > "$RUNNER_TEMP/notrun.txt" || true
+          cat "$RUNNER_TEMP/notrun.txt"
+          if grep -v -e '^NOT RUN  Lean build of programs/perc-governance/onchain' -e '^NOT RUN  deployed programs read from Solana' "$RUNNER_TEMP/notrun.txt"; then
+            echo "A step other than the two named ones did not run."; exit 1
+          fi

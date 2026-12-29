@@ -11,6 +11,15 @@ bun run check     # type check, lint, link check, tests with coverage
 
 CI runs exactly this. `bun run test` alone is the fast loop.
 
+The type check covers `src/` and every script that stands on the published files alone. These scripts are not type-checked here, each for the reason given; they are published so their receipts can be read against them:
+
+| Script | Why it is not type-checked here |
+| --- | --- |
+| `scripts/perc-mainnet/open-vault.ts` | imports the hosted market registry (src/lib/perp-markets.server), which is not published |
+| `scripts/perc-metric/open.ts` | imports the hosted market registry and price poster (src/lib/perp-markets.server, src/lib/perc-meme.server), which are not published |
+| `programs/pumpfolio-perps/trading/rehearse-vault.ts` | imports the hosted liquidation runner (src/lib/perp-keeper.server), which is not published |
+| `scripts/perc-farm/rehearse.ts` | needs the litesvm package, which is not a dependency of this package |
+
 For a changed financial or eligibility rule, add a regression test with explicit inputs and expected results. Transaction-builder changes should retain parity checks against the vendored upstream client. Never put wallet keys, RPC credentials or real signing services in tests.
 
 ## Proof changes

@@ -1,6 +1,6 @@
 # Shared vault: private-chain test
 
-28 December 2026. The vault program is on mainnet since that day; no vault has been opened with it and no deposits are taken.
+28 December 2026. The vault program tested here (`37e2…SmTp`) is on mainnet since that day and unused: no vault has been opened with it. The vault that is open since 29 Dec 2026 runs on the author's patched program (`56zn…51h7`); see `docs/perc-deployment.json`.
 
 ## What was tested
 
@@ -134,7 +134,7 @@ The owner was told the above and chose to deploy the 18 December version. Deploy
 - Read back from Solana: 69,120 bytes, SHA-256 `abffc019…870ec4e2`, the compiled file byte for byte. Upgrade authority: none, so it can never be changed or fixed.
 - Cost 0.179221832 SOL from the project's deploy wallet.
 
-No vault has been opened with it, the site has no deposit screen for it, and no market's pool is owned by it.
+No vault has been opened with this first program, the site has no deposit screen for it, and no market's pool is owned by it. (The site's /shared-vault screen uses the patched program.)
 Anyone could open a vault with this program themselves; that would be theirs, not PERC's.
 
 ## Patched deployment

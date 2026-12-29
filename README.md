@@ -80,13 +80,13 @@ The full record, with what was run where, is [docs/perc-state.md](docs/perc-stat
 | --- | --- | --- | --- | --- |
 | Core | `CD8iXoY6WgHvmmeULEcu1KdecKsEGucxD7YfkGEEnG4H` | Upstream engine, unchanged | none | In use |
 | Price link | `5iwrujMGjp2v1JvYuAnEmEn29BZaaN16E2qN63zSHLFV` | Upstream engine, unchanged | none | In use |
-| Pool (matcher) | `7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg` | Upstream engine, unchanged | none | In use |
-| Vault (first, superseded) | `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp` | Upstream, unchanged | none | Unused |
-| Coin price accounts | `83RJbxVc5AViAdedES6B3njfScLHN9WJzHZeBQLYiYMh` | PERC, Rust | none | In use; prices posted by a site-held key |
-| Governance | `EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n` | PERC, compiled from Lean | `7N3v…qiZB` (PERC, single key) | Experimental; one realm open |
-| Farms | `5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT` | PERC, Rust | `7N3v…qiZB` (PERC, single key) | Experimental |
-| Shared vault (patched) | `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7` | Upstream, unchanged | `7N3v…qiZB` (PERC, single key) | Experimental; one vault, 10 USDC cap |
-| Metric feeds | `2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z` | PERC, Rust | `7N3v…qiZB` (PERC, single key) | Experimental; three markets |
+| Pool | `7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg` | Upstream engine, unchanged | none | In use |
+| Trading vault | `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp` | Upstream engine, unchanged | none | Unused; superseded by the patched vault |
+| Price accounts | `83RJbxVc5AViAdedES6B3njfScLHN9WJzHZeBQLYiYMh` | PERC's own code | none | In use; prices posted by a site-held key |
+| Governance (Lean) | `EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n` | PERC's own code | `7N3v…qiZB` (PERC, single key) | Experimental; one USDC realm open, no proposal yet |
+| Farms | `5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT` | PERC's own code | `7N3v…qiZB` (PERC, single key) | Experimental |
+| Trading vault (patched) | `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7` | Upstream engine, unchanged | `7N3v…qiZB` (PERC, single key) | Experimental; one vault, 10 USDC cap |
+| Metric feeds | `2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z` | PERC's own code | `7N3v…qiZB` (PERC, single key) | Experimental; three markets |
 
 Addresses, code accounts, receipts for the governance realm, the vault and the metric markets:
 [docs/deployments.md](docs/deployments.md). Machine-readable: [docs/perc-deployment.json](docs/perc-deployment.json).
@@ -109,8 +109,8 @@ Requires [Bun](https://bun.sh) 1.3 or newer.
 
 ```sh
 bun install --frozen-lockfile
-bun run test         # 48 test files: builders against the vendored engine client, parsers against recorded chain data
-bun run typecheck    # strict TypeScript over src/
+bun run test         # 60 test files: builders against the vendored engine client, parsers against recorded chain data
+bun run typecheck    # strict TypeScript over src/ and the self-contained scripts (CONTRIBUTING.md lists the four left out, with reasons)
 bun run lint         # oxlint, warnings fail
 bun run coverage     # the same tests with a v8 coverage table for src/lib
 bun run docs:check   # every relative link in the Markdown files resolves
@@ -140,6 +140,7 @@ PERC_POOLS_SO=/tmp/perc-gov/out/perc_governance_pools.so cargo test --locked
 | --- | --- | --- |
 | Client tests | `client.yml`, every push and pull request | Transaction construction byte for byte against the vendored engine client; account parsing against recorded mainnet and private-chain accounts; liquidation eligibility; launch guards; governance account layout and live-record decoding; fee and burn rules |
 | Type check, lint, link check, coverage | `client.yml` | Coverage is printed in each run's summary and uploaded as an artifact; no threshold is claimed |
+| Metric feeds and Farms rebuilt from source and compared with the recorded size and SHA-256 | `rust.yml` | Covers two of PERC's three Rust programs; the coin price-account program is not rebuilt in CI |
 | Lean rules and proofs | `lean.yml` | `lake build --wfail` for `PercGov`, `PercChain` and `PercVault`, with axiom audits |
 | Compiled program | `lean.yml` | Every entry of `onchain/programs.json` recompiled and compared by size and SHA-256, then run in LiteSVM beside the engine's own bytes |
 
@@ -158,6 +159,8 @@ programs/perc-feed/               PERC's coin price-account program (Rust)
 programs/perc-metric/             PERC's metric-feed program (Rust) with its LiteSVM runner
 programs/perc-farm-solana/        PERC's Farms program (Rust)
 scripts/verify-programs.sh        read-only comparison of deployed programs with recorded fingerprints
+scripts/verify-all.sh             every proof, audit, differential test and fingerprint check in one command
+programs/perc-oracle              Lean models of the two price programs, their theorems and test vectors
 scripts/rebuild-engine.sh         rebuilds the three engine programs from upstream source
 scripts/perc-mainnet/             the scripts that opened governance and the vault, with their receipts
 docs/                             deployments, threat model, reproducible builds, API, state and audit records
