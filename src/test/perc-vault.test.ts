@@ -51,7 +51,7 @@ describe("vault shares", () => {
     expect(percVaultWithdraw(v, v.shares).ok).toBe(false);
     expect(percVaultWithdraw(v, v.shares - PERC_VAULT_LOCKED_SHARES).ok).toBe(true);
   });
-  it("is not presented as live", () => { expect(PERC_VAULT_LIVE).toBe(false); });
+  it("is live for the first mainnet vault", () => { expect(PERC_VAULT_LIVE).toBe(true); });
 });
 
 describe("Fair Launch", () => {

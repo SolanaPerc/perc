@@ -152,21 +152,21 @@
     {
       "key": "governance",
       "name": "Governance (Lean)",
-      "role": "PERC's decision-market governance written in Lean: a proposal, a pass/fail pair, readings of two engine markets, a decision and payout.",
+      "role": "PERC's decision-market governance written in Lean: per-side pools, burned trade fees, reference-market rebasing, decision and payout.",
       "address": "EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n",
       "codeAccount": "9JA4u5yEULZyrvK7gMGMFhzwHZkik62qR3J3MzJX8dJf",
-      "sha256": "1886a46d6e7825e5ba1593045f69a2c614c8c903f3211066dd35c74397c4191c",
-      "bytes": 20472,
+      "sha256": "2dbfe7cf93d063b13012b29ab265518b6ce22a7a7f243bbb7b93d018d502a1a1",
+      "bytes": 39936,
       "upgradeAuthority": "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
       "origin": "PERC's own code",
       "source": {
         "repository": "https://github.com/SolanaPerc/perc",
-        "revision": "a5f2632327df14d16e77aeabc98d0366b983598a",
-        "target": "programs/perc-governance/onchain (PercChain.Core.dispatch)",
+        "revision": "9f399bf46f1c11550f8b71a16fe92617ce13cd8e",
+        "target": "programs/perc-governance/onchain (PercChain.Pools.dispatch)",
         "build": "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov"
       },
-      "deployedAt": "2026-12-28",
-      "status": "Deployed and byte-matched, but unused: no realm or proposal is open and the site has no entry to it. Unreviewed. Nine of its handlers have no proofs about accounts, fill prices are named by the two signers and checked against nothing, and the read-bounds check gave no certificate. PERC's deploy wallet can still replace it.",
+      "deployedAt": "2026-12-29",
+      "status": "Upgraded 29 Dec 2026 to the pool-priced version and byte-matched, still unused: no realm or proposal is open and the site has no entry to it. Unreviewed. Prices come from per-side pools with burned buy fees; ops 0 and 29 have account proofs and ops 21, 24, 25, 26 and 30 each pass read-bounds alone, while the whole program has no read-bounds certificate at this toolkit commit. PERC's deploy wallet can still replace it.",
       "verify": "sh scripts/verify-programs.sh"
     },
     {

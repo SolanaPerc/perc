@@ -67,10 +67,10 @@ describe("vault transactions, as the vault program reads them", () => {
     expect(percReadVaultReceipt(r)).toEqual({ vault: vault.toBase58(), owner: who.toBase58(), shares: 5n, lastDepositSlot: 0n, pendingShares: 2n, unlockSlot: 99n, capPayout: 4n });
     expect(percReadVaultReceipt(Buffer.alloc(PERC_VAULT_RECEIPT_SIZE))).toBeNull();
   });
-  it("names the deployed program without calling the vault live", () => {
+  it("names the deployed programs and the live first vault", () => {
     expect(new PublicKey(PERC_VAULT_PROGRAM).toBase58()).toBe("37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp");
     expect(PERC_VAULT_PROGRAM_SHA256).toMatch(/^abffc019[0-9a-f]{56}$/); expect(PERC_VAULT_PROGRAM_BYTES).toBe(69_120);
-    expect(PERC_VAULT_LIVE).toBe(false);
+    expect(PERC_VAULT_LIVE).toBe(true);
     expect(PERC_VAULT_PATCHED.program).toBe("56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7"); expect(PERC_VAULT_PATCHED.bytes).toBe(74_192);
     expect(PERC_VAULT_FIRST.market).toBe(PERC_VAULT_FIRST_MARKET); expect(PERC_VAULT_FIRST.program).toBe(PERC_VAULT_PATCHED.program);
   });

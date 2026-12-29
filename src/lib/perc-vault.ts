@@ -4,8 +4,8 @@
  * No program runs these rules on Solana yet; pages may show them as rules and as a calculator, never as a product
  * that takes deposits.
  */
-/** False until a vault is opened on mainnet and the site takes deposits into it. The vault program being deployed does not make this true. Pages quote this. */
-export const PERC_VAULT_LIVE = false;
+/** True: the first shared vault is open on Solana mainnet and the site takes wallet-signed USDC deposits and withdrawals into it. Pages quote this. */
+export const PERC_VAULT_LIVE = true;
 /** The market backed by the first vault (`PERC_VAULT_FIRST` in `perc-vault-tx.ts`, tested equal); kept here so pages need no Solana library to name it. */
 export const PERC_VAULT_FIRST_MARKET = "4hEopW7M3V1czUtAHQHL5rQL5o89ntCbNtZdMUKbBJ1Y";
 /** Shares locked for good out of the first deposit, so the first depositor cannot inflate the share price to round later ones to zero. */

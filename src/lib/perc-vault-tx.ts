@@ -28,8 +28,8 @@ export const PERC_VAULT_PATCHED = { revision: "5dc01fcbe5c19e0016ae529cfa8b33c9d
 /**
  * The first vault, opened by PERC's deploy wallet on 29 Dec 2026 at the owner's word (`scripts/perc-mainnet/open-vault.ts`,
  * receipts beside it): a SOL market at 10x whose pool belongs to the vault's own address. Deposits are capped at ten USDC
- * by the vault's fixed terms, withdrawals are paid at once, and it holds the project's own two USDC. The site has no
- * deposit screen, so `PERC_VAULT_LIVE` stays false. Pages read its state from Solana, never from here.
+ * by the vault's fixed terms, withdrawals are paid at once, and `/shared-vault` takes wallet-signed USDC deposits and
+ * withdrawals (`PERC_VAULT_LIVE = true`). Pages read its state from Solana, never from here.
  */
 export const PERC_VAULT_FIRST = { program: PERC_VAULT_PATCHED.program, vault: "9euC1pbQ4iHmyv3KYqfvDQ2Loj93HAsToPbxZgSQKcrK", address: "6b7RctfVeRmcsjetmAKfTYH1eaBSVmLniQk6nLfDmhVL", market: "4hEopW7M3V1czUtAHQHL5rQL5o89ntCbNtZdMUKbBJ1Y", pool: "5StdD8CopQAemjzf86EQoe6ptFHSNi1xWJLy35FPYV2x" } as const;
 /** Shares locked for good out of the first deposit, and the smallest first deposit the program accepts. */
