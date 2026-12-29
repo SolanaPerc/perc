@@ -12,7 +12,8 @@ export type PercStatusReading = {
   solana: { reachable: boolean; slot: number | null; ms: number | null } | null;
   database: { reachable: boolean };
   keeper: { enabled: boolean | null; lastCheckAt: string | null; failedChecks24h: number | null; unsettled: number | null };
-  feeds: { state: "fresh" | "stale" | "unread" }[] | null;
+  /** "onorder": a price account that is only written inside an order's own transaction, so it is old between orders by design. */
+  feeds: { state: "fresh" | "stale" | "unread" | "onorder" }[] | null;
 };
 
 export function percKeeperLevel(k: PercStatusReading["keeper"], now: number): PercStatusLevel {

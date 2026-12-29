@@ -21,6 +21,8 @@ describe("alerts", () => {
   it("a stale-feed alert fires only past the engine's limit", () => {
     expect(percAlertDue(a({ kind: "feed_stale" }), r({ feedAge: 120 }), fmt)).toBeNull();
     expect(percAlertDue(a({ kind: "feed_stale" }), r({ feedAge: 121 }), fmt)).toMatch(/stale/);
+    // A market whose price is posted inside each order never raises the stale alert.
+    expect(percAlertDue(a({ kind: "feed_stale" }), r({ feedAge: 18_000, feedLimit: 150, postedWithOrder: true }), fmt)).toBeNull();
   });
   it("a liquidation alert fires within the chosen distance, for longs and shorts", () => {
     const near = a({ kind: "near_liquidation", percent: 5 });

@@ -3,16 +3,18 @@
  * Pure: no network. Nothing here invents a number: a feed that was not read has no status, and an entry price is given
  * only when the wallet's saved orders add up to exactly the position Solana shows.
  */
-export type PercFeedState = "live" | "stale" | "unread";
+/** "onorder": a price account PERC writes inside each order's own transaction, so its age between orders stops nothing. */
+export type PercFeedState = "live" | "stale" | "unread" | "onorder";
 /** A feed's status from its age: `limit` is the oldest price the engine accepts (seconds for Pyth, slots for PERC's own price account). */
-export function percFeedState(age: number | null, limit: number): PercFeedState {
-  return age === null ? "unread" : age > limit ? "stale" : "live";
+export function percFeedState(age: number | null, limit: number, postedWithOrder = false): PercFeedState {
+  return age === null ? "unread" : age > limit ? (postedWithOrder ? "onorder" : "stale") : "live";
 }
 const span = (seconds: number) => (seconds < 120 ? `${seconds} seconds` : seconds < 7200 ? `${Math.round(seconds / 60)} minutes` : seconds < 172_800 ? `${Math.round(seconds / 3600)} hours` : `${Math.round(seconds / 86_400)} days`);
 /** What a feed's status means for a visitor, in one sentence. */
 export function percFeedSay(symbol: string, state: PercFeedState, age: number | null, slots = false): string {
   if (state === "unread") return `The ${symbol} price could not be read from Solana just now. Nothing is assumed about it.`;
   if (state === "live") return slots ? `${symbol} price posted ${age} slots ago. Trading is open.` : `${symbol} price updated ${span(age ?? 0)} ago. Launching and trading are open.`;
+  if (state === "onorder") return `The last ${symbol} price post is ${age} slots old. Each order posts a fresh one in its own transaction, so trading is open.`;
   return slots ? `The last ${symbol} price post is ${age} slots old. Orders wait for a fresh post; deposits and positions are untouched.` : `The ${symbol} price last updated ${span(age ?? 0)} ago. Launching and trading ${symbol} wait until it updates; deposits and positions are untouched.`;
 }
 

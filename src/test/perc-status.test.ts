@@ -16,6 +16,7 @@ describe("status rules", () => {
   it("reports the worst known part", () => {
     expect(percStatusOverall({ ...good, solana: { reachable: false, slot: null, ms: null } }, now)).toBe("down");
     expect(percStatusOverall({ ...good, database: { reachable: false }, feeds: null }, now)).toBe("down");
+    expect(percStatusOverall({ ...good, feeds: [{ state: "fresh" }, { state: "onorder" }] }, now)).toBe("ok");
     expect(percStatusOverall({ ...good, feeds: [{ state: "stale" }] }, now)).toBe("degraded");
   });
   it("calls the runner late, failing or switched off", () => {

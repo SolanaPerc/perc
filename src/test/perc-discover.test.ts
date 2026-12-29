@@ -7,6 +7,10 @@ describe("price-feed status", () => {
     expect(percFeedState(120, 120)).toBe("live");
     expect(percFeedState(121, 120)).toBe("stale");
     expect(percFeedState(null, 120)).toBe("unread");
+    // A price PERC posts inside each order is never "stale" between orders, and is still unread when not read.
+    expect(percFeedState(18_000, 150, true)).toBe("onorder");
+    expect(percFeedState(100, 150, true)).toBe("live");
+    expect(percFeedState(null, 150, true)).toBe("unread");
   });
   it("says what a stale feed stops and what it leaves alone", () => {
     expect(percFeedSay("BTC", "stale", 720)).toBe("The BTC price last updated 12 minutes ago. Launching and trading BTC wait until it updates; deposits and positions are untouched.");
