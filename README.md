@@ -109,7 +109,7 @@ Requires [Bun](https://bun.sh) 1.3 or newer.
 
 ```sh
 bun install --frozen-lockfile
-bun run test         # 60 test files: builders against the vendored engine client, parsers against recorded chain data
+bun run test         # 61 test files: builders against the vendored engine client, parsers against recorded chain data
 bun run typecheck    # strict TypeScript over src/ and the self-contained scripts (CONTRIBUTING.md lists the four left out, with reasons)
 bun run lint         # oxlint, warnings fail
 bun run coverage     # the same tests with a v8 coverage table for src/lib
@@ -177,7 +177,7 @@ so its guards can be read: `src/lib/perc-pump-burn.server.ts`.
 | What is deployed, with addresses and receipts | [deployments](docs/deployments.md) |
 | Who can do what, and what is assumed | [threat model](docs/threat-model.md) · [trust assumptions](docs/trust.md) |
 | Rebuilding deployed programs yourself | [reproducible builds](docs/reproducible-builds.md) · [build provenance](docs/perc-build-provenance.md) |
-| Checking a market or a transaction | [verification](docs/verification.md) |
+| Checking a market or a transaction | [verification](docs/verification.md) · [a swap before the wallet is asked](docs/perc-swap-check.md) |
 | Governance design and its limits | [pools](docs/perc-governance-pools.md) · [engine integration](docs/perc-governance-integration.md) · [Lean research](docs/research.md) |
 | Shared vault | [design](docs/perc-shared-vault-design.md) · [test record](docs/perc-vault-test.md) |
 | Known engine defect and migration | [stale-price migration](docs/perc-stale-price-migration.md) · [upstream tracking](docs/perc-upstream.md) |

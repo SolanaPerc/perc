@@ -4,6 +4,8 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+- Swap check (`perc-swap-check.ts`): what a swap transaction built by a service may do before a wallet is asked to sign it. Every instruction is read and unknown ones are refused; then every account that the transaction can change is compared before and after Solana's practice run. Tested on nine recorded swaps, each also changed in one way at a time. See `docs/perc-swap-check.md`.
+
 ### Phase 6: formal models of the price programs
 
 - `programs/perc-oracle`: Lean 4 models of `perc-metric`, `perc-feed` and the posting code, with 54 audited
