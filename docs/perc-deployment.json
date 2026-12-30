@@ -149,7 +149,7 @@
       "origin": "PERC's own code",
       "source": {
         "repository": "https://github.com/SolanaPerc/perc",
-        "revision": "049b1a2e1b19c9a1adf83a71d5992af2a5660dde",
+        "revision": "8f71cdb2ffe5e7761dc074fa9968ec2654b051e3",
         "target": "programs/perc-feed",
         "build": "cargo-build-sbf 4.3.0 --tools-version v1.57 --arch v3"
       },
@@ -171,7 +171,7 @@
       "origin": "PERC's own code",
       "source": {
         "repository": "https://github.com/SolanaPerc/perc",
-        "revision": "9f399bf46f1c11550f8b71a16fe92617ce13cd8e",
+        "revision": "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0",
         "target": "programs/perc-governance/onchain (PercChain.Pools.dispatch)",
         "build": "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov"
       },
@@ -193,7 +193,7 @@
       "origin": "PERC's own code",
       "source": {
         "repository": "https://github.com/SolanaPerc/perc",
-        "revision": "9f399bf46f1c11550f8b71a16fe92617ce13cd8e",
+        "revision": "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0",
         "target": "programs/perc-farm-solana",
         "build": "sh scripts/build-perc-farm-sbf.sh"
       },
@@ -236,7 +236,7 @@
       "origin": "PERC's own code",
       "source": {
         "repository": "https://github.com/SolanaPerc/perc",
-        "revision": "9f399bf46f1c11550f8b71a16fe92617ce13cd8e",
+        "revision": "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0",
         "target": "programs/perc-metric",
         "build": "sh scripts/build-perc-metric-sbf.sh"
       },

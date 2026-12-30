@@ -149,7 +149,7 @@ export const PERC_DEPLOYMENT_FEED = {
  * chain from these bytes back to their source has one named point. `src/test/perc-deployment.test.ts` refuses a
  * placeholder, so this cannot be pushed unfilled.
  */
-export const PERC_FEED_SOURCE_REVISION = "049b1a2e1b19c9a1adf83a71d5992af2a5660dde";
+export const PERC_FEED_SOURCE_REVISION = "8f71cdb2ffe5e7761dc074fa9968ec2654b051e3";
 
 /** Where the price-account program's source lives, and the command that rebuilds the deployed bytes from it. */
 export const PERC_FEED_SOURCE = {
@@ -207,7 +207,7 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     address: PERC_DEPLOYMENT_GOVERNANCE.address, codeAccount: PERC_DEPLOYMENT_GOVERNANCE.codeAccount,
     sha256: PERC_DEPLOYMENT_GOVERNANCE.sha256, bytes: PERC_DEPLOYMENT_GOVERNANCE.bytes, upgradeAuthority: PERC_DEPLOYMENT_GOVERNANCE.upgradeAuthority,
     origin: "PERC's own code",
-    source: { repository: PERC_REPO, revision: "9f399bf46f1c11550f8b71a16fe92617ce13cd8e", target: "programs/perc-governance/onchain (PercChain.Pools.dispatch)", build: "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov" },
+    source: { repository: PERC_REPO, revision: "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0", target: "programs/perc-governance/onchain (PercChain.Pools.dispatch)", build: "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov" },
     deployedAt: "2026-12-29", use: "experimental", summary: "Experimental; one USDC realm open, no proposal yet",
     status: "Live since 29 Dec 2026: upgraded to the pool-priced version, byte-matched, and opened with PERC's first mainnet USDC realm (9FzN…ATtJ) on /governance. No proposal has been opened in it. Unreviewed. Prices come from per-side pools with burned buy fees; ops 0 and 29 have account proofs and ops 21, 24, 25, 26 and 30 each pass read-bounds alone, while the whole program has no read-bounds certificate at this toolkit commit. PERC's deploy wallet can still replace it.",
     verify: "sh scripts/verify-programs.sh",
@@ -217,7 +217,7 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     address: PERC_DEPLOYMENT_FARM.address, codeAccount: PERC_DEPLOYMENT_FARM.codeAccount,
     sha256: PERC_DEPLOYMENT_FARM.sha256, bytes: PERC_DEPLOYMENT_FARM.bytes, upgradeAuthority: PERC_DEPLOYMENT_FARM.upgradeAuthority,
     origin: "PERC's own code",
-    source: { repository: PERC_REPO, revision: "9f399bf46f1c11550f8b71a16fe92617ce13cd8e", target: "programs/perc-farm-solana", build: "sh scripts/build-perc-farm-sbf.sh" },
+    source: { repository: PERC_REPO, revision: "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0", target: "programs/perc-farm-solana", build: "sh scripts/build-perc-farm-sbf.sh" },
     deployedAt: "2026-12-28", use: "experimental", summary: "Experimental",
     status: "Live on /farms since 28 Dec 2026. Unreviewed. The site holds no farm key and opens no round itself; rounds, stakes and balances are read from Solana. PERC's deploy wallet can still replace it.",
     verify: "sh scripts/verify-programs.sh",
@@ -237,7 +237,7 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     address: PERC_DEPLOYMENT_METRIC.address, codeAccount: PERC_DEPLOYMENT_METRIC.codeAccount,
     sha256: PERC_DEPLOYMENT_METRIC.sha256, bytes: PERC_DEPLOYMENT_METRIC.bytes, upgradeAuthority: PERC_DEPLOYMENT_METRIC.upgradeAuthority,
     origin: "PERC's own code",
-    source: { repository: PERC_REPO, revision: "9f399bf46f1c11550f8b71a16fe92617ce13cd8e", target: "programs/perc-metric", build: "sh scripts/build-perc-metric-sbf.sh" },
+    source: { repository: PERC_REPO, revision: "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0", target: "programs/perc-metric", build: "sh scripts/build-perc-metric-sbf.sh" },
     deployedAt: "2026-12-28", use: "experimental", summary: "Experimental; three markets",
     status: "Live since 29 Dec 2026: three feeds (PERC holders, 24-hour volume, trader result), each pricing one market with a pool of one USDC. Unreviewed. One key the site holds decides every number inside each feed's limits, so it is not an independent oracle and the program cannot check a number; a number moves only when someone posts and can lag. PERC's deploy wallet can still replace it.",
     verify: "sh scripts/verify-programs.sh",
