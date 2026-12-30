@@ -173,6 +173,7 @@ so its guards can be read: `src/lib/perc-pump-burn.server.ts`.
 
 | Topic | Document |
 | --- | --- |
+| Where PERC stands, in plain words | [status](docs/status.md) |
 | What is deployed, with addresses and receipts | [deployments](docs/deployments.md) |
 | Who can do what, and what is assumed | [threat model](docs/threat-model.md) · [trust assumptions](docs/trust.md) |
 | Rebuilding deployed programs yourself | [reproducible builds](docs/reproducible-builds.md) · [build provenance](docs/perc-build-provenance.md) |
