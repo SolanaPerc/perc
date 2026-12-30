@@ -19,8 +19,8 @@ import {
 } from "@/lib/perc-governance";
 
 describe("perc-governance live realm and builders", () => {
-  it("records the opened mainnet governance realm and depth accounts", () => {
-    expect(PERC_GOV_LIVE).toBe(true);
+  it("records the governance realm that was opened on mainnet, and that the program is closed and depth accounts", () => {
+    expect(PERC_GOV_LIVE).toBe(false);
     expect(PERC_GOV_PROGRAM).toBe("EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n");
     expect(PERC_GOV_REALM.realm).toBe("9FzNMBnpfJ5whdxnj4LxNqRJRtvzKMrZKk5u39DwATtJ");
     expect(PERC_GOV_REALM.depth).toBe("Evs5Zp5pAyuaPu3ej8n4vCwpeDuCvCwtrrBiNwmCnQx1");

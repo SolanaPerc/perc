@@ -35,8 +35,6 @@ flowchart LR
     link["Price link"]
     pool["Pool (matcher)"]
     vault["Shared vault"]
-    gov["Governance (compiled from Lean)"]
-    farm["Farms"]
     feeds["PERC price accounts<br/>coin and metric feeds"]
   end
   pyth(["Pyth price accounts"])
@@ -51,11 +49,7 @@ flowchart LR
   feeds --> link
   hosted -- "site-held keys" --> core
   hosted -- "posts prices" --> feeds
-  gov -. "reads a market's price" .-> core
-  wallet --> gov
-  wallet --> farm
   wallet --> vault
-  lean -- "compiled, byte-compared" --> gov
   chain -- "account data" --> parse
 ```
 
@@ -64,13 +58,14 @@ Details: [architecture](docs/architecture.md).
 
 ## Status
 
-Three classes, kept apart everywhere in this repository:
+Four classes, kept apart everywhere in this repository:
 
 | Class | What is in it |
 | --- | --- |
 | **Deployed and in use** | The three engine programs with open markets in USDC and PERC; PERC's coin price accounts; the fee burn. Real-money receipts: [verification](docs/verification.md). |
-| **Deployed, experimental** | Lean governance (one realm open), the patched shared vault (one vault, 10 USDC cap), metric feeds (three markets with 1 USDC pools), Farms. All four can still be replaced by one PERC key and none is reviewed. |
+| **Deployed, experimental** | The patched shared vault (one vault, 10 USDC cap) and metric feeds (three markets with 1 USDC pools). Both can still be replaced by one PERC key and neither is reviewed. |
 | **Research** | Lean theorems about models (`PercGov`, `PercVault`), Fair Launch allocation (no program), the earlier unpatched vault program (deployed, unused). |
+| **Closed** | Governance and Farms. Nothing was left in them. Their source, proofs and builds stay here: [closed programs](docs/deployments.md#closed-programs). |
 
 The full record, with what was run where, is [docs/perc-state.md](docs/perc-state.md).
 
@@ -83,12 +78,10 @@ The full record, with what was run where, is [docs/perc-state.md](docs/perc-stat
 | Pool | `7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg` | Upstream engine, unchanged | none | In use |
 | Trading vault | `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp` | Upstream engine, unchanged | none | Unused; superseded by the patched vault |
 | Price accounts | `83RJbxVc5AViAdedES6B3njfScLHN9WJzHZeBQLYiYMh` | PERC's own code | none | In use; prices posted by a site-held key |
-| Governance (Lean) | `EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n` | PERC's own code | `7N3v…qiZB` (PERC, single key) | Experimental; one USDC realm open, no proposal yet |
-| Farms | `5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT` | PERC's own code | `7N3v…qiZB` (PERC, single key) | Experimental |
 | Trading vault (patched) | `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7` | Upstream engine, unchanged | `7N3v…qiZB` (PERC, single key) | Experimental; one vault, 10 USDC cap |
 | Metric feeds | `2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z` | PERC's own code | `7N3v…qiZB` (PERC, single key) | Experimental; three markets |
 
-Addresses, code accounts, receipts for the governance realm, the vault and the metric markets:
+Addresses, code accounts, the closed programs, receipts for the vault and the metric markets:
 [docs/deployments.md](docs/deployments.md). Machine-readable: [docs/perc-deployment.json](docs/perc-deployment.json).
 
 ## Verify
@@ -153,11 +146,11 @@ bytes. [docs/perc-audit.md](docs/perc-audit.md) lists what is tested and what is
 src/lib/                          rules, account parsers, unsigned transaction builders, HTTP SDK
 src/test/                         unit tests and recorded chain fixtures
 programs/pumpfolio-perps/client/  vendored upstream engine client (Apache-2.0)
-programs/perc-governance/         Lean rules and proofs; onchain/ is the deployed program's source; runner/ is LiteSVM
+programs/perc-governance/         Lean rules and proofs of a closed program; onchain/ is its source; runner/ is LiteSVM
 programs/perc-vault/              shared-vault share accounting and Fair Launch allocation in Lean (model only)
 programs/perc-feed/               PERC's coin price-account program (Rust)
 programs/perc-metric/             PERC's metric-feed program (Rust) with its LiteSVM runner
-programs/perc-farm-solana/        PERC's Farms program (Rust)
+programs/perc-farm-solana/        PERC's Farms program (Rust), closed on mainnet
 scripts/verify-programs.sh        read-only comparison of deployed programs with recorded fingerprints
 scripts/verify-all.sh             every proof, audit, differential test and fingerprint check in one command
 programs/perc-oracle              Lean models of the two price programs, their theorems and test vectors

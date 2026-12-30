@@ -28,8 +28,8 @@ export function percFarmPhase(farm: Pick<PercFarmRecord, "start" | "end" | "clos
 }
 
 /**
- * The farm program on Solana mainnet since 28 Dec 2026 (owner's decision). PERC's deploy wallet can still replace it;
- * nobody outside PERC has reviewed it. `sha256` is of the 96,232 bytes read back from Solana after the deploy.
+ * The farm program that ran on Solana mainnet from 28 Dec 2026 and is now closed. `upgradeAuthority` is the wallet that
+ * could replace and close it. `sha256` is of the 96,232 bytes read back from Solana after the deploy.
  */
 export const PERC_FARM_PROGRAM = "5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT";
 export const PERC_FARM_DEPLOY = { program: PERC_FARM_PROGRAM, programData: "GRXpTkhh3yYrjWC1hDq4e5aknNhJdRorKqa2NBMPM66m", bytes: 96_232, sha256: "71e1048821eef842d72266d6a78822558711089dc3764feb06c80552395f326d", signature: "LC3BMZNLEvoPfVWUakjHDv9qEwSnrw5bVA1v4D9qnsFFzNf3fks5my9yAkMJj2NyJSKQWFz4PkBihpaxPW3hfPu", upgradeAuthority: "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB" } as const;

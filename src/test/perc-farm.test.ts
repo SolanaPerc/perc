@@ -16,7 +16,7 @@ describe("farm amounts", () => {
   it("refuses malformed, negative, over-precise and oversized input", () => {
     for (const bad of ["", "abc", "-1", "1.", ".5", "1.1234567", "1,000", "1e3", "99999999999999"]) expect(() => percFarmAmount(bad), bad).toThrow(RangeError);
   });
-  it("says the program is deployed", () => expect(PERC_FARM_LIVE).toBe(true));
+  it("says the program is closed", () => expect(PERC_FARM_LIVE).toBe(false));
 });
 
 describe("farm reward arithmetic", () => {

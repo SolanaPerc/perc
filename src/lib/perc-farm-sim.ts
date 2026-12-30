@@ -1,5 +1,5 @@
 /**
- * The scripted demo round the /farms simulator plays. Everything here calls the pure model in perc-farm.ts:
+ * The scripted demo round of the offline simulator. Everything here calls the pure model in perc-farm.ts:
  * no network, no wallet, no chain. The actors are labels inside this page, not accounts.
  */
 import { PERC_UNITS, percFarmAmount, percFarmApply, percFarmDisplay, percFarmOpen, percFarmQuote, type Farm } from "./perc-farm";

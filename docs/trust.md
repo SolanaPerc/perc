@@ -8,7 +8,8 @@ What you rely on when you use a PERC market, and what has been measured. Each li
 | --- | --- |
 | Every program in [deployments](deployments.md) has the published code | `sh scripts/verify-programs.sh`, or the [Proofs page](https://solanapercolator.com/proofs), which hashes the engine code in your browser |
 | Nobody can replace the three engine programs, the first vault or the coin price accounts | Same script: those code accounts have no upgrade authority |
-| Governance, the patched vault, metric feeds and Farms **can** be replaced, by `7N3v…qiZB` | Same script prints the authority it read |
+| The patched vault and metric feeds **can** be replaced, by `7N3v…qiZB` | Same script prints the authority it read |
+| Governance and Farms are closed: no code is left at their addresses | Same script |
 | The same bytes run on Solana devnet, where the engine was deployed first | `solana program dump -ud <devnet address>`; addresses are in `src/lib/perc-verify.ts` |
 | A market's fee recipient, launcher and price source | Read the market account with `percReadMarket` and `percPoolProblem` in `src/lib/perp-trade.ts` |
 

@@ -4,6 +4,7 @@ Notable changes to the public client. Dates are UTC.
 
 ## Unreleased
 
+- Governance and Farms are closed on Solana mainnet. Nobody had money, a stake or a proposal in them. They move from the program list to `closedPrograms` in `docs/perc-deployment.json`, `scripts/verify-programs.sh` checks that no code is left at their addresses, and their source, proofs and builds stay here as closed programs. See [closed programs](docs/deployments.md#closed-programs).
 - Swap check (`perc-swap-check.ts`): what a swap transaction built by a service may do before a wallet is asked to sign it. Every instruction is read and unknown ones are refused; then every account that the transaction can change is compared before and after Solana's practice run. Tested on nine recorded swaps, each also changed in one way at a time. See `docs/perc-swap-check.md`.
 
 ### Phase 6: formal models of the price programs

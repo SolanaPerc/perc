@@ -1,14 +1,16 @@
 #!/bin/sh
-# Read-only check of every program PERC runs on Solana mainnet. The list is not written here: it is read from
+# Read-only check of every program PERC runs on Solana mainnet, and of every program it closed.
+# The list is not written here: it is read from
 # docs/perc-deployment.json, the file written from src/lib/perc-deployment.ts, so this script, the site and the
 # documents cannot name different programs. Needs curl, jq, base64, od and sha256sum; no keys, no wallet, no fee.
 #
 # For each program it reads the account that holds the code, hashes the code past the 45-byte loader header, reads
-# whether anybody may still change it, and compares all of that with the manifest.
+# whether anybody may still change it, and compares all of that with the manifest. For each closed program it checks that
+# no code is left at its address.
 #
 # Exit codes, so a broken fingerprint and a broken connection are never confused:
-#   0  every program was read and matches
-#   1  at least one program was read and does NOT match (a confirmed mismatch)
+#   0  every program was read and matches, and every closed program is gone
+#   1  at least one program was read and does NOT match, or a closed one still has code (a confirmed mismatch)
 #   2  nothing mismatched, but at least one program could not be read (RPC refused, timed out or answered an error)
 #
 # Usage: sh scripts/verify-programs.sh [rpc-url]      (PERC_MANIFEST=path overrides the manifest, for tests)
@@ -31,7 +33,8 @@ ask() {
 if ! ask getGenesisHash '[]'; then echo "UNREAD: $RPC did not answer, so nothing was compared"; exit 2; fi
 genesis=$(jq -r .result "$tmp/answer.json")
 [ "$genesis" = "$want_genesis" ] || { echo "UNREAD: $RPC is not Solana mainnet (genesis $genesis), so nothing was compared"; exit 2; }
-mismatch=0; unread=0; matched=0; fixed=0
+mismatch=0; unread=0; matched=0; fixed=0; gone=0
+closed=$(jq -r '.closedPrograms // [] | length' "$MANIFEST")
 i=0
 while [ "$i" -lt "$count" ]; do
   key=$(jq -r ".programs[$i].key" "$MANIFEST"); address=$(jq -r ".programs[$i].address" "$MANIFEST")
@@ -59,6 +62,16 @@ while [ "$i" -lt "$count" ]; do
     echo "FAIL   $key  $address  owner=$owner runnable=$runnable code-account=$named authority-flag=$flag sha256=$hash size=$size expected sha256=$sha size=$bytes"; mismatch=$((mismatch + 1))
   fi
 done
-if [ "$mismatch" -gt 0 ]; then echo "MISMATCH: $mismatch of $count programs differ from the manifest ($matched match, $unread unread)."; exit 1; fi
-if [ "$unread" -gt 0 ]; then echo "UNREAD: $unread of $count programs could not be read; the $matched that were read match. This is a connection problem, not a mismatch."; exit 2; fi
-echo "All $count programs match the manifest's fingerprints and byte lengths. $fixed cannot be changed; the other $((count - fixed)) can still be replaced by the wallet named above."
+# A closed program: the account that held its code is gone. The program's own address stays on Solana as an empty name.
+i=0
+while [ "$i" -lt "$closed" ]; do
+  key=$(jq -r ".closedPrograms[$i].key" "$MANIFEST"); address=$(jq -r ".closedPrograms[$i].address" "$MANIFEST"); code=$(jq -r ".closedPrograms[$i].codeAccount" "$MANIFEST")
+  i=$((i + 1))
+  if ! ask getAccountInfo "[\"$code\",{\"encoding\":\"base64\",\"commitment\":\"finalized\",\"dataSlice\":{\"offset\":0,\"length\":0}}]"; then echo "UNREAD $key  $address  the RPC gave no answer for the closed program's code account"; unread=$((unread + 1)); continue; fi
+  if [ "$(jq -r '.result.value.owner // "missing"' "$tmp/answer.json")" = "$LOADER" ]; then echo "FAIL   $key  $address  listed as closed, but its code account $code still exists"; mismatch=$((mismatch + 1))
+  else echo "closed $key  $address  no code left"; gone=$((gone + 1)); fi
+done
+total=$((count + closed))
+if [ "$mismatch" -gt 0 ]; then echo "MISMATCH: $mismatch of $total programs differ from the manifest ($((matched + gone)) match, $unread unread)."; exit 1; fi
+if [ "$unread" -gt 0 ]; then echo "UNREAD: $unread of $total programs could not be read; the $((matched + gone)) that were read match. This is a connection problem, not a mismatch."; exit 2; fi
+echo "All $count programs match the manifest's fingerprints and byte lengths. $fixed cannot be changed; the other $((count - fixed)) can still be replaced by the wallet named above.$([ "$closed" -gt 0 ] && echo " $gone closed for good.")"

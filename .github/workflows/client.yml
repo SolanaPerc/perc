@@ -49,7 +49,7 @@ jobs:
   # The list of programs is docs/perc-deployment.json. The script exits 1 for a confirmed mismatch and 2 when the
   # public RPC could not be read; the two get their own jobs so a red mark says which one happened.
   programs:
-    name: Deployed programs match the manifest (fails only on a confirmed mismatch)
+    name: Deployed and closed programs match the manifest (fails only on a confirmed mismatch)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -69,7 +69,7 @@ jobs:
       - name: Confirmed fingerprint mismatch
         if: steps.read.outputs.code == '1'
         run: |
-          echo "::error title=Fingerprint mismatch::A program on Solana mainnet differs from docs/perc-deployment.json. This is not a connection problem."
+          echo "::error title=Fingerprint mismatch::A program on Solana mainnet differs from docs/perc-deployment.json, or one listed as closed still has code. This is not a connection problem."
           exit 1
       - name: Unexpected result
         if: steps.read.outputs.code != '0' && steps.read.outputs.code != '1' && steps.read.outputs.code != '2'

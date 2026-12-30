@@ -1,6 +1,7 @@
 #!/bin/sh
 # Rebuilds the two Rust programs PERC wrote that this recipe covers (metric feeds, Farms) and compares each result
-# with the size and SHA-256 that docs/perc-deployment.json records for the deployed program. Local only: no key, no
+# with the size and SHA-256 that docs/perc-deployment.json records for it. Metric feeds is deployed; Farms is a closed
+# program whose source stays, so it is looked up in both lists. Local only: no key, no
 # RPC connection, nothing deployed. It shows that source and recipe give the recorded bytes on this machine; reading
 # the deployed side is scripts/verify-programs.sh.
 # Point PLATFORM_TOOLS at the unpacked Anza platform-tools v1.59 folder.
@@ -11,7 +12,7 @@ work=${1:-$(mktemp -d)}
 fail=0
 
 expect() { # name -> "sha bytes" from the deployment manifest
-  jq -r --arg k "$1" '.programs[] | select(.key == $k) | "\(.sha256) \(.bytes)"' "$root/docs/perc-deployment.json"
+  jq -r --arg k "$1" '(.programs + .closedPrograms)[] | select(.key == $k) | "\(.sha256) \(.bytes)"' "$root/docs/perc-deployment.json"
 }
 compare() { # name file
   want=$(expect "$1")

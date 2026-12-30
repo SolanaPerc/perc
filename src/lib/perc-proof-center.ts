@@ -203,7 +203,7 @@ export const PERC_NEEDS_AUDIT: readonly string[] = [
   "How the poster key is derived, stored and used on PERC's server, and who can reach it.",
   "Whether a wrong or stolen post, moving one step per wait, can be turned into a profit against a market's pool before anyone notices.",
   "The posting code's data paths: paging, partial reads and the saved trading records the volume and trader-result numbers are computed from.",
-  "The deployed vault program and the governance program's account handlers, which have no proofs.",
+  "The deployed vault program's account handlers, which have no proofs.",
 ];
 
 export const percGuaranteesBy = (label: PercProofLabel): PercGuarantee[] => PERC_GUARANTEES.filter((g) => g.label === label);

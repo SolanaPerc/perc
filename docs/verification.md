@@ -58,9 +58,9 @@ sha256sum core.so
 
 Repeat for every address in [deployments](deployments.md). A matching hash identifies bytes; it is not an independent security audit. To go from source to those bytes, see [reproducible builds](reproducible-builds.md).
 
-## Verify governance, the vault and the metric markets
+## Verify the vault and the metric markets
 
-The realm, vault and market addresses and the transactions that opened them are in [deployments](deployments.md), copied from the receipt files under `scripts/`. Read each account on Solana and check its owner is the program listed; `src/lib/perc-governance.ts` decodes the governance accounts.
+The vault and market addresses and the transactions that opened them are in [deployments](deployments.md), copied from the receipt files under `scripts/`. Read each account on Solana and check its owner is the program listed. For the closed programs, governance and Farms, `sh scripts/verify-programs.sh` checks that no code is left.
 
 ## Verify a transaction
 

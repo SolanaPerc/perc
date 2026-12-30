@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   rebuild:
-    name: Metric feeds and Farms rebuild to the recorded bytes
+    name: Metric feeds and Farms (closed program) rebuild to the recorded bytes
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

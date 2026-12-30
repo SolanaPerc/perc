@@ -2,7 +2,7 @@
 
 **Research software. Not audited. Not reviewed by anyone outside PERC.**
 
-Deployed on Solana mainnet at `EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n` and upgraded on 29 Dec 2026 to the pool-priced version (`perc_governance_pools.so`, 39,936 bytes, SHA-256 `2dbfe7cf…2a1a1`, read back equal to the recorded fingerprint), at the owner's decision and with the gaps described in this file unchanged. PERC opened its first realm on it on 29 Dec 2026 (`9FzNMBnpfJ5whdxnj4LxNqRJRtvzKMrZKk5u39DwATtJ`, USDC, receipt in `scripts/perc-mainnet/governance-receipts.json`); no proposal has been opened on mainnet. PERC's deploy wallet can still replace the program.
+Closed for good on Solana mainnet; it held no money and had no proposal. It ran there from 28 Dec 2026 at `EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n`, from 29 Dec 2026 in the pool-priced version (`perc_governance_pools.so`, 39,936 bytes, SHA-256 `2dbfe7cf…2a1a1`, read back equal to the recorded fingerprint). The source and the proofs stay here, with the gaps described in this file.
 
 Toly's Lean Percolator (`aeyakovenko/percolator-lean`) ships a test governance module: coin holders vote, more than
 half of all coins passes a proposal. This package is the start of the replacement he asked for: a proposal is decided
@@ -24,7 +24,7 @@ The rules and their proofs, as plain Lean 4 with no dependencies:
 The start of the Solana program, on Toly's toolkit `lean-svm` (folder `onchain`):
 
 The toolkit revision this folder pins (`dea58dfc`, in `onchain/lakefile.toml`) is **not** the revision the
-deployed engine pins (`d3694c16`, recorded in `src/lib/perc-deployment.ts`). The older program here is not deployed; the Core program is (see the top of this file), and its bytes come from
+deployed engine pins (`d3694c16`, recorded in `src/lib/perc-deployment.ts`). None of the programs here runs on mainnet today (see the top of this file); their bytes come from
 this folder's pin. A build of this folder is not a build of the engine's toolkit, and the
 market record it reads is pinned to the deployed engine's 464-byte layout instead.
 
@@ -132,7 +132,7 @@ What this does **not** give yet:
   per slot). If the key posts another number, or nothing, there is no reading.
 - The vault is lamports of the pair account. Core's collateral is a token.
 
-## A pool for each side (written 28 Dec 2026; on mainnet since 29 Dec 2026)
+## A pool for each side (written 28 Dec 2026; on mainnet from 29 Dec 2026, now closed)
 
 The fills above let two signers name a price for nothing. The replacement is written and proved as rules, and a third
 compiled program, `PercChain.Pools.dispatch`, runs it in LiteSVM. On 29 Dec 2026 these bytes replaced the Core program at the mainnet address at the top of this file.
@@ -162,7 +162,7 @@ What these rules do **not** give, stated in full in `docs/perc-governance-pools.
   realm easier to pass.
 - Resistance to borrowed money is per slot. Money that stays for longer than a slot is read.
 - Depth has to come from somebody. A shallow pool is cheap to move; the rules only keep the depth that was put in.
-- No independent review has been made. It runs on mainnet with every gap in this list unchanged.
+- No independent review has been made. It ran on mainnet with every gap in this list unchanged.
 
 ## What is NOT here yet
 

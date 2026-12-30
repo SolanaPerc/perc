@@ -41,7 +41,7 @@ bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov   # about t
 ```
 
 It compiles every entry of `programs/perc-governance/onchain/programs.json` with `--certify` and fails unless size
-and SHA-256 match the file. The deployed program is the `perc_governance_pools.so` entry. CI repeats this on every
+and SHA-256 match the file. The program that ran on mainnet, now closed, is the `perc_governance_pools.so` entry. CI repeats this on every
 change under `programs/perc-governance` (job "Compiled program in LiteSVM").
 
 ## Rust programs
@@ -52,7 +52,7 @@ PLATFORM_TOOLS=/path/to/platform-tools-v1.59 sh scripts/build-perc-farm-sbf.sh
 ```
 
 Both remap local paths so the output does not depend on where the repository sits. Compare the printed hash with
-the `metric` and `farm` rows. The coin price-account program's recipe and expected hash are in
+the `metric` entry and, for Farms, with the closed programs in `docs/perc-deployment.json`. The coin price-account program's recipe and expected hash are in
 `programs/perc-feed/README.md`.
 
 `PLATFORM_TOOLS=… sh scripts/check-rust-builds.sh` runs both builds and compares size and SHA-256 with the rows of

@@ -19,7 +19,7 @@ marked *hosted*.
 | Fee destination rules and the burn builders | `src/lib/perp-fees.ts`, `src/lib/perp-burn-tx.ts` | Destination is fixed on chain at launch; the burn itself is a site runner. |
 | PERC's own price-account program, so a coin with no oracle can still have a market | `programs/perc-feed` (source, lockfile and build recipe), `src/lib/perc-meme.ts` | Deployed on mainnet at `83RJ…Yh`, no upgrade key. Rebuild it with `cargo-build-sbf 4.3.0 --tools-version v1.57 --arch v3` and compare the fingerprint. The price comes from a key the site holds. |
 | Shared-vault share accounting and Fair Launch allocation arithmetic, with 13 Lean theorems behind it | `src/lib/perc-vault.ts`, `programs/perc-vault` | Rules and theorems only. No program built from them. |
-| Lean governance: a decision-market model, its theorems, and two on-chain Lean programs | `programs/perc-governance` | Both compile to recorded bytes and run in LiteSVM, a local virtual machine. The second was deployed on mainnet on 28 Dec 2026 (`EZdZ…5j9n`, upgradeable by PERC's deploy wallet) and replaced at that address on 29 Dec 2026 by the pool-priced program, which has one USDC realm open and no proposal so far; unreviewed. The first is not deployed. In the tests the second reads engine market accounts that the engine's own Core creates. |
+| Lean governance: a decision-market model, its theorems, and two on-chain Lean programs | `programs/perc-governance` | Both compile to recorded bytes and run in LiteSVM, a local virtual machine. The second was on mainnet from 28 Dec 2026 (`EZdZ…5j9n`), the pool-priced program after it from 29 Dec 2026; that address is closed. The first was never deployed. Unreviewed. In the tests the second reads engine market accounts that the engine's own Core creates. |
 | What PERC's governance program does next to the engine: the accounts it reads, where its two prices come from, what the engine's Incentives does with its decisions, and what is missing | `docs/perc-governance-integration.md` | Local simulation only: LiteSVM with the engine's own Core and Incentives bytes. Nothing in it is deployed or independently reviewed, and the handlers that do it have no proofs about accounts. |
 | The deployment manifest: every program, its fingerprint, its source revision, and which rules the programs enforce versus which only the website applies | `src/lib/perc-deployment.ts`, `docs/perc-deployment.json` | Generated from the same constants the site uses. |
 | The upstream tracker: how far the deployed engine sits behind the engine's repository, and which of those commits touch the deployed files | `src/lib/perc-upstream.ts`, `scripts/perc-upstream/track.ts`, `docs/perc-upstream.md` | Title-based classification; the diff review is in `docs/perc-state.md`. |
@@ -61,17 +61,18 @@ PERC did not write any of this and does not claim to.
 | Trading vault (upstream, unused) | `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp` | none |
 | Price accounts (PERC's own) | `83RJbxVc5AViAdedES6B3njfScLHN9WJzHZeBQLYiYMh` | none |
 | Trading vault (upstream, patched) | `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7` | PERC's deploy wallet |
-| Governance (PERC, from Lean) | `EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n` | PERC's deploy wallet |
 | Metric feeds (PERC's own) | `2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z` | PERC's deploy wallet |
-| Farms (PERC's own) | `5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT` | PERC's deploy wallet |
+
+Closed for good, with nothing left in them: Governance (`EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n`) and Farms
+(`5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT`). Their source and proofs stay public.
 
 Check them with `sh scripts/verify-programs.sh`, or read `docs/deployments.md`.
 
 ## 5. Research software, not a product
 
-- **Lean governance** — theorems about a model, and an on-chain Lean program. Its pool-priced version is on
-  mainnet since 29 Dec 2026 with one realm open (`docs/deployments.md`); it is unreviewed, mostly unproved at the
-  handler level and replaceable by PERC's deploy wallet, so it remains research software.
+- **Lean governance** — theorems about a model, and an on-chain Lean program. Its mainnet program
+  is closed (`docs/deployments.md`); the work is unreviewed and mostly unproved at the handler level, so it remains
+  research software.
 - **Shared vault and Fair Launch share accounting** — 13 theorems and tested arithmetic. The deployed vaults are
   upstream's programs, not derived from these rules. No Fair Launch escrow program exists.
 - **Practice trading and alerts** — device-side. Practice sends nothing to Solana; alerts only fire while a PERC

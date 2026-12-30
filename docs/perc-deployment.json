@@ -160,50 +160,6 @@
       "verify": "sh scripts/verify-programs.sh"
     },
     {
-      "key": "governance",
-      "name": "Governance (Lean)",
-      "role": "PERC's decision-market governance written in Lean: per-side pools, burned trade fees, reference-market rebasing, decision and payout.",
-      "address": "EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n",
-      "codeAccount": "9JA4u5yEULZyrvK7gMGMFhzwHZkik62qR3J3MzJX8dJf",
-      "sha256": "2dbfe7cf93d063b13012b29ab265518b6ce22a7a7f243bbb7b93d018d502a1a1",
-      "bytes": 39936,
-      "upgradeAuthority": "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
-      "origin": "PERC's own code",
-      "source": {
-        "repository": "https://github.com/SolanaPerc/perc",
-        "revision": "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0",
-        "target": "programs/perc-governance/onchain (PercChain.Pools.dispatch)",
-        "build": "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov"
-      },
-      "deployedAt": "2026-12-29",
-      "use": "experimental",
-      "summary": "Experimental; one USDC realm open, no proposal yet",
-      "status": "Live since 29 Dec 2026: upgraded to the pool-priced version, byte-matched, and opened with PERC's first mainnet USDC realm (9FzN…ATtJ) on /governance. No proposal has been opened in it. Unreviewed. Prices come from per-side pools with burned buy fees; ops 0 and 29 have account proofs and ops 21, 24, 25, 26 and 30 each pass read-bounds alone, while the whole program has no read-bounds certificate at this toolkit commit. PERC's deploy wallet can still replace it.",
-      "verify": "sh scripts/verify-programs.sh"
-    },
-    {
-      "key": "farm",
-      "name": "Farms",
-      "role": "Holds staked PERC for a reward round and pays each staker's share; every stake, exit, refund and new round is signed by the visitor's own wallet.",
-      "address": "5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT",
-      "codeAccount": "GRXpTkhh3yYrjWC1hDq4e5aknNhJdRorKqa2NBMPM66m",
-      "sha256": "71e1048821eef842d72266d6a78822558711089dc3764feb06c80552395f326d",
-      "bytes": 96232,
-      "upgradeAuthority": "7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB",
-      "origin": "PERC's own code",
-      "source": {
-        "repository": "https://github.com/SolanaPerc/perc",
-        "revision": "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0",
-        "target": "programs/perc-farm-solana",
-        "build": "sh scripts/build-perc-farm-sbf.sh"
-      },
-      "deployedAt": "2026-12-28",
-      "use": "experimental",
-      "summary": "Experimental",
-      "status": "Live on /farms since 28 Dec 2026. Unreviewed. The site holds no farm key and opens no round itself; rounds, stakes and balances are read from Solana. PERC's deploy wallet can still replace it.",
-      "verify": "sh scripts/verify-programs.sh"
-    },
-    {
       "key": "vault-patched",
       "name": "Trading vault (patched)",
       "role": "Its author's patched version of the trading vault: the same shared pool, with his three fixes around pausing a pool while withdrawals wait.",
@@ -247,13 +203,53 @@
       "verify": "sh scripts/verify-programs.sh"
     }
   ],
+  "closedPrograms": [
+    {
+      "key": "governance",
+      "name": "Governance",
+      "role": "PERC's decision-market governance written in Lean: per-side pools, decision and payout.",
+      "address": "EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n",
+      "codeAccount": "9JA4u5yEULZyrvK7gMGMFhzwHZkik62qR3J3MzJX8dJf",
+      "sha256": "2dbfe7cf93d063b13012b29ab265518b6ce22a7a7f243bbb7b93d018d502a1a1",
+      "bytes": 39936,
+      "origin": "PERC's own code",
+      "source": {
+        "repository": "https://github.com/SolanaPerc/perc",
+        "revision": "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0",
+        "target": "programs/perc-governance/onchain (PercChain.Pools.dispatch)",
+        "build": "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov"
+      },
+      "deployedAt": "2026-12-29",
+      "status": "Closed for good. It held no money and had no proposal. The source, the rules and their Lean proofs stay public.",
+      "verify": "sh scripts/verify-programs.sh"
+    },
+    {
+      "key": "farm",
+      "name": "Farms",
+      "role": "Held staked PERC for a reward round and paid each staker's share.",
+      "address": "5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT",
+      "codeAccount": "GRXpTkhh3yYrjWC1hDq4e5aknNhJdRorKqa2NBMPM66m",
+      "sha256": "71e1048821eef842d72266d6a78822558711089dc3764feb06c80552395f326d",
+      "bytes": 96232,
+      "origin": "PERC's own code",
+      "source": {
+        "repository": "https://github.com/SolanaPerc/perc",
+        "revision": "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0",
+        "target": "programs/perc-farm-solana",
+        "build": "sh scripts/build-perc-farm-sbf.sh"
+      },
+      "deployedAt": "2026-12-28",
+      "status": "Closed for good. It held no stake and no reward. The source, the build and the Lean model stay public.",
+      "verify": "sh scripts/verify-programs.sh"
+    }
+  ],
   "protections": {
     "programEnforced": [
       "A market's parameters are checked when it is created: opening margin above maintenance margin, the price step within limits, five price steps plus the liquidation fee inside the maintenance margin, the trade fee at or below 10%, and the size limit in range.",
       "A market refuses an order while its price account is older than the staleness limit fixed at its creation.",
       "A market's trade fees can only ever be paid to the wallet fixed when the market was created.",
       "A market's pool belongs to its launcher; only that launcher can fund it or withdraw what is not backing a position.",
-      "The three engine programs, the first vault and the coin price accounts cannot be replaced: none has an upgrade authority. Governance, the farm, the patched vault and the metric feeds can still be replaced by PERC's deploy wallet.",
+      "The three engine programs, the first vault and the coin price accounts cannot be replaced: none has an upgrade authority. The patched vault and the metric feeds can still be replaced by PERC's deploy wallet.",
       "The vault program refuses a deposit still inside its lockup, a deposit past its limit, a withdrawal that would leave too much of the vault backing open positions, and a market that is not on its own list."
     ],
     "siteEnforced": [

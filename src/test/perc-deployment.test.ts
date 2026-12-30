@@ -13,7 +13,7 @@ import { PERC_METRIC_PROGRAM } from "@/lib/perc-metric";
 import { PERC_FEED_PROGRAM } from "@/lib/perc-meme";
 import { PERC_VAULT_PATCHED, PERC_VAULT_PROGRAM, PERC_VAULT_PROGRAM_BYTES, PERC_VAULT_PROGRAM_SHA256 } from "@/lib/perc-vault-tx";
 import { PERC_MAINNET_PROGRAMS } from "@/lib/perc-mainnet";
-import { PERC_DEPLOYED_PROGRAMS, PERC_DEPLOYMENT_FARM, PERC_DEPLOYMENT_FEED, PERC_DEPLOYMENT_VAULT, PERC_DEPLOYMENT_SCHEMA, PERC_ENGINE_SOURCE, PERC_FEED_SOURCE_REVISION, PERC_KNOWN_DEFECTS, PERC_PROGRAM_ENFORCED, PERC_SITE_ENFORCED, percDeploymentManifest } from "@/lib/perc-deployment";
+import { PERC_CLOSED_PROGRAMS, PERC_DEPLOYED_PROGRAMS, PERC_DEPLOYMENT_FARM, PERC_DEPLOYMENT_FEED, PERC_DEPLOYMENT_VAULT, PERC_DEPLOYMENT_SCHEMA, PERC_ENGINE_SOURCE, PERC_FEED_SOURCE_REVISION, PERC_KNOWN_DEFECTS, PERC_PROGRAM_ENFORCED, PERC_SITE_ENFORCED, percDeploymentManifest } from "@/lib/perc-deployment";
 import { PERC_REPO } from "@/lib/perc-registry";
 
 const PERC_DEPLOYMENT_VAULT_PATCHED_SHA = PERC_DEPLOYED_PROGRAMS.find((p) => p.key === "vault-patched")?.sha256;
@@ -55,7 +55,7 @@ describe("PERC deployment manifest", () => {
   const IN_APP: Record<string, string> = {
     core: PERC_MAINNET_PROGRAMS.core.address, adapter: PERC_MAINNET_PROGRAMS.adapter.address, matcher: PERC_MAINNET_PROGRAMS.matcher.address,
     vault: PERC_VAULT_PROGRAM, "vault-patched": PERC_VAULT_PATCHED.program, feed: PERC_FEED_PROGRAM,
-    governance: PERC_GOV_PROGRAM, farm: PERC_FARM_DEPLOY.program, metric: String(PERC_METRIC_PROGRAM),
+    metric: String(PERC_METRIC_PROGRAM),
   };
 
   it("lists exactly the programs the app uses: none missing, none extra, none twice", () => {
@@ -66,7 +66,19 @@ describe("PERC deployment manifest", () => {
     expect(new Set(PERC_DEPLOYED_PROGRAMS.map((p) => p.codeAccount)).size).toBe(PERC_DEPLOYED_PROGRAMS.length);
   });
 
-  it("keeps the farm entry equal to the farm page's own constants", () => {
+  it("lists the closed programs apart: each with its source and record, none of them among the running ones", () => {
+    expect(Object.fromEntries(PERC_CLOSED_PROGRAMS.map((p) => [p.key, p.address]))).toEqual({ governance: PERC_GOV_PROGRAM, farm: PERC_FARM_DEPLOY.program });
+    expect(manifest.closedPrograms).toBe(PERC_CLOSED_PROGRAMS);
+    for (const p of PERC_CLOSED_PROGRAMS) {
+      expect(PERC_DEPLOYED_PROGRAMS.some((d) => d.key === p.key || d.address === p.address || d.codeAccount === p.codeAccount), p.key).toBe(false);
+      expect(p.status, p.key).toMatch(/^Closed for good\./);
+      expect(p.sha256).toMatch(/^[0-9a-f]{64}$/); expect(p.bytes).toBeGreaterThan(0);
+      expect(p.source!.repository).toBe(PERC_REPO); expect(p.source!.build!.length).toBeGreaterThan(0);
+      expect(p).not.toHaveProperty("upgradeAuthority"); expect(p).not.toHaveProperty("use");
+    }
+  });
+
+  it("keeps the farm entry equal to the farm reader's own constants", () => {
     expect(PERC_DEPLOYMENT_FARM.address).toBe(PERC_FARM_DEPLOY.program);
     expect(PERC_DEPLOYMENT_FARM.codeAccount).toBe(PERC_FARM_DEPLOY.programData);
     expect(PERC_DEPLOYMENT_FARM.sha256).toBe(PERC_FARM_DEPLOY.sha256);
@@ -90,13 +102,12 @@ describe("PERC deployment manifest", () => {
       expect(p.verify).toBe("sh scripts/verify-programs.sh");
       expect(p.codeAccount.split("").length).toBeGreaterThan(30);
     }
-    expect(PERC_DEPLOYED_PROGRAMS.find((p) => p.key === "governance")?.status).toMatch(/\/governance/);
     expect(PERC_DEPLOYED_PROGRAMS.find((p) => p.key === "vault-patched")?.status).toMatch(/wallet-signed deposits/);
     expect(PERC_DEPLOYED_PROGRAMS.find((p) => p.key === "metric")?.status).toMatch(/not an independent oracle/);
     // The sentence about replaceable programs names every replaceable program and no fixed one.
     const sentence = PERC_PROGRAM_ENFORCED.find((r) => r.includes("upgrade authority"))!;
-    expect(sentence).toMatch(/Governance, the farm, the patched vault and the metric feeds can still be replaced/);
-    expect(PERC_DEPLOYED_PROGRAMS.filter((p) => p.upgradeAuthority !== null).map((p) => p.key).sort()).toEqual(["farm", "governance", "metric", "vault-patched"]);
+    expect(sentence).toMatch(/The patched vault and the metric feeds can still be replaced/); expect(sentence).not.toMatch(/governance|farm/i);
+    expect(PERC_DEPLOYED_PROGRAMS.filter((p) => p.upgradeAuthority !== null).map((p) => p.key).sort()).toEqual(["metric", "vault-patched"]);
   });
 
   it("keeps what the programs enforce apart from what only the website enforces", () => {
@@ -153,13 +164,13 @@ describe("scripts/verify-programs.sh", () => {
   const fixed = { key: "fixed", address: "Prog1111111111111111111111111111111111111111", codeAccount: "Code1111111111111111111111111111111111111111", upgradeAuthority: null as string | null, body: code(7, 300) };
   const open = { key: "open", address: "Prog2222222222222222222222222222222222222222", codeAccount: "Code2222222222222222222222222222222222222222", upgradeAuthority: "Auth1111111111111111111111111111111111111111" as string | null, body: code(9, 500) };
   const sha = (b: Buffer) => createHash("sha256").update(b).digest("hex");
-  const manifestFor = (programs: (typeof fixed)[]) => {
+  const manifestFor = (programs: (typeof fixed)[], closed: (typeof fixed)[] = []) => {
     const dir = mkdtempSync(join(tmpdir(), "perc-verify-")), path = join(dir, "manifest.json");
-    writeFileSync(path, JSON.stringify({ network: { genesisHash: GENESIS }, programs: programs.map((p) => ({ key: p.key, address: p.address, codeAccount: p.codeAccount, sha256: sha(p.body), bytes: p.body.length, upgradeAuthority: p.upgradeAuthority })) }));
+    writeFileSync(path, JSON.stringify({ network: { genesisHash: GENESIS }, programs: programs.map((p) => ({ key: p.key, address: p.address, codeAccount: p.codeAccount, sha256: sha(p.body), bytes: p.body.length, upgradeAuthority: p.upgradeAuthority })), ...(closed.length ? { closedPrograms: closed.map((p) => ({ key: p.key, address: p.address, codeAccount: p.codeAccount })) } : {}) }));
     return path;
   };
   /** A stand-in RPC serving `onChain`; `down` names a code account whose reads answer an RPC error. */
-  const run = async (listed: (typeof fixed)[], onChain: (typeof fixed)[], down: string | null = null) => {
+  const run = async (listed: (typeof fixed)[], onChain: (typeof fixed)[], down: string | null = null, closed: (typeof fixed)[] = []) => {
     const server = createServer((req, res) => {
       let text = "";
       req.on("data", (c) => { text += c; });
@@ -171,21 +182,21 @@ describe("scripts/verify-programs.sh", () => {
         if (address === down) return res.end(JSON.stringify({ jsonrpc: "2.0", id: 1, error: { code: 429, message: "Too many requests" } }));
         const program = onChain.find((p) => p.address === address), held = onChain.find((p) => p.codeAccount === address);
         if (program) return answer({ value: { owner: LOADER, executable: true, data: { parsed: { info: { programData: program.codeAccount } } } } });
-        if (held && options.encoding === "base64") { const head = Buffer.alloc(45); head[12] = held.upgradeAuthority ? 1 : 0; return answer({ value: { data: [Buffer.concat([head, held.body]).toString("base64"), "base64"] } }); }
-        if (held) return answer({ value: { data: { parsed: { info: { authority: held.upgradeAuthority } } } } });
+        if (held && options.encoding === "base64") { const head = Buffer.alloc(45); head[12] = held.upgradeAuthority ? 1 : 0; return answer({ value: { owner: LOADER, data: [Buffer.concat([head, held.body]).toString("base64"), "base64"] } }); }
+        if (held) return answer({ value: { owner: LOADER, data: { parsed: { info: { authority: held.upgradeAuthority } } } } });
         return answer({ value: null });
       });
     });
     await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
     const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
     try {
-      return await new Promise<{ code: number; out: string }>((done) => execFile("sh", ["scripts/verify-programs.sh", url], { env: { ...process.env, PERC_MANIFEST: manifestFor(listed) } }, (error, stdout) => done({ code: error ? Number(error.code) : 0, out: stdout })));
+      return await new Promise<{ code: number; out: string }>((done) => execFile("sh", ["scripts/verify-programs.sh", url], { env: { ...process.env, PERC_MANIFEST: manifestFor(listed, closed) } }, (error, stdout) => done({ code: error ? Number(error.code) : 0, out: stdout })));
     } finally { server.close(); }
   };
 
   it("names no program itself: its list is the manifest", () => {
     expect(script).toContain("docs/perc-deployment.json");
-    for (const p of PERC_DEPLOYED_PROGRAMS) { expect(script).not.toContain(p.address); expect(script).not.toContain(p.sha256); }
+    for (const p of [...PERC_DEPLOYED_PROGRAMS, ...PERC_CLOSED_PROGRAMS]) { expect(script).not.toContain(p.address); expect(script).not.toContain(p.sha256); }
     expect(script).not.toMatch(/\b(eight|nine|ten) programs\b/i);
   });
 
@@ -224,6 +235,15 @@ describe("scripts/verify-programs.sh", () => {
     expect(got.out).toContain("UNREAD");
     expect(got.code).toBe(2);
   }, 30_000);
+
+  it("exits 0 when a closed program has no code left, 1 when its code is still there, 2 when that could not be read", async () => {
+    const gone = await run([fixed], [fixed], null, [open]);
+    expect(gone.out).toMatch(/closed\s+open/); expect(gone.out).toContain("1 closed for good"); expect(gone.code).toBe(0);
+    const still = await run([fixed], [fixed, open], null, [open]);
+    expect(still.out).toMatch(/FAIL\s+open .*listed as closed/); expect(still.out).toContain("MISMATCH: 1 of 2"); expect(still.code).toBe(1);
+    const unread = await run([fixed], [fixed], open.codeAccount, [open]);
+    expect(unread.out).toMatch(/UNREAD open/); expect(unread.code).toBe(2);
+  });
 
   it("lets a mismatch win over an outage in the same run", async () => {
     const got = await run([fixed, open], [{ ...fixed, body: code(2, 300) }, open], open.codeAccount);

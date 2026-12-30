@@ -1,5 +1,5 @@
 /**
- * PERC's machine-readable deployment manifest: every program PERC runs on Solana, the source it came from, what the
+ * PERC's machine-readable deployment manifest: every program PERC runs on Solana, those it closed, the source of each, what the
  * deployed programs themselves refuse, and what only the website applies. Pure data built from the same constants the
  * app uses, so a page, an API response and a downloaded file cannot disagree with each other.
  *
@@ -73,12 +73,8 @@ export const PERC_DEPLOYMENT_VAULT = {
 } as const;
 
 /**
- * PERC's Lean governance program (`PercChain.Core.dispatch`) on mainnet, deployed 28 Dec 2026 at the owner's decision
- * Upgraded 29 Dec 2026 to the pool-priced version (`PercChain.Pools.dispatch`, 39,936 bytes): prices come from per-side
- * pools, buys pay a burned fee toward `minBurn`, and op 29 is proved over accounts (`PoolsDecideProofs.lean`). Five
- * handlers have individual read-bounds certificates; the whole program has none at this toolkit commit. Unreviewed and
- * replaceable by PERC's deploy wallet. One USDC realm is open since 29 Dec 2026 (`PERC_GOV_REALM` in
- * `perc-governance.ts`, shown on /governance); no proposal has been opened in it.
+ * PERC's Lean governance program, now closed. It ran on mainnet from 28 Dec 2026, from 29 Dec 2026 in its pool-priced
+ * version (`PercChain.Pools.dispatch`, 39,936 bytes). `upgradeAuthority` is the wallet that could replace and close it.
  */
 export const PERC_DEPLOYMENT_GOVERNANCE = {
   address: "EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n",
@@ -119,8 +115,8 @@ export const PERC_DEPLOYMENT_METRIC = {
 } as const;
 
 /**
- * PERC's farm program (`programs/perc-farm-solana`), deployed 28 Dec 2026 at the owner's word; PERC's deploy wallet can
- * still replace it. Plain values, so the manifest stays free of Solana libraries; `src/test/perc-deployment.test.ts`
+ * PERC's farm program (`programs/perc-farm-solana`), on mainnet from 28 Dec 2026 and now closed. `upgradeAuthority` is the
+ * wallet that could replace and close it. Plain values, so the manifest stays free of Solana libraries; `src/test/perc-deployment.test.ts`
  * fails if they drift from `PERC_FARM_DEPLOY` in `perc-farm-chain.ts`.
  */
 export const PERC_DEPLOYMENT_FARM = {
@@ -203,26 +199,6 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
     verify: "sh scripts/verify-programs.sh",
   },
   {
-    key: "governance", name: "Governance (Lean)", role: "PERC's decision-market governance written in Lean: per-side pools, burned trade fees, reference-market rebasing, decision and payout.",
-    address: PERC_DEPLOYMENT_GOVERNANCE.address, codeAccount: PERC_DEPLOYMENT_GOVERNANCE.codeAccount,
-    sha256: PERC_DEPLOYMENT_GOVERNANCE.sha256, bytes: PERC_DEPLOYMENT_GOVERNANCE.bytes, upgradeAuthority: PERC_DEPLOYMENT_GOVERNANCE.upgradeAuthority,
-    origin: "PERC's own code",
-    source: { repository: PERC_REPO, revision: "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0", target: "programs/perc-governance/onchain (PercChain.Pools.dispatch)", build: "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov" },
-    deployedAt: "2026-12-29", use: "experimental", summary: "Experimental; one USDC realm open, no proposal yet",
-    status: "Live since 29 Dec 2026: upgraded to the pool-priced version, byte-matched, and opened with PERC's first mainnet USDC realm (9FzN…ATtJ) on /governance. No proposal has been opened in it. Unreviewed. Prices come from per-side pools with burned buy fees; ops 0 and 29 have account proofs and ops 21, 24, 25, 26 and 30 each pass read-bounds alone, while the whole program has no read-bounds certificate at this toolkit commit. PERC's deploy wallet can still replace it.",
-    verify: "sh scripts/verify-programs.sh",
-  },
-  {
-    key: "farm", name: "Farms", role: "Holds staked PERC for a reward round and pays each staker's share; every stake, exit, refund and new round is signed by the visitor's own wallet.",
-    address: PERC_DEPLOYMENT_FARM.address, codeAccount: PERC_DEPLOYMENT_FARM.codeAccount,
-    sha256: PERC_DEPLOYMENT_FARM.sha256, bytes: PERC_DEPLOYMENT_FARM.bytes, upgradeAuthority: PERC_DEPLOYMENT_FARM.upgradeAuthority,
-    origin: "PERC's own code",
-    source: { repository: PERC_REPO, revision: "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0", target: "programs/perc-farm-solana", build: "sh scripts/build-perc-farm-sbf.sh" },
-    deployedAt: "2026-12-28", use: "experimental", summary: "Experimental",
-    status: "Live on /farms since 28 Dec 2026. Unreviewed. The site holds no farm key and opens no round itself; rounds, stakes and balances are read from Solana. PERC's deploy wallet can still replace it.",
-    verify: "sh scripts/verify-programs.sh",
-  },
-  {
     key: "vault-patched", name: "Trading vault (patched)", role: "Its author's patched version of the trading vault: the same shared pool, with his three fixes around pausing a pool while withdrawals wait.",
     address: PERC_DEPLOYMENT_VAULT_PATCHED.address, codeAccount: PERC_DEPLOYMENT_VAULT_PATCHED.codeAccount,
     sha256: PERC_DEPLOYMENT_VAULT_PATCHED.sha256, bytes: PERC_DEPLOYMENT_VAULT_PATCHED.bytes, upgradeAuthority: PERC_DEPLOYMENT_VAULT_PATCHED.upgradeAuthority,
@@ -244,6 +220,34 @@ export const PERC_DEPLOYED_PROGRAMS: readonly PercDeployedProgram[] = [
   },
 ] as const;
 
+/** A program PERC closed for good: nothing runs at its address any more. Its source and its record stay. */
+export type PercClosedProgram = Pick<PercDeployedProgram, "key" | "name" | "role" | "address" | "codeAccount" | "sha256" | "bytes" | "origin" | "source" | "deployedAt" | "status" | "verify">;
+
+/**
+ * The closed programs, apart from the running ones, so no page and no document counts them as deployed. The fingerprint
+ * is of the bytes that ran there. `scripts/verify-programs.sh` checks that no code is left at these addresses.
+ */
+export const PERC_CLOSED_PROGRAMS: readonly PercClosedProgram[] = [
+  {
+    key: "governance", name: "Governance", role: "PERC's decision-market governance written in Lean: per-side pools, decision and payout.",
+    address: PERC_DEPLOYMENT_GOVERNANCE.address, codeAccount: PERC_DEPLOYMENT_GOVERNANCE.codeAccount,
+    sha256: PERC_DEPLOYMENT_GOVERNANCE.sha256, bytes: PERC_DEPLOYMENT_GOVERNANCE.bytes, origin: "PERC's own code",
+    source: { repository: PERC_REPO, revision: "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0", target: "programs/perc-governance/onchain (PercChain.Pools.dispatch)", build: "bash programs/perc-governance/scripts/build-onchain.sh /tmp/perc-gov" },
+    deployedAt: "2026-12-29",
+    status: "Closed for good. It held no money and had no proposal. The source, the rules and their Lean proofs stay public.",
+    verify: "sh scripts/verify-programs.sh",
+  },
+  {
+    key: "farm", name: "Farms", role: "Held staked PERC for a reward round and paid each staker's share.",
+    address: PERC_DEPLOYMENT_FARM.address, codeAccount: PERC_DEPLOYMENT_FARM.codeAccount,
+    sha256: PERC_DEPLOYMENT_FARM.sha256, bytes: PERC_DEPLOYMENT_FARM.bytes, origin: "PERC's own code",
+    source: { repository: PERC_REPO, revision: "9b7c8e383053b9a9a1ded599d49e70f1345cbbe0", target: "programs/perc-farm-solana", build: "sh scripts/build-perc-farm-sbf.sh" },
+    deployedAt: "2026-12-28",
+    status: "Closed for good. It held no stake and no reward. The source, the build and the Lean model stay public.",
+    verify: "sh scripts/verify-programs.sh",
+  },
+] as const;
+
 /**
  * What the deployed programs refuse on chain. A visitor who builds their own transaction is still bound by these.
  */
@@ -252,7 +256,7 @@ export const PERC_PROGRAM_ENFORCED = [
   "A market refuses an order while its price account is older than the staleness limit fixed at its creation.",
   "A market's trade fees can only ever be paid to the wallet fixed when the market was created.",
   "A market's pool belongs to its launcher; only that launcher can fund it or withdraw what is not backing a position.",
-  "The three engine programs, the first vault and the coin price accounts cannot be replaced: none has an upgrade authority. Governance, the farm, the patched vault and the metric feeds can still be replaced by PERC's deploy wallet.",
+  "The three engine programs, the first vault and the coin price accounts cannot be replaced: none has an upgrade authority. The patched vault and the metric feeds can still be replaced by PERC's deploy wallet.",
   "The vault program refuses a deposit still inside its lockup, a deposit past its limit, a withdrawal that would leave too much of the vault backing open positions, and a market that is not on its own list.",
 ] as const;
 
@@ -304,6 +308,7 @@ export function percDeploymentManifest() {
     marginCoins: PERC_MARGINS.map((m) => ({ mint: m.coin, name: m.name, freezable: m.freezable, poolSizes: m.poolSizes.map(String) })),
     engineSource: PERC_ENGINE_SOURCE,
     programs: PERC_DEPLOYED_PROGRAMS,
+    closedPrograms: PERC_CLOSED_PROGRAMS,
     protections: { programEnforced: PERC_PROGRAM_ENFORCED, siteEnforced: PERC_SITE_ENFORCED },
     knownDefects: PERC_KNOWN_DEFECTS,
     notEstablished: [

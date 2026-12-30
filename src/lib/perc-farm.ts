@@ -3,8 +3,8 @@
  * All quantities are base units. A slot is a Solana slot, not a second.
  * The Lean model in programs/perc-farm specifies the two floors in this order.
  */
-/** The farm program is on Solana mainnet since 28 Dec 2026 (`perc-farm-chain.ts`); this file stays the offline model of one round. */
-export const PERC_FARM_LIVE = true;
+/** The farm program ran on Solana mainnet from 28 Dec 2026 and is closed (`perc-farm-chain.ts`); this file stays the offline model of one round. */
+export const PERC_FARM_LIVE = false;
 export const PERC_UNITS = 1_000_000n;
 const MAX = (1n << 64n) - 1n;
 

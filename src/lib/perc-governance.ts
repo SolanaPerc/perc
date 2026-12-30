@@ -1,5 +1,5 @@
 /**
- * Pure layout, readers and instruction builders for PERC's Lean pool-priced governance program
+ * Pure layout, readers and instruction builders for PERC's Lean pool-priced governance program, which is closed on mainnet
  * (`EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n`, 39,936 bytes).
  *
  * Every offset and magic constant matches `programs/perc-governance/onchain/PercChain/Layout.lean`
@@ -11,9 +11,10 @@ import { PERC_FIRST_MARKET } from "./perc-first-market";
 import { PERC_MAINNET_USDC } from "./perc-mainnet";
 
 export const PERC_GOV_PROGRAM = "EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n";
-export const PERC_GOV_LIVE = true;
+/** The program is closed, so nothing here is offered to anyone; the file stays with the published source and its tests. */
+export const PERC_GOV_LIVE = false;
 
-/** First mainnet realm opened by PERC on 29 Dec 2026 (filled after confirmation). */
+/** The realm PERC opened on mainnet on 29 Dec 2026. The program behind it is closed. */
 export const PERC_GOV_REALM = {
   realm: "9FzNMBnpfJ5whdxnj4LxNqRJRtvzKMrZKk5u39DwATtJ",
   depth: "Evs5Zp5pAyuaPu3ej8n4vCwpeDuCvCwtrrBiNwmCnQx1",

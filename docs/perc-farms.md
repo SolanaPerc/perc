@@ -1,6 +1,6 @@
 # PERC Farms
 
-> On Solana mainnet since 28 Dec 2026 at `5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT`, replaceable by PERC's deploy wallet and without outside review. The deployed bytes are the instruction-set version 3 build (96,232 bytes, SHA-256 `71e1048821eef842d72266d6a78822558711089dc3764feb06c80552395f326d`); the sizes further down describe the older version-0 test build of the same source. Current facts: `programs/perc-farm-solana/README.md`.
+> The Farms program ran on Solana mainnet from 28 Dec 2026 at `5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT` and is closed for good; it held no stake and no reward. This document describes the source and the offline model, which stay. The bytes that ran were the instruction-set version 3 build (96,232 bytes, SHA-256 `71e1048821eef842d72266d6a78822558711089dc3764feb06c80552395f326d`); the sizes further down describe the older version-0 test build of the same source.
 
 PERC Farms is a separate, prefunded staking round. A sponsor supplies a fixed PERC budget. Holders enroll before a cutoff, then earn a share of that budget over a set number of Solana slots. It has no trading integration, published proof receipt or independent audit.
 

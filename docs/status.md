@@ -4,7 +4,9 @@ PERC is early, experimental software. **Nobody independent has audited it.** Do 
 
 ## What is live
 
-Nine programs on Solana mainnet. Five are Anatoly Yakovenko's Percolator engine code, used unchanged. Four are PERC's own: price accounts, metric feeds, governance and Farms.
+Seven programs on Solana mainnet. Five are Anatoly Yakovenko's Percolator engine code, used unchanged. Two are PERC's own: price accounts and metric feeds.
+
+Two more of PERC's own, governance and Farms, are [closed](deployments.md#closed-programs). Nobody had anything in them. Their source and proofs stay in this repository.
 
 PERC is independent. It is not affiliated with or endorsed by the engine's author, Solana Labs or the Solana Foundation.
 
@@ -13,7 +15,7 @@ PERC is independent. It is not affiliated with or endorsed by the engine's autho
 | | Programs |
 | --- | --- |
 | **Nobody can change these** | Core, Price link, Pool, Trading vault, Price accounts |
-| **One PERC key can replace these** | Governance, Farms, Trading vault (patched), Metric feeds |
+| **One PERC key can replace these** | Trading vault (patched), Metric feeds |
 
 One key is a single point of failure. The plan is to move it to a hardware wallet, then require more than one approval, and to give up the right to change a program once it is finished and reviewed.
 
@@ -25,8 +27,8 @@ A proof shows that a stated rule holds for every case the rule covers. It does n
 | --- | --- | --- |
 | Percolator engine | Upstream publishes its own proofs and says what they leave out | PERC adds no proofs to the engine |
 | Price programs (Rust) | Rules of a written model of each program | That the compiled program matches the model for every input. It is compared by tests |
-| Governance (Lean) | The published proofs cover opening a realm (an earlier version of the program) and deciding a proposal | The other actions. |
-| Farms | The accounting of one reward round, in a written model | That the compiled program matches the model. It is compared by tests |
+| Governance (Lean), closed | The published proofs cover opening a realm (an earlier version of the program) and deciding a proposal | The other actions. |
+| Farms, closed | The accounting of one reward round, in a written model | That the compiled program matches the model. It is compared by tests |
 | Shared vault | The share accounting, in a written model | Anything about the deployed vault, which runs the engine author's program |
 | Website, hosted services | Nothing | Everything. Tests only |
 | Pool-price oracle (prototype) | See its own [repository](https://github.com/SolanaPerc/perc-pool-oracle) | Not deployed and not audited |

@@ -41,7 +41,7 @@ Fee-funded positions and pools, gold and pool-priced Bitcoin markets, markets on
 
 ## Research prototype
 
-Lean governance (`programs/perc-governance`): rules and theorems build clean; the on-chain Lean program compiles; its Core variant was deployed on mainnet on 28 Dec 2026 (`EZdZ…5j9n`) and replaced there on 29 Dec 2026 by the pool-priced variant (39,936 bytes, read back equal, upgradeable by PERC's deploy wallet). One USDC realm is open on it since 29 Dec 2026 and shown on /governance; no proposal has been opened. Unreviewed, and it decides nothing about PERC's markets. Fair Launch and shared-vault share accounting in Lean (13 theorems), with calculator pages.
+Lean governance (`programs/perc-governance`): rules and theorems build clean; the on-chain Lean program compiles; it ran on mainnet from 28 Dec 2026 (`EZdZ…5j9n`, 39,936 bytes since 29 Dec 2026) and is closed. It held no money and had no proposal. Unreviewed, and it decided nothing about PERC's markets. Fair Launch and shared-vault share accounting in Lean (13 theorems), with calculator pages.
 
 ## Frontend demonstration
 
@@ -100,7 +100,7 @@ Upstream issue #405, fixed upstream by `ce7c2e34` (24 Dec 2026), after the revis
 - **The governance program's market record now matches the deployed engine.** `PercolatorReader.lean` describes the 464-byte market the deployed programs actually write, not the 456-byte view of an earlier revision, and `src/test/perc-governance-layout.test.ts` binds every offset to the vendored engine client.
 - **The governance program's proposal record is bound to the engine's own.** The 144-byte `GovProposal` offsets were read from `Percolator/GovernanceModule.lean` at the deployed revision and kept in `src/test/fixtures/perc-gov-proposal.json`; the same test checks PERC's record against them.
 - **Two differences that would break a real consumer are now recorded** in `docs/perc-governance-integration.md`: PERC's rule writes `passed = 3` for a failed decision where the engine's vocabulary is 0 open / 1 passed / 2 vetoed, and PERC leaves `snapshotSupply` and `yesVotes` at zero.
-- **Three different toolkit revisions are in play and now stated**: the deployed engine pins `d3694c16`, `onchain/lakefile.toml` pins `dea58dfc`, and the engine repository's current head pins `8393f43f`. Since this was written the governance program was deployed (28 Dec 2026) and upgraded (29 Dec 2026) from the `dea58dfc` pin; the engine's bytes still come from `d3694c16`.
+- **Three different toolkit revisions are in play and now stated**: the deployed engine pins `d3694c16`, `onchain/lakefile.toml` pins `dea58dfc`, and the engine repository's current head pins `8393f43f`. Since this was written the governance program was deployed (28 Dec 2026), upgraded (29 Dec 2026) from the `dea58dfc` pin and later closed; the engine's bytes still come from `d3694c16`.
 - **Test counts, kept apart**: 1,517 tests in 193 files in the site's own repository; 311 tests in 37 files in the public repository. Both are written into `docs/perc-built.md`.
 
 ## Added 28 December 2026, 16:00–16:12 UTC (the governance binary, reproduced)

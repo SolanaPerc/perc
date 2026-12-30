@@ -1,8 +1,8 @@
 # Security
 
-Nothing PERC runs has received an independent security review or audit: not the upstream trading engine, not the vault, and not PERC's own governance, metric-feed, price-account and Farms programs. This repository contains client code, program source and research, not a guarantee of funds safety.
+Nothing PERC runs has received an independent security review or audit: not the upstream trading engine, not the vault, and not PERC's own metric-feed and price-account programs. This repository contains client code, program source and research, not a guarantee of funds safety.
 
-Four deployed programs can still be replaced by a single key PERC holds. Roles, trust boundaries and what is and is not proved are in the [threat model](docs/threat-model.md); addresses are in [deployments](docs/deployments.md).
+Two deployed programs can still be replaced by a single key PERC holds. Roles, trust boundaries and what is and is not proved are in the [threat model](docs/threat-model.md); addresses are in [deployments](docs/deployments.md).
 
 ## Supported versions
 
