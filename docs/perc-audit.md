@@ -46,7 +46,7 @@ Burning PERC with a market's trade fees, a coin's fees opening a position or fun
 | 3 | The account signing record could not note a key export. | Fixed: the record now accepts export and refused-export entries |
 | 4 | Several PERC tables grant table privileges to the public role although no policy lets it read. Row-level security denies every request, so nothing is exposed; the grants are unnecessary. | Open, low: remove the unused grants |
 | 5 | The database linter reports 20 warnings, all on tables and functions of archived, non-PERC features (definer functions callable by signed-in users, one function without a fixed search path, one extension in the public schema). | Open: outside PERC's scope, listed for completeness |
-| 6 | GitHub does not recognise the repository licence (it reports "Other") although the root file is Apache-2.0. | Open, cosmetic |
+| 6 | GitHub did not recognise the repository licence (it reported "Other") although the root file is Apache-2.0. | Fixed 30 December 2026: `LICENSE` is the official text byte for byte |
 | 7 | ETH's free price account can be minutes old, so an ETH market pauses at times. BTC stayed seconds old when watched. | Open: needs a paid price-update key or another source |
 | 8 | Price charts of launched coins come from a third-party data service that intermittently refuses browser requests; the chart then shows nothing. | Open: by design nothing is drawn in its place |
 

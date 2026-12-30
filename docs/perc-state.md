@@ -73,7 +73,7 @@ Upstream issue #405, fixed upstream by `ce7c2e34` (24 Dec 2026), after the revis
 | Account sign-up dialog and the Account page description | Said actions happen "instantly"; orders and withdrawals take Solana's confirmation time | Fixed in the site source, not yet published |
 | Proofs page, "not established" list | Did not say how far the engine is behind upstream | Added, not yet published |
 | `docs/perc-audit.md` | Test counts are from 04:52 UTC (1,388); the suite now has more | Left as a dated record; this file is the current one |
-| GitHub licence detection | Reports "Other" though the root file is Apache-2.0 | Open |
+| GitHub licence detection | `LICENSE` is the official Apache-2.0 text byte for byte since 30 December 2026 | Fixed |
 
 ## Waiting orders: what the code guarantees and what it does not
 
