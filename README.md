@@ -133,7 +133,7 @@ PERC_POOLS_SO=/tmp/perc-gov/out/perc_governance_pools.so cargo test --locked
 | --- | --- | --- |
 | Client tests | `client.yml`, every push and pull request | Transaction construction byte for byte against the vendored engine client; account parsing against recorded mainnet and private-chain accounts; liquidation eligibility; launch guards; governance account layout and live-record decoding; fee and burn rules |
 | Type check, lint, link check, coverage | `client.yml` | Coverage is printed in each run's summary and uploaded as an artifact; no threshold is claimed |
-| Metric feeds and Farms rebuilt from source and compared with the recorded size and SHA-256 | `rust.yml` | Covers two of PERC's three Rust programs; the coin price-account program is not rebuilt in CI |
+| Rust programs rebuilt from source and compared with the recorded size and SHA-256 | `rust.yml` | Metric feeds and closed Farms use platform-tools v1.59. Coin price accounts use a separate v1.57 job. |
 | Lean rules and proofs | `lean.yml` | `lake build --wfail` for `PercGov`, `PercChain` and `PercVault`, with axiom audits |
 | Compiled program | `lean.yml` | Every entry of `onchain/programs.json` recompiled and compared by size and SHA-256, then run in LiteSVM beside the engine's own bytes |
 

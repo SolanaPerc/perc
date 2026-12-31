@@ -59,8 +59,19 @@ the `metric` entry and, for Farms, with the closed programs in `docs/perc-deploy
 `scripts/verify-programs.sh`; the `rust.yml` workflow does the same after checking the tools archive against a
 pinned SHA-256 (`638ec41a…7e0a` for `platform-tools-linux-x86_64.tar.bz2`, v1.59). On 29 Dec 2026 PERC ran it from
 a fresh copy of this repository on a second machine and both programs matched. That is a deterministic rebuild by
-PERC, not a reproduction by an outside party. The coin price-account program needs a different toolchain
-(`cargo-build-sbf 4.3.0`, tools v1.57) and is not covered by the script or by CI.
+PERC, not a reproduction by an outside party.
+
+### Coin price accounts
+
+The separate `feed` job uses cargo-build-sbf 4.3.0 and platform-tools v1.57. On Linux x86_64 with rustup,
+stable Rust and Python 3, follow the install and extraction steps in
+[`rust.yml`](../.github/workflows/rust.yml) with `RUNNER_TEMP` set to a temporary directory and both
+`TOOLS_*` variables from the **feed** job. Then run `sh scripts/check-feed-build.sh` from the repository root.
+
+The script builds with the committed lockfile into a fresh temporary directory. It compares the new binary
+with the `feed` entry in `docs/perc-deployment.json` and leaves the checked-in binary alone.
+If the toolchain is missing, check the extracted path `~/.cache/solana/v1.57/platform-tools/rust/bin/rustc`.
+If the size or digest differs, check the revision and tool versions before changing any recorded fingerprint.
 
 ## Vault programs
 
