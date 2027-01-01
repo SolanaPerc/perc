@@ -7,7 +7,6 @@ export const PERC_MAJORS = [
   { symbol: "HYPE", name: "Hyperliquid" }, { symbol: "XRP", name: "XRP" }, { symbol: "BNB", name: "BNB" },
   { symbol: "DOGE", name: "Dogecoin" }, { symbol: "SUI", name: "Sui" },
 ] as const;
-export const PERC_MAJORS_SOURCE = "Hyperliquid";
 
 export type PercMajor = { symbol: string; name: string; price: number; change24h: number | null; fundingHourly: number | null; volume24h: number | null };
 

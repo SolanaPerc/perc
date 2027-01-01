@@ -22,10 +22,12 @@
   },
   "devDependencies": {
     "@solana/spl-token": "0.4.15",
-    "vitest": "4.1.12",
+    "@types/node": "22.20.1",
     "@vitest/coverage-v8": "4.1.12",
+    "jsdom": "20.0.3",
+    "lightweight-charts": "5.4.0",
     "oxlint": "1.39.0",
     "typescript": "5.9.3",
-    "@types/node": "22.20.1"
+    "vitest": "4.1.12"
   }
 }

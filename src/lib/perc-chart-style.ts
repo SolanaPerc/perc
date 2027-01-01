@@ -11,9 +11,9 @@ export const PERC_CHART_STEPS = [60, 300, 900, 3600] as const;
 /** Rising and falling colours a visitor can pick; "contrast" avoids red against green. */
 export const PERC_CHART_PALETTES = {
   classic: { label: "Green / red", up: "#16b881", down: "#f0525a" },
-  contrast: { label: "Blue / orange", up: "#3b9dff", down: "#ff9a3d" },
-  ice: { label: "White / blue", up: "#e8eef5", down: "#2f7fe0" },
-  mono: { label: "Grey", up: "#c9d1dc", down: "#6b7585" },
+  contrast: { label: "White / orange", up: "#ededed", down: "#ff9a3d" },
+  ice: { label: "White / grey", up: "#f2f2f2", down: "#5e5e5e" },
+  mono: { label: "Grey", up: "#b8b8b8", down: "#707070" },
 } as const;
 export type PercChartPalette = keyof typeof PERC_CHART_PALETTES;
 

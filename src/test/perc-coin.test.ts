@@ -73,6 +73,7 @@ describe("PERC launched coins' market data", () => {
     expect(percCoinTopPool({ data: [pool("P1", "OTHER", "1"), pool("P2", "MINT", "0.0000018")] }, "MINT")).toMatchObject({ pool: "P2", price: 0.0000018, value: 1810.35, change24h: 0.05 });
     expect(percCoinTopPool({ data: [pool("P1", "OTHER", "1")] }, "MINT")).toBeNull();
     expect(percCoinTopPool(null, "MINT")).toBeNull();
+    const opened = pool("P2", "MINT", "1"); expect(percCoinTopPool({ data: [opened] }, "MINT")!.born).toBeNull(); expect(percCoinTopPool({ data: [{ ...opened, attributes: { ...opened.attributes, pool_created_at: "2026-12-28T00:38:36Z" } }] }, "MINT")!.born).toBe(Date.UTC(2026, 11, 28, 0, 38, 36) / 1000);
   });
   it("keeps only values the source really gave", () => {
     expect(percCoinValues({ data: [{ attributes: { address: "A", fdv_usd: "962.7" } }, { attributes: { address: "B", fdv_usd: null } }] })).toEqual({ A: 962.7 });

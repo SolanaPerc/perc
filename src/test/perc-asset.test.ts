@@ -20,6 +20,6 @@ describe("the PERC coin read from its mint account", () => {
   });
   it("shows whole coins and links to venues for this coin only", () => {
     expect(percWholeCoins(999_123_456_789_012n, 6)).toBe("999,123,456");
-    expect(percVenues("MINT", "POOL").every((v) => v.href.includes("MINT") || v.href.includes("POOL"))).toBe(true);
+    expect(percVenues("MINT").every((v) => v.href.includes("MINT"))).toBe(true);
   });
 });

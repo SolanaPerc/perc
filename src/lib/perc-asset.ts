@@ -15,9 +15,8 @@ export function percWholeCoins(units: bigint, decimals: number): string {
   return (units / 10n ** BigInt(decimals)).toLocaleString("en-US");
 }
 /** Where PERC can be bought or sold outside PERC's own pages. Links only: the site quotes no price from them. */
-export const percVenues = (mint: string, pool: string) => [
+export const percVenues = (mint: string) => [
   { name: "Raydium", what: "The coin's own pool against SOL", href: `https://raydium.io/swap/?inputMint=sol&outputMint=${mint}` },
   { name: "Jupiter", what: "Routes across Solana exchanges", href: `https://jup.ag/swap/SOL-${mint}` },
-  { name: "GeckoTerminal", what: "Pool chart and trades", href: `https://www.geckoterminal.com/solana/pools/${pool}` },
   { name: "Solscan", what: "The coin's account on Solana", href: `https://solscan.io/token/${mint}` },
 ] as const;

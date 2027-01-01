@@ -1,5 +1,5 @@
 /**
- * The PERC coin's own market: candles, trades and totals of its Raydium pool as GeckoTerminal's public data sends
+ * The PERC coin's own market: candles, trades and totals of its Raydium pool as a public data service sends
  * them. Pure: no network. Anything unreadable is left out, never filled in. This is the coin, not a perpetual market:
  * nothing here is traded through PERC's engine.
  */
@@ -9,7 +9,6 @@ import type { PercCandle, PercInterval } from "./perp-live";
 export const PERC_COIN_ADDRESS = "2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc";
 /** The coin's pool against SOL on Raydium, read on Solana 27 Dec 2026. */
 export const PERC_COIN_POOL = "53croVXNrGUCW9JpnMPHnrREHr5eCsduJShM7U7m7FZv";
-export const PERC_COIN_SOURCE = "GeckoTerminal";
 const API = `https://api.geckoterminal.com/api/v2/networks/solana/pools/${PERC_COIN_POOL}`;
 const FRAMES: Record<PercInterval, [string, number]> = { "1m": ["minute", 1], "5m": ["minute", 5], "15m": ["minute", 15], "1h": ["hour", 1], "4h": ["hour", 4], "1d": ["day", 1] };
 export const percCoinCandlesUrl = (interval: PercInterval) => `${API}/ohlcv/${FRAMES[interval][0]}?aggregate=${FRAMES[interval][1]}&limit=300&currency=usd`;
@@ -137,9 +136,9 @@ export function percCoinStreamTrade(raw: unknown, solUsd: number | null, now: nu
 const GECKO = "https://api.geckoterminal.com/api/v2/networks/solana";
 /** Where one coin's pools, one pool's candles and several coins' values are asked for. */
 export const percCoinPoolsUrl = (mint: string) => `${GECKO}/tokens/${mint}/pools?page=1`;
-export const percPoolCandlesUrl = (pool: string, interval: PercInterval) => `${GECKO}/pools/${pool}/ohlcv/${FRAMES[interval][0]}?aggregate=${FRAMES[interval][1]}&limit=300&currency=usd`;
+export const percPoolCandlesUrl = (pool: string, interval: PercInterval, older?: { before: number; limit: number }) => `${GECKO}/pools/${pool}/ohlcv/${FRAMES[interval][0]}?aggregate=${FRAMES[interval][1]}&limit=${older?.limit ?? 300}&currency=usd${older ? `&before_timestamp=${older.before}` : ""}`;
 export const percCoinValuesUrl = (mints: readonly string[]) => `${GECKO}/tokens/multi/${mints.slice(0, 30).join(",")}`;
-export type PercCoinPool = PercCoinStats & { pool: string };
+export type PercCoinPool = PercCoinStats & { pool: string; /** When the pool was opened, in seconds; null when the source does not say. */ born: number | null };
 /** The first listed pool in which this coin is the priced side, with its price and totals; null when none is. */
 export function percCoinTopPool(raw: unknown, mint: string): PercCoinPool | null {
   const rows = (raw as { data?: unknown } | null)?.data;
@@ -149,7 +148,7 @@ export function percCoinTopPool(raw: unknown, mint: string): PercCoinPool | null
     const pool = a?.["address"];
     if (!a || typeof pool !== "string" || base !== `solana_${mint}`) continue;
     const stats = percCoinStats({ data: { attributes: a } }, pool);
-    if (stats) return { ...stats, pool };
+    if (stats) return { ...stats, pool, born: Math.floor(Date.parse(String(a["pool_created_at"])) / 1000) || null };
   }
   return null;
 }
