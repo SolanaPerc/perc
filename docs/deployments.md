@@ -77,6 +77,25 @@ repository still builds to them.
 | Governance | `EZdZk9MtAW4PtfYQPoBRZYsgvmBSTN6Bkrs2AhQH5j9n` | `9JA4u5yEULZyrvK7gMGMFhzwHZkik62qR3J3MzJX8dJf` | 39,936 | `2dbfe7cf93d063b13012b29ab265518b6ce22a7a7f243bbb7b93d018d502a1a1` |
 | Farms | `5D5L4tTaPFKjdQvvg3gc7T3ib2T7f1YLP4kXcTGtYnsT` | `GRXpTkhh3yYrjWC1hDq4e5aknNhJdRorKqa2NBMPM66m` | 96,232 | `71e1048821eef842d72266d6a78822558711089dc3764feb06c80552395f326d` |
 
+The two closing transactions:
+
+| Program | Closed (UTC) | Slot | Returned from the code account | Transaction |
+| --- | --- | --- | --- | --- |
+| Farms | 31 December 2026, 05:46:41 | 488082155 | 0.248242875 SOL | [`AckXVW3G…k2EzR`](https://solscan.io/tx/AckXVW3G6YgaY6gyAuztgtvV3hdJ3Ko5oAd4DEx7eSUpiDXsVVyzVCxiC7QiAJtjjZsCZdebXYTGYSANR4k2EzR) |
+| Governance | 31 December 2026, 05:46:46 | 488082178 | 0.103280675 SOL | [`P3PDLX6L…Gj8xx`](https://solscan.io/tx/P3PDLX6LakLB4q6CtahEiFi1WyU3HqPfLjTzjshDHRUENTsSMZeYbwkSthAWcC5NZbsQc7Mtd5exrHgQ4zGj8xx) |
+
+Both succeeded and are finalized. Each has one signer, PERC's upgrade authority `7N3vDnw98VKKCjzp5ADfC4onaifweK26vujGsECqqiZB`,
+which also received the SOL that had been locked for the program's code. In each, Solana's loader writes `Closed Program` and the
+address. Read them yourself, without keys:
+
+```sh
+for s in AckXVW3G6YgaY6gyAuztgtvV3hdJ3Ko5oAd4DEx7eSUpiDXsVVyzVCxiC7QiAJtjjZsCZdebXYTGYSANR4k2EzR \
+         P3PDLX6LakLB4q6CtahEiFi1WyU3HqPfLjTzjshDHRUENTsSMZeYbwkSthAWcC5NZbsQc7Mtd5exrHgQ4zGj8xx; do
+  curl -s https://api.mainnet-beta.solana.com -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"getTransaction","params":["'$s'",{"encoding":"json","maxSupportedTransactionVersion":1}]}' |
+    jq '.result | {slot, blockTime, err: .meta.err, log: .meta.logMessages, before: .meta.preBalances, after: .meta.postBalances}'
+done
+```
+
 `sh scripts/verify-programs.sh` checks that no code is left at either address. The two record accounts of governance's
 one realm stay on Solana as they were and can no longer change.
 
