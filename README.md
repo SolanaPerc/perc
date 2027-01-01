@@ -98,7 +98,7 @@ A match identifies bytes. It does not show that the source produces those bytes 
 
 ## Quick start
 
-Requires [Bun](https://bun.sh) 1.3 or newer.
+Requires [Bun](https://bun.sh) 1.4.5, the version CI uses.
 
 ```sh
 bun install --frozen-lockfile

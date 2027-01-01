@@ -19,7 +19,7 @@ machine, toolchain versions and resulting hashes is welcome, whether they match 
 | iris-lean / batteries / quote4 | `40e64184…` / `b4b25a38…` / `ff055a2f…` (full values in `scripts/rebuild-engine.sh`) | Engine dependencies |
 | Anza platform-tools | v1.59, target `sbpfv3-solana-solana` | Metric feeds, Farms |
 | cargo-build-sbf | 4.3.0, `--tools-version v1.57 --arch v3` | Coin price accounts |
-| Bun | 1.3 or newer (CI pins 1.4.5) | Client tests |
+| Bun | 1.4.5, the version CI pins | Client tests |
 | Rust | stable | LiteSVM runners |
 
 Lockfiles are committed: `bun.lock`, each program's `Cargo.lock`, and the Lake pins named above.
