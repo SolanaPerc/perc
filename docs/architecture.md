@@ -35,6 +35,9 @@ The caller must supply verified accounts, simulate the complete transaction befo
 | `perc-governance.ts` | Decoding of the governance program's realm, proposal and pool accounts (closed program) |
 | `perc-vault-tx.ts` / `perc-vault.ts` | Shared-vault transaction builders and share arithmetic |
 | `perc-metric.ts` | Metric-feed terms, bounds and account decoding |
+| `perc-reader.ts` / `perc-reader-net.ts` / `perc-reader-load.ts` | The page around the Lean transaction reader |
+| `perc-swap.ts` / `perc-swap-check.ts` / `perc-swap-run.ts` | Swap rules, the two checks before signing (tests, no Lean proof), and one swap from the button to Solana's answer |
+| `perc-sizes.ts` / `perc-past.ts` / `perc-live-chart.ts` / `perc-chart-motion.ts` | Chart sizes and ranges, older candles, live trades, movement |
 | `perc-farm-tx.ts` / `perc-farm-chain.ts` | Farms transaction builders and account decoding (closed program) |
 
 ## Trust boundaries

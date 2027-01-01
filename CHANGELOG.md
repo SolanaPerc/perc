@@ -2,6 +2,17 @@
 
 Notable changes to the public client. Dates are UTC.
 
+## 1 January 2027
+
+- **Transaction reader.** The site's [/reader](https://solanapercolator.com/reader) shows in plain lines what a Solana transaction does. The reading is done by Lean 4 code with proofs, in [tx-reader-lean](https://github.com/SolanaPerc/tx-reader-lean), which the page runs in the visitor's browser. New here: the code around it, which refuses a fetched transaction unless its signature is the one asked for and valid for its bytes. See [the transaction reader](docs/perc-reader.md).
+- **Swap page.** The rules of [/swap](https://solanapercolator.com/swap) and the run around the two checks of the [swap check](docs/perc-swap-check.md), which are TypeScript with tests, not Lean proofs: both coins are read from Solana first, a signed swap is kept on the device before it is sent, and only Solana says what became of it. Two short sounds at the end, which can be switched off.
+- **Charts go back to the first day for which there is a price to show,** for most of the large coins to 2020 or 2021. A button says "All" only where that is the coin's first day of trading; otherwise it says "Max" and names the day. Two causes of flicker while a chart is dragged are gone. The days and the limits are in [the charts](docs/perc-charts.md).
+- **Governance and Farms:** the two transactions that closed them on 31 December 2026 are in [closed programs](docs/deployments.md#closed-programs), with a command that reads them from Solana.
+- **Smaller changes.** The chart colours are now white, grey and orange beside green and red. The coin page links to one outside site less. `PERC_COIN_SOURCE` and `PERC_MAJORS_SOURCE` are gone, and `percVenues` takes the coin's address only.
+- The tests grew from 570 in 61 files to 722 in 73.
+
+Not here, as before: the pages themselves, the server, the candle files and every key. Nobody outside PERC has audited this work.
+
 ## Unreleased
 
 - Governance and Farms are closed on Solana mainnet. Nobody had money, a stake or a proposal in them. They move from the program list to `closedPrograms` in `docs/perc-deployment.json`, `scripts/verify-programs.sh` checks that no code is left at their addresses, and their source, proofs and builds stay here as closed programs. See [closed programs](docs/deployments.md#closed-programs).

@@ -10,6 +10,8 @@ Two more of PERC's own, governance and Farms, are [closed](deployments.md#closed
 
 PERC is independent. It is not affiliated with or endorsed by the engine's author, Solana Labs or the Solana Foundation.
 
+On the site, [swaps](perc-swap-check.md) and the [transaction reader](perc-reader.md) are open to everybody.
+
 ## Who can change it
 
 | | Programs |
@@ -30,6 +32,7 @@ A proof shows that a stated rule holds for every case the rule covers. It does n
 | Governance (Lean), closed | The published proofs cover opening a realm (an earlier version of the program) and deciding a proposal | The other actions. |
 | Farms, closed | The accounting of one reward round, in a written model | That the compiled program matches the model. It is compared by tests |
 | Shared vault | The share accounting, in a written model | Anything about the deployed vault, which runs the engine author's program |
+| Transaction reader (Lean) | See its own [repository](https://github.com/SolanaPerc/tx-reader-lean#what-is-proved): what is read is exactly what gets signed, and no instruction is left out | The compilation to WebAssembly and the page around it. Tests only |
 | Website, hosted services | Nothing | Everything. Tests only |
 | Pool-price oracle (prototype) | See its own [repository](https://github.com/SolanaPerc/perc-pool-oracle) | Not deployed and not audited |
 

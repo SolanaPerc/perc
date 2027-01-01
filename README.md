@@ -102,7 +102,7 @@ Requires [Bun](https://bun.sh) 1.3 or newer.
 
 ```sh
 bun install --frozen-lockfile
-bun run test         # 61 test files: builders against the vendored engine client, parsers against recorded chain data
+bun run test         # 73 test files: builders against the vendored engine client, parsers against recorded chain data
 bun run typecheck    # strict TypeScript over src/ and the self-contained scripts (CONTRIBUTING.md lists the four left out, with reasons)
 bun run lint         # oxlint, warnings fail
 bun run coverage     # the same tests with a v8 coverage table for src/lib
@@ -127,11 +127,20 @@ PERC_SO=/tmp/perc-gov/out/perc_governance.so PERC_CORE_SO=/tmp/perc-gov/out/perc
 PERC_POOLS_SO=/tmp/perc-gov/out/perc_governance_pools.so cargo test --locked
 ```
 
+## Proofs and checks in their own repositories
+
+| Repository | What it shows |
+| --- | --- |
+| [tx-reader-lean](https://github.com/SolanaPerc/tx-reader-lean) | Reads a whole Solana transaction before it is signed. Written in Lean 4, with proofs that what is read is exactly what gets signed and that no instruction is left out. The site's [/reader](https://solanapercolator.com/reader) runs it in the browser |
+| [issue-478-check](https://github.com/SolanaPerc/issue-478-check) | The attack of [issue 478](https://github.com/aeyakovenko/percolator-lean/issues/478) of the engine, inside one transaction, run on the compiled engine before and after its author's fix. Tests, not a proof |
+
+Each one says in its README what is proved or tested, what is not, and how to run it.
+
 ## Tests and coverage
 
 | Check | Where it runs | What it covers |
 | --- | --- | --- |
-| Client tests | `client.yml`, every push and pull request | Transaction construction byte for byte against the vendored engine client; account parsing against recorded mainnet and private-chain accounts; liquidation eligibility; launch guards; governance account layout and live-record decoding; fee and burn rules |
+| Client tests | `client.yml`, every push and pull request | Transaction construction byte for byte against the vendored engine client; account parsing against recorded mainnet and private-chain accounts; liquidation eligibility; launch guards; the checks before a wallet signs a swap, on recorded swaps; charts; governance account layout and live-record decoding; fee and burn rules |
 | Type check, lint, link check, coverage | `client.yml` | Coverage is printed in each run's summary and uploaded as an artifact; no threshold is claimed |
 | Metric feeds and Farms rebuilt from source and compared with the recorded size and SHA-256 | `rust.yml` | Covers two of PERC's three Rust programs; the coin price-account program is not rebuilt in CI |
 | Lean rules and proofs | `lean.yml` | `lake build --wfail` for `PercGov`, `PercChain` and `PercVault`, with axiom audits |
@@ -170,7 +179,8 @@ so its guards can be read: `src/lib/perc-pump-burn.server.ts`.
 | What is deployed, with addresses and receipts | [deployments](docs/deployments.md) |
 | Who can do what, and what is assumed | [threat model](docs/threat-model.md) · [trust assumptions](docs/trust.md) |
 | Rebuilding deployed programs yourself | [reproducible builds](docs/reproducible-builds.md) · [build provenance](docs/perc-build-provenance.md) |
-| Checking a market or a transaction | [verification](docs/verification.md) · [a swap before the wallet is asked](docs/perc-swap-check.md) |
+| Checking a market or a transaction | [verification](docs/verification.md) · [a swap before the wallet is asked](docs/perc-swap-check.md) · [the transaction reader](docs/perc-reader.md) |
+| How the site's charts work | [charts](docs/perc-charts.md) |
 | Governance design and its limits | [pools](docs/perc-governance-pools.md) · [engine integration](docs/perc-governance-integration.md) · [Lean research](docs/research.md) |
 | Shared vault | [design](docs/perc-shared-vault-design.md) · [test record](docs/perc-vault-test.md) |
 | Known engine defect and migration | [stale-price migration](docs/perc-stale-price-migration.md) · [upstream tracking](docs/perc-upstream.md) |

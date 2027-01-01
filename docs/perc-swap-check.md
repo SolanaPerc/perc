@@ -3,6 +3,7 @@
 A swap transaction is built by somebody else: a swap service answers with bytes, and the wallet signs them.
 [`src/lib/perc-swap-check.ts`](../src/lib/perc-swap-check.ts) decides whether a wallet may be asked at all. It believes
 nothing that the service says about its own transaction. Two proofs are needed, and either one alone refuses.
+A proof here is a check that this code makes, tested but not proved in Lean.
 
 ## The two proofs
 
