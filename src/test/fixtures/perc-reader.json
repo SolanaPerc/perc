@@ -1,0 +1,87 @@
+{
+ "source": "SolanaPerc/tx-reader-lean 8fc091f: tests/transactions.json, and what its command line tool prints for each",
+ "transactions": [
+  {
+   "signature": "4ecMLzXKqJw7bcCEfZjEQJwPdWQCMtm6Akt8RskJYm3pZqDdhVLjZMFxPvXzt3L4uz4eFksxTRSYNciqD6NohoJv",
+   "base64": "ArZ75zjqGiCbRA46ymhKe1ggr9aqjrt87wfmkTdVYEpanwI2otSmmqOEO6guzRMWXaGcbG5DBFq2qv6NQZ23sQf1OP7LfbVE+dLgdOQIA9m/PEyj8BXQE4Uk8loCvnuEhqITnclkoF8MDa/moUs/q4AFBYuE3X8HBGKjH8kkXEQEAgAECN/24GakgjCadUwy7P9XRe/EOx5YwtQOJVFapE2BnVh2lxfyZquM75iS427AyQu8v4TR1k0J3lYnwAdiwqk/RCAOfiiOlX1eoxKf49ih04ZirWGlDfw6CMLvU8VDcSMKk2IILrZfWxMXKxeYWntYbKA4unM9+MukKTaQjQoxd3MUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAAbd9uHudY/eGEJdvORszdq2GvxNg7kNJ/69+SjYoYv8pdthqvFWnacSNMwAHBIwEumDEWeE757ZWOtSXxn6iJagZtpKXzQz7ypMhm1xSuwt7vDFgvHKvs+HrhFnnox0TQMFAAUCo4kAAAQCAAEMAgAAAIDw+gIAAAAABgQDBwIBCgxG7QAAAAAAAAY=",
+   "title": "Transaction, legacy, 464 bytes",
+   "lines": [
+    "Every instruction was understood",
+    "Instructions: 3",
+    "Signer: G5GFpTfMFPU31nmXzu5C7198RqXiVC49ToUA1h5pGyph (signs, may be changed)",
+    "Signer: BAojz58r4Ew2MwZhNEpsxUgsM8TBrekbPuQonQAgafQT (signs, may be changed)",
+    "Fee paid by: G5GFpTfMFPU31nmXzu5C7198RqXiVC49ToUA1h5pGyph",
+    "Priority fee: not set, so 0",
+    "1. Set the limit of compute units to 35235",
+    "2. Send 0.05 SOL (50000000 lamports) from G5GFpTfMFPU31nmXzu5C7198RqXiVC49ToUA1h5pGyph to BAojz58r4Ew2MwZhNEpsxUgsM8TBrekbPuQonQAgafQT",
+    "3. Send 0.060742 of token CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH (60742 units, 6 decimals) from token account 7bgC5XAAeHpMc1EY8P9DxPfAFuFhBR2sLMmbgzAjtKjH to token account yaHQk4QRcj5zB6QpVpPCmVYKZkm1RJU8qmqFhW97N5g, by authority of BAojz58r4Ew2MwZhNEpsxUgsM8TBrekbPuQonQAgafQT (Token-2022; the token may take a fee from this)"
+   ]
+  },
+  {
+   "signature": "26x2fPFYGDpQd5azs5xqxdhsQp84vg6rQSuz1Edqwer7TF2mJ5LJfDfZvEKXGmSCAyDUsq75yAkY7NEhFmLb4tVK",
+   "base64": "gQEAAgwAAACasOsVyKebJn/1YB11M9YPmdaQhDLRO9S1wF8XBuGz1wEElIsPCfUvu8gd4bsKIwcC5No+1Sm3+JKWFeU9WY/OCoixTg3lXp+6hjluv9VIz/jJIBHqx7dbqpstnGqG9aFxQQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYljYvy2ogv+WINbi0KbmT0LVX8cz14hv9hQXJrp/LoWWAAAAACAAAAICDAAAAQIAAAAwdQAAAAAAADcloT9xIlOmFyAX5kUPDv5Wkq2aEMy/sR4nExOi59H+E5eiwfoS52r3t5AOp+31y+8N9etXK9fz1SWjZS13Pg4=",
+   "title": "Transaction, version 1, 260 bytes",
+   "lines": [
+    "Every instruction was understood",
+    "Instructions: 1",
+    "Signer: AzrKmMFgjcRRfG4G4Xta5Vyric6hDYUVfxqkrRPztTqy (signs, may be changed)",
+    "Fee paid by: AzrKmMFgjcRRfG4G4Xta5Vyric6hDYUVfxqkrRPztTqy",
+    "Priority fee: not set, so 0",
+    "Limit of compute units: 150",
+    "Limit of loaded account data: 8192 bytes",
+    "Working memory: not set, so 32768 bytes",
+    "1. Send 0.00003 SOL (30000 lamports) from AzrKmMFgjcRRfG4G4Xta5Vyric6hDYUVfxqkrRPztTqy to Cw8CFyM9FkoMi7K7Crf6HNQqf4uEMzpKw6QNghXLvLkY"
+   ]
+  },
+  {
+   "signature": "3Nm3QcEwJrRqtMGadvrciYDDFbex2kLPCbqHKRhaRqUg4kZRk9RkWUtQ8WcHvmywEsVoPaGwQo8sVjZq8RsTMKJj",
+   "base64": "AnbMZWhfJ5HGyhJO/Iit+x4KuPsDA2b6oOgzblZP66z5nSLJ4OXZdsX64uO7ETo4JWtCX1lDGMnb2YfYwHK/AAzKi5PSJ0K0f62vfeJ74otBxgpijqiuiIZxvBL0kQlg2PQEUyVzxN08MdJPQ/iz4jMZpMH7ZRd08mDgRtzc8kIGgAIBAwcLV3ng8W3523foSqGXSDJ0wzoexTbz0MOVxd/Gh0mAstP3CzZ9/YatcGfGclHPJdUd/fQ5UVc+4NUTnmo+NSfPgBTtZqjyFO0FlFWZ0gEr7Kn2eJcJZVJTy5Mr9B+DhteWIaCQ4suOiUL3SQWTLA7VyGq10WOVUoHBqrrfH4GBzAMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAABUpTWpkpIQZNJOhxYNo4fHw1td28kruB5B+oQEEFRI0G3fbh12Whk9nL4UbO63msHLSF7V9bN5E6jPWFfv8AqVp0vFp0zVTs+cfXBDcvtS9SalIBo8P7r7ZeqXknYLBMAwQACQNzAQAAAAAAAAYDAgMBCQOAlpgAAAAAAAUACm9wbHpjdXhlcjEA",
+   "title": "Transaction, version 0, 432 bytes",
+   "lines": [
+    "WARNING: this transaction does something that is NOT UNDERSTOOD here",
+    "Instructions: 3",
+    "Signer: mGrEwYbMo98b6koTfy9pSfFJA1FZoxFxY7kjcsKf9C5 (signs, may be changed)",
+    "Signer: FGRWe4Xp3LbmBZbaZ6nSCjAQ2jiLpcdahx2CwPaDFWMc (signs)",
+    "Fee paid by: mGrEwYbMo98b6koTfy9pSfFJA1FZoxFxY7kjcsKf9C5",
+    "Priority fee: at most 0.00000052 SOL (520 lamports), the price times 1400000 compute units, because no limit is set",
+    "1. Set the priority fee to 371 millionths of a lamport per compute unit",
+    "2. Send 10000000 units of a token that the message does not name from token account 9cyhEA29xE75uWueKZmWjmEBH3tyKhVLLFtTTQqzviBx to token account B73ttuVCWzLmTHr5D2MGxMGYVzL4zj8MmSPLvqE8d9qV, by authority of FGRWe4Xp3LbmBZbaZ6nSCjAQ2jiLpcdahx2CwPaDFWMc (SPL Token)",
+    "3. NOT UNDERSTOOD (unknown program): program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr, accounts: 0, bytes of data: 10",
+    "     data 6f706c7a637578657231"
+   ]
+  },
+  {
+   "signature": "4yPmL9spHLSufTbdPvMU7y5FUuqBfVz5A5fE8qGM9ybuXLtEiq7fytabT8hwSEHd8dTsPUyXeR9D2ZAvq5eYLnav",
+   "base64": "AsauhkYfI/JFcZInzqhIPhj1E7KlYEEKlQd3tZ7eR+FPwP+LJB3da7uRDqdkFxiQDJPEeIm5VYHkZn/O28DItQvrqxR54egzgLQbB01Jkg1JvDE+7OmidWXV76tUbQn7S5/l+Kh5koGAKQN79F80QJM6V4s2POrRr1BY2BQjHQwPAgEJDud71hNwnx/P2MtkMWPpufVol1UMbaqjUg49GQh2vvz+YgUYXZLqC1Jeccd8QbI0ZX2pbYgZ4e+OWcjZKcwR9T1JPUrnZtj/Agn9d5DSDGaNECzJIo/hKDA9uZwBvuLHKoA9kip9R6lmbxqEmQ8nqcO4yyKsTFkJbw48+8ssKoSCtGWYsTFZUah52DSEhynU5efNEujJABqz15cO6E1rpA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIyXJY9OJInxuz0QKRSODYMLWhOZ2v8QhASOe9jb6fhZpnp1Fpjwvz4eGn76FE9GJ9ohsIsCtacq5krP94RMHvUDBkZv5SEXMv/srbpyw5vnvIzlu8X3EmssQ5s6QAAAAK9UqxC9l6VCoJ73s5iJ3QzTlKTM6d+mzcl+vi0jW6dIxvp6877brTo9ZfNqq8l0MbG75MLS9uDkfKYCA0UvXWEFSlNamSkhBk0k6HFg2jh8fDW13bySu4HkH6hAQQVEjQtyIn9Kmt2Fgow0Zep3mPwEMcCiFbXsnAKIY2CqacfcBt324ddloZPZy+FGzut5rBy0he1fWzeROoz1hX7/AKlFeyntDbofB0ud5yOSbktC3lUCiVtwvUtuRUlWL0Qm9QYIAAUCkNADAAkHAgcAAQwJCQIOAAgACQMQJwAAAAAAAAYGAAMBCgUNAQENBAQKAwAKDBCcqAAAAAAABgsAL2NjLTA1MWMxZWE2LTUwODUtNDIwNC05MTNiLTlkNjhiYTc2NDg2NjpidXliYWNr",
+   "title": "Transaction, legacy, 723 bytes",
+   "lines": [
+    "WARNING: this transaction does something that is NOT UNDERSTOOD here",
+    "Instructions: 6",
+    "Signer: GachaNgyXTU3zFogQ8Z5jR2BLXs8215X2AtEH18VxJq3 (signs, may be changed)",
+    "Signer: 7bdTiQ1xcs1F6B9jqpBk7i16McgvQF7Wmqv9jvesC6di (signs)",
+    "Fee paid by: GachaNgyXTU3zFogQ8Z5jR2BLXs8215X2AtEH18VxJq3",
+    "Priority fee: at most 0.0000025 SOL (2500 lamports), the price times the compute units that it may use",
+    "1. Set the limit of compute units to 250000",
+    "2. NOT UNDERSTOOD (unknown program): program CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d, accounts: 7, bytes of data: 2",
+    "     account 5vtyE7sTXeLLHckvQvWn5jMnwETC846hite29X7Pxdbo (may be changed)",
+    "     account CCryptUfeFSZ3Fgc9FLeKrhLVAP67FSqi1GuVoj9CRac",
+    "     account GachaNgyXTU3zFogQ8Z5jR2BLXs8215X2AtEH18VxJq3 (signs, may be changed)",
+    "     account 7bdTiQ1xcs1F6B9jqpBk7i16McgvQF7Wmqv9jvesC6di (signs)",
+    "     account mgRiAnVpaSxkBBYG4jDhT28xKaSFMefX8AimqUe2yjZ",
+    "     account CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d",
+    "     account CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d",
+    "     data 0e00",
+    "3. Set the priority fee to 10000 millionths of a lamport per compute unit",
+    "4. Create token account 9dbe4YKJLcPwP6kXENtHbYau2g6ZcgxLmsB2ZnYsbHYm of 7bdTiQ1xcs1F6B9jqpBk7i16McgvQF7Wmqv9jvesC6di for token EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v if it does not exist, paid by GachaNgyXTU3zFogQ8Z5jR2BLXs8215X2AtEH18VxJq3 (SPL Token)",
+    "5. Send 11.05 of token EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v (11050000 units, 6 decimals) from token account D9CEogjHA6CpS12F8St9zpSco7pQKJB5uR1RqDsuzQZk to token account 9dbe4YKJLcPwP6kXENtHbYau2g6ZcgxLmsB2ZnYsbHYm, by authority of GachaNgyXTU3zFogQ8Z5jR2BLXs8215X2AtEH18VxJq3 (SPL Token)",
+    "6. NOT UNDERSTOOD (unknown program): program MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr, accounts: 0, bytes of data: 47",
+    "     data 63632d30353163316561362d353038352d343230342d393133622d3964363862613736343836363a6275796261636b"
+   ]
+  }
+ ],
+ "twoWays": {
+  "base64": "AQACCWf5vGr5MOSWQZdpdwPVbdkPQfDeFcX3FjXPPxoidw3kj9kgzaOe8Lc/wTIUzA5Wr6gnWTcqMz76Yf5CoMUBAAEJZ/m8avkw5JZBl2l3A9Vt2Q9B8N4VxfcWNc8/GiJ3DeT0dcStMMsWYUlVp23Zfu5vHtuiYPK/AlT445fbgvDaIgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdvdtBRxCvCzMNzLgmzGxCHP+yBoTwIO+b/bguMB27Wgd3/3/aXAdxfmA+yXFIYdSvamDT/riQzP0PaCZEyF2AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAkOrn5e+xk1tJKfd6E/XLb7FSPenUmksRsk6txtdZUvC6qgqqRjOWKfov/7r+0zW0exQ7PtxO5R6oF99Myo5bcAgcCAAYMAgAAAAAQpdToAAAACAA+RAiIzxDz1UBt9zGBEimsVZCEBqvVyFaK6PBveAWQY4cY5/J+Zjd5dnVlM1wBAgIAAQwCAAAAgJaYAAAAAAA=",
+  "message": "these bytes can be read in two ways, as a whole transaction and as a message alone, and the two are not the same"
+ },
+ "highFee": "AQcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcBAAIEBRAbJjE8R1JdaHN+iZSfqrXAy9bh7PcCDRgjLjlET1oqNUBLVmFsd4KNmKOuucTP2uXw+wYRHCcyPUhTXml0fwMGRm/lIRcy/+ytunLDm+e8jOW7xfcSayxDmzpAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSXWhzfomUn6q1wMvW4ez3Ag0YIy45RE9aZXB7hpGcpwMCAAUCwFwVAAIACQMAEKXU6AAAAAMCAAEMAgAAAEBCDwAAAAAA"
+}
