@@ -32,6 +32,24 @@ After signing, `swapSameAsk` compares what the wallet gave back with what it was
 safety checks and set the fee; every other difference is refused. The fee limit is not part of that comparison: read the
 signed bytes once more with `swapWordsProblem` and `extras` set, as before.
 
+## From the press of the button to Solana's answer
+
+[`src/lib/perc-swap-run.ts`](../src/lib/perc-swap-run.ts) runs one swap around those two proofs:
+
+1. Both coins are read from Solana: their decimals have to be those that the page counted with. A coin whose amount wallets
+   multiply, or that earns interest, is refused, because a wallet would show another amount than Solana counts.
+2. Both proofs run. Only then is the wallet asked, and what it gives back is compared and, if it changed anything, proved again.
+3. The signed swap is written down on the device first and sent after that, so a reload does not lose it. It is never signed twice.
+4. Only Solana says what became of it. When the service reports a success that Solana does not know, the swap is not called
+   done. When Solana cannot be asked, the page says that it is not known, instead of "failed".
+5. The amount received is read from the balances that Solana recorded with the transaction (`swapCameRead`).
+
+[`src/lib/perc-swap.ts`](../src/lib/perc-swap.ts) holds the page's rules: amounts without rounding up, the least that may
+arrive, and the warnings about a coin (who can freeze it, make more of it or take it back; a ticker that only looks like a
+known one). [`src/lib/perc-swap-api.ts`](../src/lib/perc-swap-api.ts) asks the swap service, Jupiter, from the visitor's own
+browser. [`src/lib/perc-swap-sound.ts`](../src/lib/perc-swap-sound.ts) makes the two short sounds at the end, without a sound
+file; they can be switched off.
+
 ## How it is tested
 
 `src/test/perc-swap-check.test.ts`, part of `bun run test`. The fixture holds nine real answers of a swap service with
@@ -46,9 +64,14 @@ network.
 - Single cases cover the rest: a delegate, somebody else's right to close, another coin that shrinks, SOL sent away, an
   unbounded fee, another place for what arrives, and a message whose lookup tables are missing.
 
+The run around the proofs has its own tests, with a pretend Solana that answers what the real one answered for the same nine
+swaps: `perc-swap-run`, `perc-swap-attack` (wrong, hostile or missing answers), `perc-swap-came` (the amount received),
+`perc-swap-mint` (coins that wallets count differently), `perc-swap-sound` and `perc-swap-sound-ends`, and `perc-swap` for the
+page's rules. No test sends a transaction.
+
 ```sh
 bun install --frozen-lockfile
-bunx vitest run src/test/perc-swap-check.test.ts
+bunx vitest run src/test/perc-swap
 ```
 
 ## What it does not say

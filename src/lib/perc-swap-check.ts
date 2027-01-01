@@ -152,6 +152,22 @@ export function swapMovesRead(accounts: string[], before: SwapAccount[], after: 
   return { problem: null, gained, paid, network };
 }
 
+/**
+ * What one finished transaction brought this wallet of a coin, from the balances that Solana wrote down with it. Null when Solana does not
+ * say, or when it failed. SOL counts in all places of the wallet and without the network fee, as in `swapMovesRead`.
+ */
+export function swapCameRead(raw: unknown, wallet: string, mint: string): bigint | null {
+  type Row = { accountIndex: number; mint: string; owner?: string; uiTokenAmount: { amount: string } };
+  const r = raw as { meta?: { err?: unknown; fee?: number; preBalances?: number[]; postBalances?: number[]; preTokenBalances?: Row[]; postTokenBalances?: Row[] } | null; transaction?: { message?: { accountKeys?: string[] } } } | null | undefined;
+  const m = r?.meta, keys = r?.transaction?.message?.accountKeys, was = m?.preTokenBalances, is = m?.postTokenBalances;
+  if (!m || m.err !== null || !Array.isArray(keys) || !Array.isArray(was) || !Array.isArray(is) || [...was, ...is].some((x) => typeof x.owner !== "string" || typeof x.accountIndex !== "number" || !/^\d+$/.test(x.uiTokenAmount?.amount ?? ""))) return null;
+  const mine = (x: Row) => x.owner === wallet;
+  if (mint !== PERC_SOL_MINT) { const sum = (rows: Row[]) => rows.filter((x) => mine(x) && x.mint === mint).reduce((n, x) => n + BigInt(x.uiTokenAmount.amount), 0n); return sum(is) - sum(was); }
+  const at = keys.indexOf(wallet), { preBalances: a, postBalances: b, fee } = m, places = [...new Set([at, ...[...was, ...is].filter(mine).map((x) => x.accountIndex)])];
+  if (at < 0 || !Array.isArray(a) || !Array.isArray(b) || !Number.isSafeInteger(fee) || places.some((i) => !Number.isSafeInteger(a[i]) || !Number.isSafeInteger(b[i]))) return null;
+  return places.reduce((n, i) => n + BigInt(b[i]!) - BigInt(a[i]!), at === 0 ? BigInt(fee!) : 0n);
+}
+
 /** Whether what a wallet gave back is what it was asked to sign: the same bytes, or the same swap with only its own checks and fee setting added. */
 export function swapSameAsk(asked: SwapRead, back: SwapRead): boolean {
   if (asked.payer !== back.payer || asked.blockhash !== back.blockhash || asked.signers.join() !== back.signers.join()) return false;
