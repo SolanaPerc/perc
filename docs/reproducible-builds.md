@@ -66,7 +66,18 @@ PERC, not a reproduction by an outside party. The coin price-account program nee
 
 Both are upstream's `PercolatorVault`, built from the percolator-lean revisions above with upstream's own build.
 The steps, the resulting fingerprints and the private-chain runs are recorded in [perc-vault-test.md](perc-vault-test.md).
-There is no one-command script for them in this repository.
+Run `bash scripts/check-vault-builds.sh` on Linux with Bash, Git, Python 3, sha256sum and Lean 4.36.0
+(including Lake) on PATH. The [vault workflow](../.github/workflows/vault-builds.yml) shows the pinned
+Linux x86_64 toolchain setup.
+
+Each vault gets a clean temporary checkout at the revision in `docs/perc-deployment.json`. Lake fetches
+that revision's locked dependencies. The script compiles each entrypoint with `--certify` and checks the
+resulting byte count and SHA-256 against the corresponding manifest entry. A failure stops the run.
+Look for one `OK` line per vault. This needs internet access for source downloads, but no wallet or RPC.
+Use `sh scripts/verify-programs.sh` separately to check the deployed accounts.
+
+An `OK` line confirms the binary fingerprint. Read the compiler diagnostics separately for proof coverage.
+For example, the patched revision `5dc01fcb` reports `read-bounds: NOT CERTIFIED` even when its binary matches.
 
 ## Local simulation
 
