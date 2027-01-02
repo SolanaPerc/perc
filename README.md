@@ -53,7 +53,8 @@ flowchart LR
   chain -- "account data" --> parse
 ```
 
-The engine has no order book: an order fills against one pool at the price account's price plus the pool's quote.
+PERC's markets have no order book yet: an order fills against one pool at the price account's price plus the pool's quote.
+The groundwork for a book beside the pool is here as tests: [limit orders beside a pool](programs/limit-book-tests/README.md).
 Details: [architecture](docs/architecture.md).
 
 ## Status
@@ -160,6 +161,7 @@ programs/perc-vault/              shared-vault share accounting and Fair Launch 
 programs/perc-feed/               PERC's coin price-account program (Rust)
 programs/perc-metric/             PERC's metric-feed program (Rust) with its LiteSVM runner
 programs/perc-farm-solana/        PERC's Farms program (Rust), closed on mainnet
+programs/limit-book-tests/        the engine's own limit order book beside a pool, built from public source and run in LiteSVM (tests)
 scripts/verify-programs.sh        read-only comparison of deployed programs with recorded fingerprints
 scripts/verify-all.sh             every proof, audit, differential test and fingerprint check in one command
 programs/perc-oracle              Lean models of the two price programs, their theorems and test vectors
