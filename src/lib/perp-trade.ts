@@ -218,6 +218,8 @@ export function percRefusalCode(error: unknown): number | null {
 
 // ---------------------------------------------------------------- listing a pool
 export type PercChainAccount = { owner: string; data: Uint8Array } | null;
+/** The highest trade fee of a market listed here, in hundredths of a percent. The engine itself allows up to 10%. */
+export const PERC_MOST_FEE_BPS = 100n;
 /**
  * Why a market's pool cannot be listed as tradable, or null. Everything is read from the accounts on chain: the
  * major market is priced only by the Pyth feed of its own ticker, or a custom market by its supplied custom feed; the pool belongs to the market's launcher, and the pool's
@@ -233,6 +235,8 @@ export function percPoolProblem(p: { engine: string; market: string; dex: string
   if (!percMargin(p.coin)) return `This market is not margined in a coin ${PERC_NET.name} markets here accept.`;
   const market = a.market?.owner === p.engine ? percReadMarket(a.market.data) : null;
   if (!market || market.dex !== p.dex || market.launcher !== (p.feesTo ?? p.launcher)) return `The market was not found on ${PERC_NET.name}.`;
+  if (!market.active) return "This market is winding down or closed, so it takes no new positions.";
+  if (market.feeBps > PERC_MOST_FEE_BPS) return "This market's trade fee is above 1%, the most a market listed here may charge.";
   const link = a.cfg?.owner === PERC_ADAPTER ? percReadPriceLink(a.cfg.data) : null;
   const feedOk = pyth ? link?.feedId === pyth.feedId && link.feedType === 1 : link?.feedType === 0;
   if (!link || link.market !== p.market || link.feed !== feed.feed || !feedOk || (link.flags & 9) !== 0 || market.oracleAuth !== p.priceAuthority) return `The market is not priced by the ${p.symbol} price feed.`;

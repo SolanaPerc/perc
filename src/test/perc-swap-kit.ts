@@ -16,6 +16,8 @@ export const mintBytes = (name: keyof typeof SWAP_MINTS): Uint8Array => Uint8Arr
 export const T22 = SWAP_MINTS.NVDA.owner;
 /** A coin of the second token program with only this one extension. */
 export function mintWith(kind: number, body: Uint8Array, decimals = 6): Uint8Array { const d = new Uint8Array(166 + 4 + body.length), v = new DataView(d.buffer); d[44] = decimals; d[45] = 1; d[165] = 1; v.setUint16(166, kind, true); v.setUint16(168, body.length, true); d.set(body, 170); return d; }
+/** What a coin's maker may still pause, and whether it is paused: the authority's 32 bytes, then one for the state. */
+export const pausable = (authority: boolean, paused: boolean): Uint8Array => mintWith(26, Uint8Array.from([...new Uint8Array(32).fill(authority ? 7 : 0), paused ? 1 : 0]));
 export function scaled(old: number, from: number, next: number): Uint8Array { const b = new Uint8Array(56), v = new DataView(b.buffer); v.setFloat64(32, old, true); v.setBigInt64(40, BigInt(from), true); v.setFloat64(48, next, true); return mintWith(25, b); }
 /** Solana's answer to a question for several accounts, for a pretend `fetch`. */
 export const mintsAnswer = (keys: string[], say: (mint: string) => { data: Uint8Array; owner: string } | null): Response => new Response(JSON.stringify({ result: { value: keys.map((k) => { const a = k === SWAP_MINTS.clock.mint ? { data: mintBytes("clock"), owner: SWAP_MINTS.clock.owner } : say(k); return a && { data: [Buffer.from(a.data).toString("base64"), "base64"], owner: a.owner }; }) } }));

@@ -168,7 +168,7 @@ export function swapWarnings(c: SwapCoin): SwapWarning[] {
 export const swapDanger = (c: SwapCoin): boolean => swapWarnings(c).some((w) => w.bad);
 
 /** What a coin's own account on Solana allows its maker to do, beyond the two rights of every coin. */
-export type SwapMint = { decimals: number; mintable: boolean; freezable: boolean; /** Takes a share of every transfer. */ tax: number | null; /** Somebody can move or burn it out of any wallet. */ seize: boolean; /** Another program decides about every transfer. */ hook: boolean; /** Cannot be passed on. */ stuck: boolean; /** One coin on Solana is one coin in a wallet. False for a coin whose amount wallets multiply, or that earns interest: such a coin is not swapped here. */ even: boolean };
+export type SwapMint = { decimals: number; mintable: boolean; freezable: boolean; /** Takes a share of every transfer. */ tax: number | null; /** Somebody can move or burn it out of any wallet. */ seize: boolean; /** Another program decides about every transfer. */ hook: boolean; /** Cannot be passed on. */ stuck: boolean; /** Every transfer can be stopped at once, or is stopped right now. */ pause: "can" | "now" | null; /** A new holder's coins are frozen until somebody opens them. */ shut: boolean; /** The maker may still raise the share of every transfer. */ raise: boolean; /** The maker may still name a program that decides about transfers. */ hookLater: boolean; /** One coin on Solana is one coin in a wallet. False for a coin whose amount wallets multiply, or that earns interest: such a coin is not swapped here. */ even: boolean };
 const T22 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", T1 = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 /** Solana's own clock, an account that is read together with the coins. Null when these are not its bytes. */
 export const SWAP_CLOCK = "SysvarC1ock11111111111111111111111111111111";
@@ -178,7 +178,7 @@ const SOON = 600;
 /** Reads a coin's account. Null when the bytes are not a coin's. `clock` is Solana's time: a multiplier can be set to start later. Without it the old and the new one both have to be 1. */
 export function swapMintRead(data: Uint8Array, owner: string, clock: number | null = null): SwapMint | null {
   if (data.length < 82 || data[45] !== 1 || (owner !== T1 && owner !== T22) || (owner === T1 && data.length !== 82)) return null;
-  const v = new DataView(data.buffer, data.byteOffset, data.byteLength), out: SwapMint = { decimals: data[44]!, mintable: v.getUint32(0, true) === 1, freezable: v.getUint32(46, true) === 1, tax: null, seize: false, hook: false, stuck: false, even: true };
+  const v = new DataView(data.buffer, data.byteOffset, data.byteLength), out: SwapMint = { decimals: data[44]!, mintable: v.getUint32(0, true) === 1, freezable: v.getUint32(46, true) === 1, tax: null, seize: false, hook: false, stuck: false, pause: null, shut: false, raise: false, hookLater: false, even: true };
   if (data.length <= 166) return out;
   if (data[165] !== 1) return null;
   const some = (at: number) => data.subarray(at, at + 32).some((b) => b !== 0);
@@ -186,7 +186,9 @@ export function swapMintRead(data: Uint8Array, owner: string, clock: number | nu
     const kind = v.getUint16(at, true), size = v.getUint16(at + 2, true), body = at + 4;
     if (kind === 0) break;
     if (body + size > data.length) return null;
-    if (kind === 1 && size >= 108) { const bps = Math.max(v.getUint16(body + 88, true), v.getUint16(body + 106, true)); if (bps > 0) out.tax = bps / 10_000; }
+    if (kind === 1 && size >= 108) { const bps = Math.max(v.getUint16(body + 88, true), v.getUint16(body + 106, true)); if (bps > 0) out.tax = bps / 10_000; if (some(body)) out.raise = true; }
+    // The state that new token accounts of this coin begin in: 2 is frozen.
+    if (kind === 6 && size >= 1 && data[body] === 2) out.shut = true;
     if (kind === 9) out.stuck = true;
     // Interest: what a wallet shows grows by itself, away from what Solana counts.
     if (kind === 10) out.even = false;
@@ -196,20 +198,28 @@ export function swapMintRead(data: Uint8Array, owner: string, clock: number | nu
     }
     if (kind === 12 && size >= 32 && some(body)) out.seize = true;
     if (kind === 14 && size >= 64 && some(body + 32)) out.hook = true;
+    else if (kind === 14 && size >= 64 && some(body)) out.hookLater = true;
+    // Who may pause every transfer, and whether they are paused. Paused with nobody left to end it is paused for good.
+    if (kind === 26 && size >= 33) out.pause = data[body + 32] !== 0 ? "now" : some(body) ? "can" : null;
     at = body + size;
   }
   return out;
 }
 /** Why a coin whose amounts cannot be shown truly is not swapped here. */
 export const swapUneven = (symbol: string): string => `${symbol} cannot be swapped here, because wallets show a different amount of it than Solana counts.`;
-/** The same in words, for a coin that is not verified. A verified coin's maker is known, so only a cut of every transfer is told. */
+/** The same in words, for a coin that is not verified. A verified coin's maker is known, so only what already stops or costs every holder is told. */
 export function swapMintWarnings(m: SwapMint | null, verified: boolean): SwapWarning[] {
   if (!m) return [];
   const out: SwapWarning[] = [];
   if (m.stuck) out.push({ bad: true, text: "It cannot be sent on or sold once you hold it." });
+  if (m.pause === "now") out.push({ bad: true, text: "All transfers of it are paused right now. Nobody can sell it." });
+  if (m.pause === "can" && !verified) out.push({ bad: true, text: "Its maker can pause all transfers. Then you cannot sell it." });
+  if (m.shut) out.push({ bad: !verified, text: "It arrives frozen. You cannot sell it until its maker allows it." });
   if (m.seize && !verified) out.push({ bad: true, text: "Its maker can take it out of any wallet." });
   if (m.tax !== null) out.push({ bad: !verified || m.tax > 0.05, text: `It takes ${(m.tax * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}% of every transfer.` });
+  if (m.raise && !verified) out.push({ bad: true, text: "Its maker can raise the cut it takes of every transfer, up to all of it." });
   if (m.hook && !verified) out.push({ bad: true, text: "Its maker's own program decides who may sell it." });
+  if (m.hookLater && !verified) out.push({ bad: true, text: "Its maker can add a program that decides who may sell it." });
   return out;
 }
 

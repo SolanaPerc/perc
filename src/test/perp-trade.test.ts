@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { Keypair, PublicKey, Transaction } from "@solana/web3.js";
 import fixture from "./fixtures/perp-trade-accounts.json";
 import { PERC_PROGRAM, percParams, type PercBrief } from "@/lib/perp-launch";
-import { PERC_ADAPTER, PERC_AMM, PERC_FEED_AGE, PERC_FEED_CONF_BPS, PERC_GRANT, PERC_MATCHER, PERC_POOL, PERC_TEST_COIN, percFeed, percLiquidationPrice, percMarginFor, percMoney, percOrder, percOrderProblem, percParse, percPoolCaps, percPoolProblem, percPrice, percReadFeed, percReadMarket, percReadPoolRules, percReadPortfolio, percReadPriceLink, percRefusalCode, percWorstPrice } from "@/lib/perp-trade";
+import { PERC_ADAPTER, PERC_AMM, PERC_FEED_AGE, PERC_FEED_CONF_BPS, PERC_GRANT, PERC_MATCHER, PERC_MOST_FEE_BPS, PERC_POOL, PERC_TEST_COIN, percFeed, percLiquidationPrice, percMarginFor, percMoney, percOrder, percOrderProblem, percParse, percPoolCaps, percPoolProblem, percPrice, percReadFeed, percReadMarket, percReadPoolRules, percReadPortfolio, percReadPriceLink, percRefusalCode, percWorstPrice } from "@/lib/perp-trade";
 import { percAccountOf, percBindPool, percDeposit, percDepositInstructions, percFundBuffer, percFundInsurance, percInitAccount, percInitPoolRules, percInitPriceLink, percLiquidate, percOrderInstructions, percTakeOver, percPriceAuthority, percRefresh, percTradableLaunch, percTrade, percUpdatePrice, percWithdraw, percWithdrawInstructions } from "@/lib/perp-trade-tx";
 import { percHolder, percVault } from "@/lib/perp-launch-tx";
 
@@ -103,6 +103,11 @@ describe("PERC pool listing", () => {
     const cfgData = Uint8Array.from(cfg.data), rulesData = Uint8Array.from(rules.data);
     cfgData[5] = 0; cfgData.set(feed.toBytes(), 72); rulesData.set(feed.toBytes(), 424);
     expect(percPoolProblem({ ...good(), feed: { symbol: "SOL", feed: feed.toBase58(), custom: { slots: 150n } }, accounts: { ...good().accounts, cfg: { ...cfg, data: cfgData }, rules: { ...rules, data: rulesData } } })).toBeNull();
+  });
+  it("refuses a market that is no longer open, and one whose fee is above what markets here charge", () => {
+    const bent = (change: (v: DataView) => void) => { const data = Uint8Array.from(raw("market").data); change(new DataView(data.buffer)); return { ...good(), accounts: { ...good().accounts, market: { ...raw("market"), data } } }; };
+    for (const status of [1, 2, 3]) expect(percPoolProblem(bent((v) => v.setUint8(4, status)))).toMatch(/no new positions/);
+    expect(percPoolProblem(bent((v) => v.setBigUint64(152, PERC_MOST_FEE_BPS, true)))).toBeNull(); for (const fee of [PERC_MOST_FEE_BPS + 1n, 1_000n]) expect(percPoolProblem(bent((v) => v.setBigUint64(152, fee, true)))).toMatch(/fee is above 1%/);
   });
   it("refuses a ticker priced by another coin's feed, so a market named BTC cannot follow SOL", () => { expect(percPoolProblem({ ...good(), symbol: "BTC" })).toMatch(/BTC price feed/); });
   it("refuses a coin with no live feed, another margin coin, someone else's pool, and accounts owned by another program", () => {

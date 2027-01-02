@@ -2,8 +2,9 @@
 // Usage: node scripts/check-docs.mjs
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(new URL(import.meta.url).pathname), "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const skip = new Set(["node_modules", ".git", ".lake", "target", "coverage"]);
 const files = [];
 const walk = (dir) => {

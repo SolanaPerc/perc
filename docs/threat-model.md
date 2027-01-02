@@ -48,7 +48,7 @@ All site-held keys derive from one sealed seed. Compromise of the hosted environ
 | Threat | Current answer | Residual risk |
 | --- | --- | --- |
 | Upgrade key stolen or misused | None on chain | Total loss of funds in the two replaceable programs. Mitigation would be a multisig, a timelock or removing the authority; none is in place |
-| Site-posted price is wrong or withheld | Staleness limit; bounded move per post | A trader on a coin or metric market trusts the poster completely within those bounds |
+| Site-posted price is wrong or withheld | The engine's staleness limit and its step per price update. A metric feed also bounds each move after its first post; a coin's price account does not: one post can name any price in range (`feed_has_no_movement_limit`) | A trader on a coin or metric market trusts the poster completely. The limits slow a wrong price down; they do not stop it |
 | Engine stale-price band ([migration](perc-stale-price-migration.md)) | Site refuses launches inside the band; a read-only monitor watches live markets | Not fixable in place: the engine has no authority. A market can fall into the band, or be created there outside the site |
 | Launcher withdraws the pool | Disclosed; measured on a private chain | A market can be left without liquidity while no position is open |
 | Malformed or hostile accounts passed to the client | Parsers check owner, length and layout; builders are compared byte for byte with the vendored client | Callers who skip `percPoolProblem` or the rehearsal lose these checks |

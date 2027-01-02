@@ -48,13 +48,13 @@ export function percBarsLive(history: readonly PercBar[], spots: readonly PercSp
   return out;
 }
 
-/** Adds a price to the kept ones, in order of its own time. The same instant is replaced, so nothing counts twice. */
+/** Adds a price to the kept ones, in order of its own time. A standing price replaces another one of the same instant, never a trade: a trade carries volume. */
 export function percSpotsAdd(kept: PercSpot[], next: PercSpot, max = 1500): PercSpot[] {
   if (!(next.price > 0) || !Number.isFinite(next.at)) return kept;
   const last = kept[kept.length - 1];
   let out: PercSpot[];
   if (!last || next.at > last.at) out = [...kept, next];
-  else if (next.at === last.at && next.usd === undefined) out = [...kept.slice(0, -1), next];
+  else if (next.at === last.at && next.usd === undefined && last.usd === undefined) out = [...kept.slice(0, -1), next];
   else { let i = kept.length; while (i > 0 && kept[i - 1]!.at > next.at) i -= 1; out = [...kept.slice(0, i), next, ...kept.slice(i)]; }
   return out.length > max ? percSpotsThin(out, Math.floor(max / 2)) : out;
 }
@@ -68,16 +68,23 @@ export function percSpotsSettled(spots: readonly PercSpot[], close: number | nul
   let last = close;
   return spots.map((s) => { const held = s.usd === undefined && last !== null && last > 0 && Math.abs(s.price / last - 1) < PERC_STANDING_NEAR ? { ...s, price: last } : s; last = held.price; return held; });
 }
-/** Keeps the newest `whole` prices and, of the older ones, each minute's first, highest, lowest and last: no candle of a minute or more changes. Trades keep their size. */
+/**
+ * Keeps the newest `whole` prices and, of the older ones, each minute's first, highest, lowest and last: no candle of a minute or more changes.
+ * Among trades every standing price stays, with the price right before it, because `percSpotsSettled` still has to tell
+ * it from a trade and compares it with what came before. There are few of them. The minute's first trade carries its volume.
+ */
 export function percSpotsThin(spots: PercSpot[], whole: number): PercSpot[] {
-  const cut = Math.max(0, spots.length - whole), minutes = new Map<number, PercSpot[]>();
+  const cut = Math.max(0, spots.length - whole), minutes = new Map<number, PercSpot[]>(), traded = spots.some((s) => s.usd !== undefined);
   for (const s of spots.slice(0, cut)) { const m = Math.floor(s.at / 60_000), g = minutes.get(m); if (g) g.push(s); else minutes.set(m, [s]); }
   const out: PercSpot[] = [];
   for (const g of minutes.values()) {
-    const hi = g.reduce((a, b) => (b.price > a.price ? b : a)), lo = g.reduce((a, b) => (b.price < a.price ? b : a));
-    const keep = [...new Set([g[0]!, hi, lo, g[g.length - 1]!])].sort((a, b) => a.at - b.at), sized = g.some((s) => s.usd !== undefined);
+    // The highest and lowest are looked for among the trades: a standing price may still be settled to another one.
+    const real = g.filter((s) => s.usd !== undefined), first = real[0], of = first ? real : g;
+    const keep = new Set([g[0]!, of.reduce((a, b) => (b.price > a.price ? b : a)), of.reduce((a, b) => (b.price < a.price ? b : a)), g[g.length - 1]!]);
+    if (traded) g.forEach((s, i) => { if (s.usd === undefined) { keep.add(s); if (i > 0) keep.add(g[i - 1]!); } });
+    if (first) keep.add(first);
     const usd = g.reduce((n, s) => n + (s.usd ?? 0), 0);
-    out.push(...keep.map((s, i) => (sized ? { price: s.price, at: s.at, usd: i === 0 ? usd : 0 } : s)));
+    out.push(...g.filter((s) => keep.has(s)).map((s) => (s.usd === undefined ? s : { ...s, usd: s === first ? usd : 0 })));
   }
   return [...out, ...spots.slice(cut)];
 }
@@ -142,8 +149,8 @@ export function percFreshText(f: PercFresh): string {
   return f.state === "reconnecting" ? `Reconnecting · price ${age} old` : f.state === "timed" ? `Delayed · read ${age} ago` : `Delayed · price ${age} old`;
 }
 
-/** Whether a live price can be this market's coin at all: within 8% of the market's own latest price, when one is known. */
-export const percTickFits = (tick: number, own: number | null) => tick > 0 && (own === null || !(own > 0) || Math.abs(tick / own - 1) <= 0.08);
+/** Whether a live price can be this market's coin at all: within 8% of the market's own latest price, when one is known. The edge itself belongs to it on both sides, whatever the last binary digit says. */
+export const percTickFits = (tick: number, own: number | null) => tick > 0 && (own === null || !(own > 0) || Math.abs(tick / own - 1) <= 0.08 + 1e-9);
 
 /** How long to wait before trying a connection again after `fails` failures in a row: longer each time, up to `max`, and never the same for every visitor. */
 export const percRetryWait = (fails: number, random: number, max = 60_000) => Math.round(Math.min(max, 1000 * 2 ** Math.min(20, Math.max(0, fails - 1))) * (0.75 + 0.5 * Math.min(1, Math.max(0, random))));

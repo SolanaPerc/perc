@@ -255,8 +255,8 @@ A certificate for one handler on its own is the toolkit's statement about that h
 premises. It is not a statement about the dispatcher that runs.
 
 **What is proved about accounts.** Op 29, the decision, is written in the toolkit's checked handler form and has
-theorems about the instruction as the program runs it (`PoolsDecideAudit.lean`, `PoolsDecideProofs.lean`, 43
-theorems, the toolkit's hygiene and axiom audit passes): who can send it (`PoolDecide.WhoCan`), that it writes
+theorems about the instruction as the program runs it (`PoolsDecideAudit.lean`, `PoolsDecideProofs.lean`, 14
+theorems written out; the toolkit's hygiene and axiom audit passes and counts 43, with those that Lean adds itself): who can send it (`PoolDecide.WhoCan`), that it writes
 `passed` and the final readings and touches nothing else and calls no program (`PoolDecide.Effect`), that it stays
 inside the accounts it names (`safe`, `bounded`), and that "passed" is written only when all three tests hold
 (`PoolDecide.Earned`). It takes the book as it stands: that the book's close, rebased opening price and margin are what the

@@ -50,9 +50,27 @@ describe("the prices kept from a long visit", () => {
     const k = percSpotsAdd(percSpotsAdd([{ price: 1, at: 10 }], { price: 2, at: 10 }), { price: 3, at: 5 });
     expect(k).toEqual([{ price: 3, at: 5 }, { price: 2, at: 10 }]);
   });
+  it("keeps a trade's volume when the pool's standing price is read in the same instant, in either order", () => {
+    const trade = { price: 100, at: ms(1), usd: 25 }, stands = { price: 106, at: ms(1) }, volume = (list: PercSpot[]) => percBarsLive([], list.reduce<PercSpot[]>((k, s) => percSpotsAdd(k, s), []), 60, [])[0]!.volume;
+    expect(volume([trade, stands])).toBe(25); expect(volume([stands, trade])).toBe(25); expect(volume([trade, stands, { ...stands, price: 107 }, { ...trade, usd: 10 }])).toBe(35);
+    // Of two standing prices of one instant only the newer one stays, as before.
+    expect([trade, stands, { ...stands, price: 107 }].reduce<PercSpot[]>((k, s) => percSpotsAdd(k, s), [])).toEqual([trade, { ...stands, price: 107 }]);
+  });
   it("draws no move for a pool that stands within its fee of the last trade", () => {
     expect(percSpotsSettled([{ price: 0.98, at: 1 }, { price: 1.05, at: 2, usd: 3 }, { price: 1.02, at: 3 }, { price: 1.3, at: 4 }], 1).map((s) => s.price)).toEqual([1, 1.05, 1.05, 1.3]);
     expect(percSpotsSettled([{ price: 0.98, at: 1 }], null)[0]!.price).toBe(0.98);
+  });
+  it("a trade of the next minute does not move the last one's close when old prices are thinned", () => {
+    const add = (k: PercSpot[], s: PercSpot) => percSpotsAdd(k, s), first = (k: PercSpot[]) => percBarsLive([], percSpotsSettled(k, null), 60, [])[0];
+    const before = [{ price: 100, at: ms(1), usd: 25 }, { price: 102, at: ms(2) }, ...Array.from({ length: 1498 }, (_, i) => ({ price: 100, at: ms(61) + i, usd: 1 }))].reduce(add, [] as PercSpot[]), after = add(before, { price: 100, at: ms(61) + 1498, usd: 1 });
+    expect(before.length).toBe(1500); expect(after.length).toBeLessThan(800); expect(first(before)).toMatchObject({ high: 100, close: 100, volume: 25 }); expect(first(after)).toEqual(first(before));
+  });
+  it("thinning changes no candle where trades and standing prices are mixed", () => {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let round = 0; round < 60; round += 1) {
+      let price = 100; const spots: PercSpot[] = Array.from({ length: 400 }, (_, i) => { price *= 1 + (rnd() - 0.5) * 0.06; return rnd() < 0.15 ? { price, at: ms(i) } : { price, at: ms(i), usd: 1 + Math.floor(rnd() * 9) }; });
+      for (const whole of [0, 1, 50, 199]) { const thin = percSpotsThin(spots, whole); for (const span of [60, 300]) { expect(percBarsLive([], percSpotsSettled(thin, 99), span, [])).toEqual(percBarsLive([], percSpotsSettled(spots, 99), span, [])); expect(percBarsLive([], thin, span, [])).toEqual(percBarsLive([], spots, span, [])); } }
+    }
   });
   it("thins old prices without changing a candle or losing volume", () => {
     const spots = Array.from({ length: 3000 }, (_, i) => ({ price: 100 + Math.sin(i / 7) * 5, at: ms(i), usd: 2 })), thin = percSpotsThin(spots, 200);
@@ -110,7 +128,7 @@ describe("how fresh a price is", () => {
     expect(percRetryWait(50, 1)).toBe(75_000); expect(percRetryWait(1, 0)).toBe(750);
   });
   it("refuses a price that belongs to another coin of the same ticker", () => {
-    expect(percTickFits(59.6, 59.4)).toBe(true); expect(percTickFits(59.6, 0.002)).toBe(false); expect(percTickFits(59.6, null)).toBe(true);
+    expect(percTickFits(59.6, 59.4)).toBe(true); expect(percTickFits(59.6, 0.002)).toBe(false); expect(percTickFits(59.6, null)).toBe(true); for (const own of [100, 50, 0.1, 59.4, 0.00011]) { expect(percTickFits(own * 1.08, own)).toBe(true); expect(percTickFits(own * 0.92, own)).toBe(true); expect(percTickFits(own * 1.0801, own)).toBe(false); expect(percTickFits(own * 0.9199, own)).toBe(false); }
   });
 });
 

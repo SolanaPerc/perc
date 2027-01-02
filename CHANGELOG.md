@@ -2,6 +2,16 @@
 
 Notable changes to the public client. Dates are UTC.
 
+## 2 January 2027
+
+First fixes from the [bug bounty](SECURITY.md). Thank you to everybody who sent a report.
+
+- **Swap page.** A coin that its maker can pause gets a clear warning before the swap, and one that is paused now says so. New warnings also for coins that arrive frozen, for a share of every transfer that the maker may still raise, and for a maker who may still name a program that decides about sales.
+- **Live chart.** A price without a trade no longer takes away the volume of a trade in the same instant, and a long visit no longer changes the close of an older candle. A price exactly 8% above the market's own counts as within 8%, as one exactly 8% below did already.
+- **Listing a pool.** A market that is not open, or that charges more than 1%, is not listed as tradable.
+- **Documents.** The threat model said that every posted price has a bounded move. A coin's price account has no such limit, which the repository's own proof states, so the text now says that. The theorem count of op 29 says what it counts: 14 written out, 43 with those that Lean adds itself.
+- The link check of the documents runs on Windows and in a folder with a space in its name.
+
 ## 1 January 2027
 
 - **Transaction reader.** The site's [/reader](https://solanapercolator.com/reader) shows in plain lines what a Solana transaction does. The reading is done by Lean 4 code with proofs, in [tx-reader-lean](https://github.com/SolanaPerc/tx-reader-lean), which the page runs in the visitor's browser. New here: the code around it, which refuses a fetched transaction unless its signature is the one asked for and valid for its bytes. See [the transaction reader](docs/perc-reader.md).

@@ -143,7 +143,7 @@ Each one says in its README what is proved or tested, what is not, and how to ru
 | Client tests | `client.yml`, every push and pull request | Transaction construction byte for byte against the vendored engine client; account parsing against recorded mainnet and private-chain accounts; liquidation eligibility; launch guards; the checks before a wallet signs a swap, on recorded swaps; charts; governance account layout and live-record decoding; fee and burn rules |
 | Type check, lint, link check, coverage | `client.yml` | Coverage is printed in each run's summary and uploaded as an artifact; no threshold is claimed |
 | Metric feeds and Farms rebuilt from source and compared with the recorded size and SHA-256 | `rust.yml` | Covers two of PERC's three Rust programs; the coin price-account program is not rebuilt in CI |
-| Lean rules and proofs | `lean.yml` | `lake build --wfail` for `PercGov`, `PercChain` and `PercVault`, with axiom audits |
+| Lean rules and proofs | `lean.yml`, `verify.yml` | `lake build --wfail` for `PercGov`, `PercChain` and `PercVault`, with axiom audits (that of `PercGov` runs in `verify.yml`) |
 | Compiled program | `lean.yml` | Every entry of `onchain/programs.json` recompiled and compared by size and SHA-256, then run in LiteSVM beside the engine's own bytes |
 
 A passing fixture test is not a mainnet transaction, and a theorem about a model is not a statement about deployed
