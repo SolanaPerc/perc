@@ -213,6 +213,16 @@ describe("scripts/verify-programs.sh", () => {
     expect(got.code).toBe(1);
   });
 
+  it("takes empty room behind a program for what it is, and nothing else", async () => {
+    const roomy = { ...open, body: Buffer.concat([open.body, Buffer.alloc(10_240)]) }, extra = { ...roomy, body: Buffer.from(roomy.body) };
+    extra.body[extra.body.length - 1] = 1;
+    const got = await run([fixed, open], [fixed, roomy]);
+    expect(got.out).toContain("10240 bytes of empty room");
+    expect(got.code).toBe(0);
+    expect((await run([open], [extra])).code).toBe(1);
+    expect((await run([open], [{ ...open, body: open.body.subarray(0, 400) }])).code).toBe(1);
+  });
+
   it("exits 1 when a program recorded as fixed can be replaced, or its replacing wallet changed", async () => {
     expect((await run([fixed], [{ ...fixed, upgradeAuthority: "Auth9999999999999999999999999999999999999999" }])).code).toBe(1);
     expect((await run([open], [{ ...open, upgradeAuthority: "Auth9999999999999999999999999999999999999999" }])).code).toBe(1);

@@ -4,7 +4,7 @@
 # docs/perc-deployment.json, the file written from src/lib/perc-deployment.ts, so this script, the site and the
 # documents cannot name different programs. Needs curl, jq, base64, od and sha256sum; no keys, no wallet, no fee.
 #
-# For each program it reads the account that holds the code, hashes the code past the 45-byte loader header, reads
+# For each program it reads the account that holds the code, hashes the program past the 45-byte loader header, reads
 # whether anybody may still change it, and compares all of that with the manifest. For each closed program it checks that
 # no code is left at its address.
 #
@@ -13,7 +13,7 @@
 #   1  at least one program was read and does NOT match, or a closed one still has code (a confirmed mismatch)
 #   2  nothing mismatched, but at least one program could not be read (RPC refused, timed out or answered an error)
 #
-# Usage: sh scripts/verify-programs.sh [rpc-url]      (PERC_MANIFEST=path overrides the manifest, for tests)
+# Usage: sh scripts/verify-programs.sh [rpc-url]      (PERC_MANIFEST=path names another manifest: docs/sol-market.json for the programs of SOL's market)
 set -u
 RPC="${1:-https://api.mainnet-beta.solana.com}"
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -47,8 +47,12 @@ while [ "$i" -lt "$count" ]; do
   if ! ask getAccountInfo "[\"$code\",{\"encoding\":\"base64\",\"commitment\":\"finalized\"}]"; then echo "UNREAD $key  $address  the RPC gave no answer for the code account"; unread=$((unread + 1)); continue; fi
   jq -r '.result.value.data[0] // empty' "$tmp/answer.json" | base64 -d > "$tmp/code.bin" 2> /dev/null
   flag=$(od -An -tu1 -j12 -N1 "$tmp/code.bin" | tr -d ' ')
-  hash=$(tail -c +46 "$tmp/code.bin" | sha256sum | cut -d' ' -f1)
-  size=$(($(wc -c < "$tmp/code.bin") - 45))
+  tail -c +46 "$tmp/code.bin" > "$tmp/program.bin"
+  # An account can have more room than its program fills. The room is zeroes and is not part of the program: the
+  # fingerprint is of the recorded length, and anything but a zero behind it is a mismatch.
+  size=$(($(wc -c < "$tmp/program.bin"))); room=0
+  if [ "$size" -gt "$bytes" ] && [ "$(tail -c +$((bytes + 1)) "$tmp/program.bin" | tr -d '\000' | wc -c)" -eq 0 ]; then room=$((size - bytes)); size=$bytes; fi
+  hash=$(head -c "$size" "$tmp/program.bin" | sha256sum | cut -d' ' -f1)
   want=0; note="no upgrade authority"
   if [ -n "$authority" ]; then
     want=1; note="CAN STILL BE REPLACED by $authority"
@@ -57,7 +61,7 @@ while [ "$i" -lt "$count" ]; do
     [ "$holder" = "$authority" ] || flag="authority=$holder"
   else fixed=$((fixed + 1)); fi
   if [ "$owner" = "$LOADER" ] && [ "$runnable" = "true" ] && [ "$named" = "$code" ] && [ "$flag" = "$want" ] && [ "$hash" = "$sha" ] && [ "$size" = "$bytes" ]; then
-    echo "ok     $key  $address  $size bytes  sha256 $hash  $note"; matched=$((matched + 1))
+    echo "ok     $key  $address  $size bytes  sha256 $hash  $note$([ "$room" -gt 0 ] && echo ", $room bytes of empty room")"; matched=$((matched + 1))
   else
     echo "FAIL   $key  $address  owner=$owner runnable=$runnable code-account=$named authority-flag=$flag sha256=$hash size=$size expected sha256=$sha size=$bytes"; mismatch=$((mismatch + 1))
   fi
@@ -74,4 +78,4 @@ done
 total=$((count + closed))
 if [ "$mismatch" -gt 0 ]; then echo "MISMATCH: $mismatch of $total programs differ from the manifest ($((matched + gone)) match, $unread unread)."; exit 1; fi
 if [ "$unread" -gt 0 ]; then echo "UNREAD: $unread of $total programs could not be read; the $((matched + gone)) that were read match. This is a connection problem, not a mismatch."; exit 2; fi
-echo "All $count programs match the manifest's fingerprints and byte lengths. $fixed cannot be changed; the other $((count - fixed)) can still be replaced by the wallet named above.$([ "$closed" -gt 0 ] && echo " $gone closed for good.")"
+echo "All $count programs match the manifest's fingerprints and byte lengths. $fixed cannot be changed$([ "$fixed" -lt "$count" ] && echo "; the other $((count - fixed)) can still be replaced by the wallet named above").$([ "$closed" -gt 0 ] && echo " $gone closed for good.")"
