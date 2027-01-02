@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { Keypair, PublicKey } from "@solana/web3.js";
+import { Keypair, PublicKey, type Connection, type VersionedTransaction } from "@solana/web3.js";
 import { PERC_BETA_USDC, percBetaPlace, type PercBetaTerms } from "@/lib/perc-beta";
 import { PERC_BETA_FIRST, percBetaApart, percBetaFacts, percBetaPlaceRead, percBetaSpec, type PercBetaPlace } from "@/lib/perc-beta-markets";
 import { percBetaDecode, percBetaMessage, type PercBetaAction } from "@/lib/perc-beta-plan";
 import { percBetaDepositProblem, percBetaKeys, percBetaOrderProblem, percBetaRead, percBetaRiskProblem, type PercBetaRaw, type PercBetaReading } from "@/lib/perc-beta-read";
+import { percBetaPrepare, type PercBetaDeps } from "@/lib/perc-beta-run";
 import { NOBODY, STATUS, TOKEN_PROGRAM, priceAuthorityOf, vaultOf } from "@/lib/perc-engine-next";
 import { ENGINES } from "@/lib/perc-engine-table";
+import { percPracticeAsks } from "./perc-practice-asks";
 
 // Every address here is made up for the test. The accounts have the bytes that SOL's terms ask for and nothing else.
 const M = 1_000_000n, SLOT = 1_000_000n, E = ENGINES["180dce3e"], key = () => Keypair.generate().publicKey.toBase58();
@@ -118,5 +120,41 @@ describe("SOL's market: what a wallet signs", () => {
     expect(percBetaDecode({ ...place, core: key() }, m)).toBeNull();
     m.instructions[0]!.data = `${m.instructions[0]!.data}1`;
     expect(percBetaDecode(place, m)).toBeNull();
+  });
+});
+
+describe("closing a trading account", () => {
+  /** A provider that answers a practice run as Solana does: never for more accounts than the transaction names. */
+  function provider(at: Map<string, PercBetaRaw>, asked: number[]): Connection {
+    const value = (r: PercBetaRaw) => (r ? { owner: new PublicKey(r.owner), data: Buffer.from(r.data), lamports: 1, executable: false } : null), context = { slot: Number(SLOT) };
+    return {
+      getMultipleAccountsInfoAndContext: async (keys: PublicKey[]) => ({ context, value: keys.map((k) => value(at.get(k.toBase58()) ?? null)) }),
+      getLatestBlockhash: async () => ({ blockhash: hash, lastValidBlockHeight: 1 }), getBalance: async () => 1_000_000_000, getMinimumBalanceForRentExemption: async () => 890_880,
+      simulateTransaction: async (tx: VersionedTransaction, o: { accounts: { addresses: string[] } }) => {
+        const keys = percPracticeAsks(tx, o.accounts.addresses), did = percBetaDecode(place, tx.message as never), after = new Map(at);
+        asked.push(keys.length);
+        if (did?.do !== "withdraw" || !did.close) throw new Error("another transaction than the one asked for");
+        after.set(account, null);
+        const purse = percBetaKeys(place, account, me)[7]!;
+        after.set(purse, till(me, 20n * M + did.amount));
+        return { context, value: { err: null, logs: [], accounts: keys.map((k) => { const r = after.get(k); return r ? { owner: r.owner, lamports: 1, executable: false, data: [Buffer.from(r.data).toString("base64"), "base64"] } : null; }) } };
+      },
+    } as unknown as Connection;
+  }
+  const leave = (at: Map<string, PercBetaRaw>, asked: number[]) => {
+    const c = provider(at, asked), deps: PercBetaDeps = { both: c, ways: [c, c], addresses: place, wallet: me, gate: async () => { throw new Error("a way out asks nobody"); }, wait: async () => {} };
+    return percBetaPrepare(deps, account, { do: "leave" });
+  };
+  it("works for an empty account, whose transaction names fewer accounts than the page reads", async () => {
+    const asked: number[] = [], got = await leave(chain(folio(me, 0n)), asked);
+    expect(got).toMatchObject({ ok: true, after: null, action: { do: "withdraw", amount: 0n, close: true } });
+    expect(asked.length).toBeGreaterThan(0);
+    for (const n of asked) expect(n).toBeLessThan(percBetaKeys(place, account, me).length);
+  });
+  it("pays out what is in it first", async () => {
+    expect(await leave(chain(folio(me, 3n * M)), [])).toMatchObject({ ok: true, after: null, action: { do: "withdraw", amount: 3n * M, close: true } });
+  });
+  it("is refused while a wallet has no account here", async () => {
+    expect(await leave(chain(null), [])).toEqual({ ok: false, text: "This wallet has no trading account here." });
   });
 });
