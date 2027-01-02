@@ -99,11 +99,17 @@ export async function percDepositInstructions(k: Pick<PercMarketKeys, "dex" | "c
     percDeposit({ dex: k.dex, wallet: o.wallet, ...(k.coin ? { coin: k.coin } : {}) }, account, o.units),
   ];
 }
-/** A withdrawal. An open or unpaid position is settled first, and an open one rides along so the engine can check the margin left. */
-export function percWithdrawInstructions(k: PercMarketKeys, o: { wallet: PublicKey; account: PublicKey; units: bigint; updatePrice: boolean; open: boolean; unpaid: boolean }): TransactionInstruction[] {
+/** Engine op 17: pays an account the gain it is still owed on a market that has been resolved. Anyone may send it. */
+export const percClaimEnded = (a: { dex: PublicKey; market: PublicKey; account: PublicKey }) => ix(PROGRAM, [w(a.dex), w(a.market), w(a.account)], Buffer.from([17]));
+/**
+ * A withdrawal. An open or unpaid position is settled first, and an open one rides along so the engine can check the
+ * margin left. On a market that is `ended` an unpaid gain is claimed instead: the engine refuses to settle there.
+ */
+export function percWithdrawInstructions(k: PercMarketKeys, o: { wallet: PublicKey; account: PublicKey; units: bigint; updatePrice: boolean; open: boolean; unpaid: boolean; ended?: boolean }): TransactionInstruction[] {
+  const claim = !!o.ended && o.unpaid && !o.open;
   return [
     ...(o.updatePrice && o.open ? [percUpdatePrice(k)] : []),
-    ...(o.open || o.unpaid ? [percRefresh({ dex: k.dex, market: k.market, account: o.account })] : []),
+    ...(claim ? [percClaimEnded({ dex: k.dex, market: k.market, account: o.account })] : o.open || o.unpaid ? [percRefresh({ dex: k.dex, market: k.market, account: o.account })] : []),
     percWithdraw({ dex: k.dex, wallet: o.wallet, ...(k.coin ? { coin: k.coin } : {}) }, o.account, o.units, o.open ? [k.market] : []),
   ];
 }
@@ -127,15 +133,27 @@ export function percLiquidateInstructions(k: PercMarketKeys, o: { account: Publi
 }
 
 /**
- * A takeover that is closed against the market's pool in the same transaction, so the taker never keeps the position:
- * either both happen or neither. `long` is the side of the position taken over; the closing order is the other side.
+ * A takeover that is closed against the market's pool in the same transaction. `long` is the side of the position taken
+ * over; the closing order is the other side. `qty` is what is asked for and what is closed. The pool fills at most
+ * `maxFill` in one order, so a larger `qty` is closed in several; without it there is one order.
+ *
+ * The engine hands over no more than is left of the position when this lands, and an order has no "only reduce" that works
+ * against every pool, so with a part gone the closing orders would be too large and open the opposite position. Therefore the
+ * last step takes one unit (a millionth) of the taker's own free money back to its wallet and names no market: the engine
+ * refuses a withdrawal while the account holds a position on a market that is not named, and with it all of this. So it
+ * lands only when the taker ends without any open position. It needs what the taker has before it: one unit of free money
+ * and, as `feeTo` does, an account of its wallet for the margin coin. It does not bound what the closing costs; `worstPrice` does.
  */
-export function percTakeOverAndClose(k: PercMarketKeys, o: { account: PublicKey; taker: PublicKey; takerAccount: PublicKey; feeTo: PublicKey; long: boolean; qty: bigint; worstPrice: bigint; updatePrice: boolean; poolOpen: boolean }): TransactionInstruction[] {
+export function percTakeOverAndClose(k: PercMarketKeys, o: { account: PublicKey; taker: PublicKey; takerAccount: PublicKey; feeTo: PublicKey; long: boolean; qty: bigint; maxFill?: bigint; worstPrice: bigint; updatePrice: boolean; poolOpen: boolean }): TransactionInstruction[] {
+  if (o.qty <= 0n) throw new Error("A takeover needs a size above zero.");
+  const most = o.maxFill && o.maxFill > 0n ? o.maxFill : o.qty, orders: bigint[] = [];
+  for (let left = o.qty; left > 0n; left -= most) orders.push(left < most ? left : most);
   return [
     ...(o.updatePrice ? [percUpdatePrice(k)] : []),
-    percTakeOver({ dex: k.dex, market: k.market, account: o.account, feeTo: o.feeTo, takerAccount: o.takerAccount, taker: o.taker, ...(k.coin ? { coin: k.coin } : {}) }),
+    percTakeOver({ dex: k.dex, market: k.market, account: o.account, feeTo: o.feeTo, takerAccount: o.takerAccount, taker: o.taker, qty: o.qty, ...(k.coin ? { coin: k.coin } : {}) }),
     ...(o.poolOpen ? [percRefresh({ dex: k.dex, market: k.market, account: k.pool })] : []),
-    percTrade({ dex: k.dex, account: o.takerAccount, trader: o.taker, pool: k.pool, rules: k.rules, market: k.market, feed: k.feed, long: !o.long, qty: o.qty, worstPrice: o.worstPrice }),
+    ...orders.map((qty) => percTrade({ dex: k.dex, account: o.takerAccount, trader: o.taker, pool: k.pool, rules: k.rules, market: k.market, feed: k.feed, long: !o.long, qty, worstPrice: o.worstPrice })),
+    percWithdraw({ dex: k.dex, wallet: o.taker, ...(k.coin ? { coin: k.coin } : {}) }, o.takerAccount, 1n),
   ];
 }
 

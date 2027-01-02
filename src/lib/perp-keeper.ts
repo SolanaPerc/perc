@@ -34,6 +34,19 @@ export function percKeeperTargets(accounts: { address: string; data: Uint8Array 
   return out.sort((x, y) => (y.size > x.size ? 1 : y.size < x.size ? -1 : 0));
 }
 
+/** The most closing orders in one takeover: a pool holds about four of its own largest orders, and all of it has to fit into one transaction. In the one case where it does not (see the runner's rehearsal) the smaller size is tried. */
+export const PERC_KEEPER_MAX_ORDERS = 8n;
+/**
+ * The sizes a takeover of a position of `size` is rehearsed with, in this order. All of it comes first, closed in as
+ * many orders as the pool needs (`maxFill` is the most it takes in one; null when not read). Then, for a larger
+ * position, as much as one order closes: it asks less margin of the runner, and the engine allows it while that part
+ * is enough to bring the rest back above its margin.
+ */
+export function percTakeoverSizes(size: bigint, maxFill: bigint | null): bigint[] {
+  if (maxFill === null || maxFill <= 0n || size <= maxFill) return [size];
+  return size <= maxFill * PERC_KEEPER_MAX_ORDERS ? [size, maxFill] : [maxFill];
+}
+
 /** Why the runner may not send anything, or null. */
 export function percKeeperProblem(s: { enabled: boolean; real: boolean; lamports: bigint; feeAccount: boolean }): string | null {
   if (!s.enabled) return "The liquidation runner is switched off.";
@@ -45,8 +58,10 @@ export function percKeeperProblem(s: { enabled: boolean; real: boolean; lamports
 
 /**
  * Whether a rehearsed takeover may be sent. `before` and `after` are the runner's deposited coins and the coins in
- * its wallet, in coin units; `open` says whether the rehearsal left the runner with a position. The runner never
- * keeps a position and never pays to liquidate: fee received minus the cost of closing must not be negative.
+ * its wallet, in coin units; `open` says whether the rehearsal left the runner with a position. Nothing is sent when
+ * it did, or when the fee received minus the cost of closing was negative. This is known of the rehearsal only. When it lands
+ * the chain may have moved: that no position is left is then enforced by the transaction itself (`percTakeOverAndClose`); what
+ * it earns is not, and its closing orders may fill up to `PERC_KEEPER_SLIPPAGE_BPS` from the market price that was read.
  */
 export function percTakeoverProblem(r: { before: { deposited: bigint; wallet: bigint }; after: { deposited: bigint; wallet: bigint }; open: boolean }): string | null {
   if (r.open) return "The takeover would leave the runner holding a position.";
