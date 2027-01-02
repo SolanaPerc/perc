@@ -7,6 +7,7 @@
  */
 import { z } from "zod";
 import { percFuelSchema } from "./perc-fuel";
+import { percBase58 } from "./perp-trade";
 
 /** The pump fee wallet, derived from the sealed mainnet seed with `PERC_PUMP_TAG`. Public address only. */
 export const PERC_PUMP_FEE_WALLET = "FRSMefEiyVicsqrnh2JMGDf2soivjknXgr9YQQCivaTh";
@@ -44,12 +45,25 @@ export const percCoinSchema = z.object({
   symbol: z.string().trim().regex(/^[A-Za-z0-9]{1,10}$/, "The ticker is 1 to 10 letters or digits."),
   description: z.string().trim().max(500, "The description can be 500 characters at most."),
   x: link(["x.com", "twitter.com"]),
-  telegram: link(["t.me"]),
+  // The form no longer asks for it, so a launch without it is a complete one.
+  telegram: link(["t.me"]).default(""),
   website: link(null),
   image: z.string().min(100, "Add a picture.").max(Math.ceil(PERC_PUMP_PICTURE_BYTES * 1.37), "The picture is too large."),
   fuel: percFuelSchema.optional(),
 });
 export type PercCoinInput = z.infer<typeof percCoinSchema>;
+
+/**
+ * The longest texts pump.fun takes, in bytes of UTF-8 (practice runs on mainnet, 2 Jan 2027: one byte more is refused with
+ * NameTooLong 6043, SymbolTooLong 6044 and UriTooLong 6045). The form counts a name's characters, and one with an accent, of
+ * another alphabet or an emoji is two bytes or more. Its tickers are plain letters and digits, and a coin's details address
+ * always has the same length, so both stay well inside. The description and the links are only in the details, which neither
+ * program reads. Meteora takes every name the form allows.
+ */
+export const PERC_PUMP_MOST_BYTES = { name: 32, symbol: 13, uri: 200 } as const;
+export const PERC_PUMP_NAME_TOO_LONG = "This name is too long for pump.fun: accented letters, other alphabets and emoji count as two or more of the 32 letters it allows.";
+/** Why pump.fun would refuse this name, or null. Asked before anything is saved, derived or paid. */
+export const percPumpNameProblem = (name: string): string | null => (new TextEncoder().encode(name.trim()).length > PERC_PUMP_MOST_BYTES.name ? PERC_PUMP_NAME_TOO_LONG : null);
 
 /** True when the bytes begin as a PNG file. */
 export function percIsPng(bytes: Uint8Array): boolean {
@@ -80,6 +94,43 @@ export function percCoinProblem(s: { failed: boolean; signers: readonly string[]
 
 export const percSol = (lamports: bigint | string | number) => { const n = Number(BigInt(lamports)) / 1e9; return n >= 100 ? n.toFixed(1) : n >= 1 ? n.toFixed(2) : n.toFixed(4); };
 
+// ---------------------------------------------------------------- the launch itself
+/** One step of a transaction: the program called, the accounts in order and the data. */
+export type PercStep = { program: string; accounts: readonly string[]; data: Uint8Array };
+const SYSTEM = "11111111111111111111111111111111", BUDGET = "ComputeBudget111111111111111111111111111111";
+export const PERC_LAUNCH_NOT_ASKED = "The prepared launch was not the one asked for. Nothing was sent.";
+/** A text as pump.fun and Meteora store it: its length in four bytes, then its bytes. */
+export const percTextBytes = (text: string): number[] => { const b = [...new TextEncoder().encode(text)], n = b.length; return [n & 255, (n >> 8) & 255, (n >> 16) & 255, n >>> 24, ...b]; };
+/** A whole number of eight bytes, smallest byte first. */
+export const percWordBytes = (v: bigint): number[] => Array.from({ length: 8 }, (_, i) => Number((v >> BigInt(8 * i)) & 255n));
+/** Whether two lists hold the same things in the same order. */
+export const percSame = (a: ArrayLike<unknown>, b: ArrayLike<unknown>) => a.length === b.length && Array.from(a).every((x, i) => x === b[i]);
+const PUMP_CREATE = [0xd6, 0x90, 0x4c, 0xec, 0x5f, 0x8b, 0x31, 0xb4], PUMP_CREATE_ACCOUNTS = 16;
+/** What follows the creator in pump.fun's create: mayhem mode, cashback, a creator fee of its own, a share for holders. All off. */
+const PUMP_CREATE_OFF = 11;
+/**
+ * Why a prepared pump.fun launch is not one the wallet should sign, or null. It may set its compute budget, for at most
+ * `PERC_FIRST_BUY_MAX_FEE_LAMPORTS`; it creates this coin once on pump.fun, against SOL, with the name, ticker and details
+ * address asked for and every extra of pump.fun off; and it sends `PERC_PUMP_GAS_LAMPORTS` from this wallet to the wallet
+ * that gets the coin's creator fees. Without a fee plan that is PERC's fee wallet. With one it is the coin's own wallet,
+ * which only the site can derive: here it is only known that it is neither the launcher's, the coin's nor PERC's fee wallet.
+ * The remaining accounts of the create are left to pump.fun's own program.
+ */
+export function percPumpLaunchProblem(steps: readonly PercStep[], want: { wallet: string; mint: string; name: string; symbol: string; /** Whether a fee plan other than the plain burn was chosen. */ plan: boolean }): string | null {
+  const bad = PERC_LAUNCH_NOT_ASKED, of = (program: string) => steps.filter((s) => s.program === program);
+  const budget = of(BUDGET), creates = of(PERC_PUMP_PROGRAM), sends = of(SYSTEM);
+  if (creates.length !== 1 || sends.length !== 1 || budget.length + 2 !== steps.length) return bad;
+  const fee = percPriorityFee(budget.map((s) => s.data));
+  if (fee === null || fee > PERC_FIRST_BUY_MAX_FEE_LAMPORTS) return bad;
+  const create = creates[0]!, head = [...PUMP_CREATE, ...percTextBytes(want.name), ...percTextBytes(want.symbol.toUpperCase()), ...percTextBytes(percCoinDetailsUrl(want.mint))], at = head.length;
+  // The coin is its first account, who pays its sixth. Four more accounts would pair the coin with something else than SOL.
+  if (create.accounts.length !== PUMP_CREATE_ACCOUNTS || create.accounts[0] !== want.mint || create.accounts[5] !== want.wallet) return bad;
+  if (create.data.length !== at + 32 + PUMP_CREATE_OFF || !percSame(create.data.subarray(0, at), head) || create.data.subarray(at + 32).some((b) => b !== 0)) return bad;
+  const creator = percBase58(create.data.subarray(at, at + 32));
+  if (want.plan ? [want.wallet, want.mint, PERC_PUMP_FEE_WALLET, SYSTEM].includes(creator) : creator !== PERC_PUMP_FEE_WALLET) return bad;
+  return percSame(sends[0]!.accounts, [want.wallet, creator]) && percSame(sends[0]!.data, [2, 0, 0, 0, ...percWordBytes(PERC_PUMP_GAS_LAMPORTS)]) ? null : bad;
+}
+
 // ---------------------------------------------------------------- the launcher's first buy
 /** Every coin launch includes the launcher's own first buy of about this much SOL, right after the coin is created. */
 export const PERC_FIRST_BUY_LAMPORTS = 10_000_000n;
@@ -92,15 +143,39 @@ export function percPumpBuyRead(data: Uint8Array): { tokens: bigint; maxLamports
   const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
   return { tokens: v.getBigUint64(8, true), maxLamports: v.getBigUint64(16, true) };
 }
+/** The most the first buy, and the launch before it, may each pay for its place in a block, in lamports: eight and six times what the builder asks for. */
+export const PERC_FIRST_BUY_MAX_FEE_LAMPORTS = 100_000n;
+/** The most compute units one transaction can use. They are counted in full when the transaction names no limit of its own. */
+const MOST_UNITS = 1_400_000n;
+/** The most a transaction's compute-budget steps make it pay, in lamports, or null when one of them is not a plain unit limit or unit price, or comes twice. */
+export function percPriorityFee(steps: readonly Uint8Array[]): bigint | null {
+  let units: bigint | null = null, price: bigint | null = null;
+  for (const data of steps) {
+    const v = new DataView(data.buffer, data.byteOffset, data.byteLength);
+    if (data[0] === 2 && data.length === 5 && units === null) units = BigInt(v.getUint32(1, true));
+    else if (data[0] === 3 && data.length === 9 && price === null) price = v.getBigUint64(1, true);
+    else return null;
+  }
+  const most = units === null || units > MOST_UNITS ? MOST_UNITS : units;
+  return (most * (price ?? 0n) + 999_999n) / 1_000_000n;
+}
 /**
- * Why a prepared first-buy transaction is not one the wallet should sign, or null: it may only set its compute budget,
- * open the buyer's own token account and make one pump.fun buy that costs at most `PERC_FIRST_BUY_MAX_LAMPORTS`.
+ * Why a prepared first-buy transaction is not one the wallet should sign, or null. It may set its compute budget, for at
+ * most `PERC_FIRST_BUY_MAX_FEE_LAMPORTS`; it opens the account for the new coin that belongs to this wallet; and it makes
+ * one pump.fun buy of that coin, paid by this wallet and delivered into that account, that costs at most
+ * `PERC_FIRST_BUY_MAX_LAMPORTS`. The remaining accounts of the buy are derived or checked by pump.fun's own program.
  */
-export function percFirstBuyProblem(steps: readonly { program: string; data: Uint8Array }[]): string | null {
-  const allowed = ["ComputeBudget111111111111111111111111111111", "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL", PERC_PUMP_PROGRAM], bad = "The prepared first buy was not the one asked for. Nothing was sent.";
-  if (steps.some((s) => !allowed.includes(s.program))) return bad;
-  const buys = steps.filter((s) => s.program === PERC_PUMP_PROGRAM);
-  const buy = buys.length === 1 ? percPumpBuyRead(buys[0]!.data) : null;
+export function percFirstBuyProblem(steps: readonly PercStep[], want: { wallet: string; mint: string }): string | null {
+  const bad = "The prepared first buy was not the one asked for. Nothing was sent.", of = (program: string) => steps.filter((s) => s.program === program);
+  const budget = of(BUDGET), opens = of("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"), buys = of(PERC_PUMP_PROGRAM);
+  if (opens.length !== 1 || buys.length !== 1 || budget.length + 2 !== steps.length) return bad;
+  const fee = percPriorityFee(budget.map((s) => s.data));
+  if (fee === null || fee > PERC_FIRST_BUY_MAX_FEE_LAMPORTS) return bad;
+  // Opening: payer, the account, its owner, the coin. Nothing (create) or one byte (create, or create when missing).
+  const open = opens[0]!, [payer, account, owner, coin] = open.accounts;
+  if (open.data.length > 1 || (open.data[0] ?? 0) > 1 || payer !== want.wallet || owner !== want.wallet || coin !== want.mint || !account) return bad;
+  // The buy: the coin is its third account, where the coins go its sixth, who pays its seventh.
+  const to = buys[0]!.accounts, buy = percPumpBuyRead(buys[0]!.data);
+  if (to[2] !== want.mint || to[5] !== account || to[6] !== want.wallet) return bad;
   return buy && buy.tokens > 0n && buy.maxLamports > 0n && buy.maxLamports <= PERC_FIRST_BUY_MAX_LAMPORTS ? null : bad;
 }
-

@@ -6,6 +6,7 @@
  * and all liquidity is locked for good when the curve graduates to its Meteora pool. Coins launched before
  * 28 Dec 2026 pay their fees to the launcher.
  */
+import { PERC_LAUNCH_NOT_ASKED, percCoinDetailsUrl, percSame, percTextBytes, percWordBytes, type PercStep } from "./perc-pump";
 import { PERC_BURN_COIN } from "./perp-fees";
 
 /** The one curve offered: values are counted in PERC. One billion coins, all of them on the curve. */
@@ -64,4 +65,43 @@ export function percMeteoraLaunchProblem(expected: readonly PercLaunchStep[], se
   const mine = (steps: readonly PercLaunchStep[]) => steps.filter((s) => s.program === PERC_METEORA_PROGRAM), a = mine(expected), b = mine(sent);
   const same = (x: PercLaunchStep, y: PercLaunchStep | undefined) => !!y && x.data === y.data && x.accounts.length === y.accounts.length && x.accounts.every((k, i) => k === y.accounts[i]);
   return a.length > 0 && a.length === b.length && a.every((e, i) => same(e, b[i])) ? null : "That transaction is not the launch prepared here, so the coin is not listed.";
+}
+
+// ---------------------------------------------------------------- what the wallet is asked to sign
+/** Meteora's own fixed accounts in a launch: the owner of every curve, and its events. */
+export const PERC_METEORA_OWNER = "FhVo3mqL8PW5pH5U2CN4XE33DokiyZnUwuGpH2hmHLuM", PERC_METEORA_EVENTS = "8Ks12pbrD6PXxfty1hVQiE9sc289zgU1zHkvXhrSdriF";
+/** The settings of `PERC_METEORA` as Meteora's package writes them: always the same bytes. */
+export const PERC_METEORA_SETTINGS = "09ca18cb8fd4fc518033023b000000000500010000000000000000b9ae0b000000000000000101010600640000e2110efcfe1b0000205b1aa89999991900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006010080c6a47e8d03000080c6a47e8d030000010000000064000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000010000003e1fc9fdd0fb2563000000000000000035b9fdc638d74f237dc5f0237261000000";
+/** How Meteora's create-the-coin and buy calls begin. */
+export const PERC_METEORA_COIN = "a976334e916edc9b", PERC_METEORA_BUY = "f8c69e91e17587c8";
+const SYSTEM = "11111111111111111111111111111111", TOKEN = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", OPENER = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL", CALLS = "Sysvar1nstructions1111111111111111111111111";
+const fromHex = (text: string) => (text.match(/../g) ?? []).map((b) => parseInt(b, 16));
+const is = (s: PercStep | undefined, program: string, accounts: readonly (string | undefined)[], data: readonly number[]) => !!s && s.program === program && percSame(s.accounts, accounts) && percSame(s.data, data);
+/**
+ * Why the prepared settings of a Meteora launch are not what the wallet should sign, or null. They are two steps and nothing
+ * else: exactly the offered curve paired with PERC, paid by this wallet, and `PERC_METEORA_GAS_LAMPORTS` from this wallet to
+ * the wallet that gets the curve's fees. That is the coin's own wallet, which only the site can derive: here it is only known
+ * that it is neither the launcher's, the coin's nor the settings' address.
+ */
+export function percMeteoraSettingsProblem(steps: readonly PercStep[], want: { wallet: string; mint: string; config: string }): string | null {
+  const fees = steps[0]?.accounts[1];
+  if (steps.length !== 2 || !fees || [want.wallet, want.mint, want.config, SYSTEM].includes(fees)) return PERC_LAUNCH_NOT_ASKED;
+  return is(steps[0], PERC_METEORA_PROGRAM, [want.config, fees, want.wallet, PERC_METEORA.quote, want.wallet, SYSTEM, PERC_METEORA_EVENTS, PERC_METEORA_PROGRAM], fromHex(PERC_METEORA_SETTINGS))
+    && is(steps[1], SYSTEM, [want.wallet, fees], [2, 0, 0, 0, ...percWordBytes(PERC_METEORA_GAS_LAMPORTS)]) ? null : PERC_LAUNCH_NOT_ASKED;
+}
+/**
+ * Why the prepared Meteora coin is not one the wallet should sign, or null. It creates this coin once on those settings, with
+ * the name, ticker and details address asked for; opens this wallet's own accounts for the coin and, when it has none yet,
+ * for PERC (`holder`); and buys the coin once for exactly `firstBuy` PERC from that account into the coin's. Nothing else.
+ * The curve and its two vaults (the same three in both calls) are derived by Meteora's own program.
+ */
+export function percMeteoraCoinProblem(steps: readonly PercStep[], want: { wallet: string; mint: string; config: string; name: string; symbol: string; holder: string; firstBuy: bigint }): string | null {
+  const bad = PERC_LAUNCH_NOT_ASKED, perc = PERC_METEORA.quote, [pool, coins, percs] = steps[0]?.accounts.slice(5, 8) ?? [], opens = steps.slice(1, -1), coinOpen = opens.at(-1), to = coinOpen?.accounts[1];
+  const opening = (s: PercStep | undefined, account: string | undefined, mint: string, token: string) => is(s, OPENER, [want.wallet, account, want.wallet, mint, SYSTEM, token], [1]);
+  if (!pool || !coins || !percs || !to || to === want.holder || (opens.length !== 1 && !(opens.length === 2 && opening(opens[0], want.holder, perc, TOKEN)))) return bad;
+  if (!is(steps[0], PERC_METEORA_PROGRAM, [want.config, PERC_METEORA_OWNER, want.wallet, want.mint, perc, pool, coins, percs, want.wallet, TOKEN, TOKEN_2022, SYSTEM, PERC_METEORA_EVENTS, PERC_METEORA_PROGRAM],
+    [...fromHex(PERC_METEORA_COIN), ...percTextBytes(want.name), ...percTextBytes(want.symbol.toUpperCase()), ...percTextBytes(percCoinDetailsUrl(want.mint))])) return bad;
+  return opening(coinOpen, to, want.mint, TOKEN_2022)
+    && is(steps.at(-1), PERC_METEORA_PROGRAM, [PERC_METEORA_OWNER, want.config, pool, want.holder, to, coins, percs, want.mint, perc, want.wallet, TOKEN_2022, TOKEN, PERC_METEORA_PROGRAM, PERC_METEORA_EVENTS, PERC_METEORA_PROGRAM, CALLS],
+      [...fromHex(PERC_METEORA_BUY), ...percWordBytes(want.firstBuy), ...percWordBytes(1n)]) ? null : bad;
 }
