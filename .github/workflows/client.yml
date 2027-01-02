@@ -56,20 +56,24 @@ jobs:
       code: ${{ steps.read.outputs.code }}
     steps:
       - uses: actions/checkout@v4
-      - name: Read every program in docs/perc-deployment.json from Solana mainnet
+      - name: Read every program in docs/perc-deployment.json and docs/sol-market.json from Solana mainnet
         id: read
         shell: bash
         run: |
           set +e
           sh scripts/verify-programs.sh | tee verify.txt
           code=${PIPESTATUS[0]}
+          PERC_MANIFEST=docs/sol-market.json sh scripts/verify-programs.sh | tee -a verify.txt
+          sol=${PIPESTATUS[0]}
+          # A confirmed mismatch in either list counts before a list that could not be read.
+          if [ "$sol" = 1 ] || [ "$code" = 0 ]; then code=$sol; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
           { echo '```'; cat verify.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit 0
       - name: Confirmed fingerprint mismatch
         if: steps.read.outputs.code == '1'
         run: |
-          echo "::error title=Fingerprint mismatch::A program on Solana mainnet differs from docs/perc-deployment.json, or one listed as closed still has code. This is not a connection problem."
+          echo "::error title=Fingerprint mismatch::A program on Solana mainnet differs from docs/perc-deployment.json or docs/sol-market.json, or one listed as closed still has code. This is not a connection problem."
           exit 1
       - name: Unexpected result
         if: steps.read.outputs.code != '0' && steps.read.outputs.code != '1' && steps.read.outputs.code != '2'

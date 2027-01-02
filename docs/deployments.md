@@ -3,6 +3,8 @@
 Everything PERC has on Solana mainnet, by class. Generated from `scripts/verify-programs.sh` and the receipt files
 in this repository when the public copy is built, so the table and the script cannot disagree.
 
+The four programs of SOL's market have a page of their own: [SOL's market](sol-market.md).
+
 Check all of it yourself: `sh scripts/verify-programs.sh`. Genesis hash of the network:
 `5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d`.
 

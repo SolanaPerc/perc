@@ -4,7 +4,9 @@ PERC is early, experimental software. **Nobody independent has audited it.** Do 
 
 ## What is live
 
-Seven programs on Solana mainnet. Five are Anatoly Yakovenko's Percolator engine code, used unchanged. Two are PERC's own: price accounts and metric feeds.
+[SOL's market](sol-market.md), a beta that is open to everybody since 2 January 2027. Nobody can change its four programs. Bitcoin is coming.
+
+Seven earlier programs on Solana mainnet. Five are Anatoly Yakovenko's Percolator engine code, used unchanged. Two are PERC's own: price accounts and metric feeds.
 
 Two more of PERC's own, governance and Farms, are [closed](deployments.md#closed-programs). Nobody had anything in them. Their source and proofs stay in this repository.
 
@@ -16,7 +18,7 @@ On the site, [swaps](perc-swap-check.md) and the [transaction reader](perc-reade
 
 | | Programs |
 | --- | --- |
-| **Nobody can change these** | Core, Price link, Pool, Trading vault, Price accounts |
+| **Nobody can change these** | The four programs of [SOL's market](sol-market.md); Core, Price link, Pool, Trading vault, Price accounts |
 | **One PERC key can replace these** | Trading vault (patched), Metric feeds |
 
 One key is a single point of failure. The plan is to move it to a hardware wallet, then require more than one approval, and to give up the right to change a program once it is finished and reviewed.
@@ -34,7 +36,7 @@ A proof shows that a stated rule holds for every case the rule covers. It does n
 | Shared vault | The share accounting, in a written model | Anything about the deployed vault, which runs the engine author's program |
 | Transaction reader (Lean) | See its own [repository](https://github.com/SolanaPerc/tx-reader-lean#what-is-proved): what is read is exactly what gets signed, and no instruction is left out | The compilation to WebAssembly and the page around it. Tests only |
 | Website, hosted services | Nothing | Everything. Tests only |
-| Pool-price oracle (prototype) | See its own [repository](https://github.com/SolanaPerc/perc-pool-oracle) | Not deployed and not audited |
+| Price program of SOL's market (Lean) | See its own [repository](https://github.com/SolanaPerc/perc-pool-oracle/tree/684183175bd505c13d73b6cddc5eaa1d88e4512d/many-coin): the theorems, and a kernel proof that ties the compiled file to its source | What the repository lists as assumptions. No outside audit |
 
 Every statement, with its assumptions: [proof coverage](perc-proof-coverage.md).
 

@@ -1,0 +1,39 @@
+{
+  "schema": "perc-sol-market/v1",
+  "description": "SOL's market on Solana mainnet: its four programs, its accounts and its numbers. scripts/verify-programs.sh reads this file when PERC_MANIFEST names it.",
+  "network": { "name": "Solana mainnet", "genesisHash": "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d" },
+  "programs": [
+    {
+      "key": "engine", "name": "Engine", "file": "percolator.so",
+      "address": "G2SfqTdnJdBi5GGP1izhtvcbdX1fJ9Qjyx4xtRpqC1CJ", "codeAccount": "6FDnH9xXJcTd3QQLX8beBGySi8uze3FaZfoixd1nR2gy",
+      "sha256": "162f869f5a92e4390f02430f44f82d62a53ebd0dd1cb68b3efef909b45636591", "bytes": 260296, "upgradeAuthority": null,
+      "source": { "repository": "https://github.com/aeyakovenko/percolator-lean", "commit": "180dce3ece8ade85313d5607bf4f3f2172688afe" }
+    },
+    {
+      "key": "price-link", "name": "Price link", "file": "oracle_adapter.so",
+      "address": "9WL8yxfLsh3cNyXn2vA13E9dg63r2p6W2WnhwwT8AYVc", "codeAccount": "FbpqHwzPytWwdtD8FC6CEJoVeUvEZoBG7p5N481BoHma",
+      "sha256": "3d9febbb2cc9b8ba5ae161df5826618acc0d233a4b49fe23670e24e5ff2af8b8", "bytes": 64976, "upgradeAuthority": null,
+      "source": { "repository": "https://github.com/aeyakovenko/percolator-lean", "commit": "180dce3ece8ade85313d5607bf4f3f2172688afe" }
+    },
+    {
+      "key": "pool", "name": "Pool", "file": "propamm.so",
+      "address": "8zEU38qiGHANWNuZ97K8Aqpj49hsiSEU1nB2JNtwzbsw", "codeAccount": "4vsmuWtdArWJqqFSSpNYf4JMVF2WraCBHBsuBgmHQdMr",
+      "sha256": "14b7c4ad7c496d0c9cfcadc3e1867f7834c814d29ee15f79153c246630a3ffe3", "bytes": 19584, "upgradeAuthority": null,
+      "source": { "repository": "https://github.com/aeyakovenko/percolator-lean", "commit": "180dce3ece8ade85313d5607bf4f3f2172688afe" }
+    },
+    {
+      "key": "price", "name": "Price program", "file": "any_oracle.so",
+      "address": "B3XEskzFTtck5w8VcWQpp32VnVRQWr671PK6pDnREFdq", "codeAccount": "37mVRY2kkPF2nctQdAiN6r6hepcV9P4ZLbrdWLFKJT8b",
+      "sha256": "8b0e1a504b70a417e2b65fb4fd0ec1a8cda60ca0f4b363d8323309cd77a64015", "bytes": 29288, "upgradeAuthority": null,
+      "source": { "repository": "https://github.com/SolanaPerc/perc-pool-oracle", "folder": "many-coin", "commit": "684183175bd505c13d73b6cddc5eaa1d88e4512d" }
+    }
+  ],
+  "accounts": {
+    "market": "8hgxsPoGcbpuiVU9pi9tJL9PQ3hBjLuBUDMGYu1yKNxj",
+    "exchange": "AEwMkxbrXQTDDZtFiS4Ei8sjb8xJPUVKn8EcMPQeZpvh",
+    "priceLink": "HUgRPLPBEwKRBdDDLjkWe59Hu3jfTiHBZMJmLheDR1Vh",
+    "priceFeed": "5sTLRdy7q7kzc3JxsGM92vb6xjcP7QR7dtLDJZ2D8x2r",
+    "poolAccount": "21Y7iULbUzmco19eS4ndciidQF4u2EaX422dNyEug91G",
+    "poolRules": "D7sm43jKFbHNNYbFBUQQP2uaWoMfyDvQpoK9SimEai6V"
+  }
+}

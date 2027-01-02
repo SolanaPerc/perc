@@ -16,7 +16,22 @@ Rust programs PERC wrote; and the scripts that compare every deployed program wi
 **No independent security review has been done on any of it.** See [Security](SECURITY.md) and the
 [threat model](docs/threat-model.md).
 
-[Site](https://solanapercolator.com) · [Deployments](docs/deployments.md) · [Threat model](docs/threat-model.md) · [Reproducible builds](docs/reproducible-builds.md) · [HTTP API](docs/perc-api.md)
+## SOL is live
+
+SOL's new market is [open to everybody](https://solanapercolator.com/sol-beta) since 2 January 2027: long or short on SOL
+with up to 3x, in USDC, from your own wallet. Nobody can change the four programs under it, PERC included, and one
+command shows that for yourself:
+
+```sh
+PERC_MANIFEST=docs/sol-market.json sh scripts/verify-programs.sh
+```
+
+It is a beta with small limits and no outside audit. What it costs, what can go wrong, every address, and how to build the
+four programs from their public source: **[SOL's market](docs/sol-market.md)**.
+
+Bitcoin is coming.
+
+[Site](https://solanapercolator.com) · [SOL's market](docs/sol-market.md) · [Deployments](docs/deployments.md) · [Threat model](docs/threat-model.md) · [Reproducible builds](docs/reproducible-builds.md) · [HTTP API](docs/perc-api.md)
 
 ## Architecture
 
@@ -63,8 +78,10 @@ Four classes, kept apart everywhere in this repository:
 
 | Class | What is in it |
 | --- | --- |
-| **Deployed and in use** | The three engine programs with open markets in USDC and PERC; PERC's coin price accounts; the fee burn. Real-money receipts: [verification](docs/verification.md). |
-| **Deployed, experimental** | The patched shared vault (one vault, 10 USDC cap) and metric feeds (three markets with 1 USDC pools). Both can still be replaced by one PERC key and neither is reviewed. |
+| **Live, beta** | [SOL's market](docs/sol-market.md) on the new engine: four programs that nobody can change. |
+| **Deployed, closing** | The markets on PERC's earlier engine. The site opens nothing new in them; closing and withdrawing work as before. Positions should be closed before 8 January 2027. Real-money receipts: [verification](docs/verification.md). |
+| **Deployed and in use** | PERC's coin price accounts; the fee burn. |
+| **Deployed, experimental** | The patched shared vault (one vault, 10 USDC cap, no new deposits on the site) and metric feeds (three markets with 1 USDC pools). Both can still be replaced by one PERC key and neither is reviewed. |
 | **Research** | Lean theorems about models (`PercGov`, `PercVault`), Fair Launch allocation (no program), the earlier unpatched vault program (deployed, unused). |
 | **Closed** | Governance and Farms. Nothing was left in them. Their source, proofs and builds stay here: [closed programs](docs/deployments.md#closed-programs). |
 
@@ -72,26 +89,39 @@ The full record, with what was run where, is [docs/perc-state.md](docs/perc-stat
 
 ## Mainnet programs
 
+SOL's market, all written in Lean 4:
+
 | Program | Address | Origin | Upgrade authority | Status |
 | --- | --- | --- | --- | --- |
-| Core | `CD8iXoY6WgHvmmeULEcu1KdecKsEGucxD7YfkGEEnG4H` | Upstream engine, unchanged | none | In use |
-| Price link | `5iwrujMGjp2v1JvYuAnEmEn29BZaaN16E2qN63zSHLFV` | Upstream engine, unchanged | none | In use |
-| Pool | `7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg` | Upstream engine, unchanged | none | In use |
+| Engine | `G2SfqTdnJdBi5GGP1izhtvcbdX1fJ9Qjyx4xtRpqC1CJ` | Upstream engine, unchanged | none | In use |
+| Price link | `9WL8yxfLsh3cNyXn2vA13E9dg63r2p6W2WnhwwT8AYVc` | Upstream engine, unchanged | none | In use |
+| Pool | `8zEU38qiGHANWNuZ97K8Aqpj49hsiSEU1nB2JNtwzbsw` | Upstream engine, unchanged | none | In use |
+| Price program | `B3XEskzFTtck5w8VcWQpp32VnVRQWr671PK6pDnREFdq` | PERC's own code | none | In use |
+
+Before it:
+
+| Program | Address | Origin | Upgrade authority | Status |
+| --- | --- | --- | --- | --- |
+| Core | `CD8iXoY6WgHvmmeULEcu1KdecKsEGucxD7YfkGEEnG4H` | Upstream engine, unchanged | none | Markets closing |
+| Price link | `5iwrujMGjp2v1JvYuAnEmEn29BZaaN16E2qN63zSHLFV` | Upstream engine, unchanged | none | Markets closing |
+| Pool | `7DeXwEVJwoVtzq2A3ZYBH986NnUhjFX8QaDwoGcAfkrg` | Upstream engine, unchanged | none | Markets closing |
 | Trading vault | `37e2nhoxrzRPFysHd7F3kTva1k1BHu9u1GUQeUHDSmTp` | Upstream engine, unchanged | none | Unused; superseded by the patched vault |
 | Price accounts | `83RJbxVc5AViAdedES6B3njfScLHN9WJzHZeBQLYiYMh` | PERC's own code | none | In use; prices posted by a site-held key |
 | Trading vault (patched) | `56znbX2QbED7GoPYDRjw7Y8RGPnBGoVTEzYtCKjZ51h7` | Upstream engine, unchanged | `7N3v…qiZB` (PERC, single key) | Experimental; one vault, 10 USDC cap |
 | Metric feeds | `2eeNrUqBaZGMcLQDLDsW9iiNChxEB729XTV9nswtuj7z` | PERC's own code | `7N3v…qiZB` (PERC, single key) | Experimental; three markets |
 
 Addresses, code accounts, the closed programs, receipts for the vault and the metric markets:
-[docs/deployments.md](docs/deployments.md). Machine-readable: [docs/perc-deployment.json](docs/perc-deployment.json).
+[docs/deployments.md](docs/deployments.md). Machine-readable: [docs/perc-deployment.json](docs/perc-deployment.json) and, for
+SOL's market, [docs/sol-market.json](docs/sol-market.json).
 
 ## Verify
 
-Read every program back from Solana and compare its bytes, length and upgrade authority with the table above.
+Read every program back from Solana and compare its bytes, length and upgrade authority with the tables above.
 Needs `curl`, `jq`, `base64`, `od` and `sha256sum`; no keys and no Solana tools.
 
 ```sh
-sh scripts/verify-programs.sh            # or: sh scripts/verify-programs.sh <your RPC URL>
+PERC_MANIFEST=docs/sol-market.json sh scripts/verify-programs.sh    # the four programs of SOL's market
+sh scripts/verify-programs.sh                                       # all others; add <your RPC URL> to use your own
 ```
 
 A match identifies bytes. It does not show that the source produces those bytes (see
@@ -103,7 +133,7 @@ Requires [Bun](https://bun.sh) 1.4.5, the version CI uses.
 
 ```sh
 bun install --frozen-lockfile
-bun run test         # 73 test files: builders against the vendored engine client, parsers against recorded chain data
+bun run test         # 80 test files: builders against the vendored engine client, parsers against recorded chain data
 bun run typecheck    # strict TypeScript over src/ and the self-contained scripts (CONTRIBUTING.md lists the four left out, with reasons)
 bun run lint         # oxlint, warnings fail
 bun run coverage     # the same tests with a v8 coverage table for src/lib
@@ -133,7 +163,7 @@ PERC_POOLS_SO=/tmp/perc-gov/out/perc_governance_pools.so cargo test --locked
 | Repository | What it shows |
 | --- | --- |
 | [perc-pool](https://github.com/SolanaPerc/perc-pool) | PERC's coming shared pool, a program in Lean 4 that puts one treasury behind many markets. Fifteen promises about its money, limits and waiting times, proved for every history of transactions in lean-svm's model of Solana. In development, not deployed |
-| [perc-pool-oracle](https://github.com/SolanaPerc/perc-pool-oracle) | A price program in Lean 4 that reads a trading pool and needs no key, with its proofs and the conditions they rest on. Prototype, not deployed |
+| [perc-pool-oracle](https://github.com/SolanaPerc/perc-pool-oracle) | Price programs in Lean 4 that read a trading pool and need no key, with their proofs and the conditions they rest on. The one in [`many-coin`](https://github.com/SolanaPerc/perc-pool-oracle/tree/684183175bd505c13d73b6cddc5eaa1d88e4512d/many-coin) is the price program of [SOL's market](docs/sol-market.md) |
 | [tx-reader-lean](https://github.com/SolanaPerc/tx-reader-lean) | Reads a whole Solana transaction before it is signed. Written in Lean 4, with proofs that what is read is exactly what gets signed and that no instruction is left out. The site's [/reader](https://solanapercolator.com/reader) runs it in the browser |
 | [issue-478-check](https://github.com/SolanaPerc/issue-478-check) | The attack of [issue 478](https://github.com/aeyakovenko/percolator-lean/issues/478) of the engine, inside one transaction, run on the compiled engine before and after its author's fix. Tests, not a proof |
 
@@ -163,6 +193,7 @@ programs/perc-vault/              shared-vault share accounting and Fair Launch 
 programs/perc-feed/               PERC's coin price-account program (Rust)
 programs/perc-metric/             PERC's metric-feed program (Rust) with its LiteSVM runner
 programs/perc-farm-solana/        PERC's Farms program (Rust), closed on mainnet
+programs/sol-market/               the four programs of SOL's market: where their source is, how to build them, fingerprints
 programs/limit-book-tests/        the engine's own limit order book beside a pool, built from public source and run in LiteSVM (tests)
 scripts/verify-programs.sh        read-only comparison of deployed programs with recorded fingerprints
 scripts/verify-all.sh             every proof, audit, differential test and fingerprint check in one command
@@ -180,6 +211,7 @@ so its guards can be read: `src/lib/perc-pump-burn.server.ts`.
 | Topic | Document |
 | --- | --- |
 | Where PERC stands, in plain words | [status](docs/status.md) |
+| SOL's market: limits, costs, addresses, and how to check it on Solana | [SOL's market](docs/sol-market.md) |
 | What is deployed, with addresses and receipts | [deployments](docs/deployments.md) |
 | Who can do what, and what is assumed | [threat model](docs/threat-model.md) · [trust assumptions](docs/trust.md) |
 | Rebuilding deployed programs yourself | [reproducible builds](docs/reproducible-builds.md) · [build provenance](docs/perc-build-provenance.md) |

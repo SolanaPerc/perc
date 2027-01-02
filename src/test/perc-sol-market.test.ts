@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Keypair, PublicKey, type Connection, type VersionedTransaction } from "@solana/web3.js";
 import { PERC_BETA_USDC, percBetaPlace, type PercBetaTerms } from "@/lib/perc-beta";
@@ -58,7 +59,7 @@ function reading(at: Map<string, PercBetaRaw>): PercBetaReading {
 }
 
 describe("SOL's market: the numbers", () => {
-  it("has its limits and costs", () => {
+  it("has the limits and costs that docs/sol-market.md names", () => {
     expect(spec.limits).toMatchObject({ leverageTenths: 30n, orderLeastUsdc: 5n * M, orderUsdc: 20n * M, walletUsdc: 10n * M, totalUsdc: 60n * M, newUsdc: 5n * M, newTotalUsdc: 120n * M });
     expect(terms.market.tradeFeeBps).toBe(5n); expect(terms.pool.halfSpreadBps).toBe(100n); expect(terms.market.liqFeeBps).toBe(50n);
     const facts = percBetaFacts(spec).join(" ");
@@ -70,6 +71,16 @@ describe("SOL's market: the numbers", () => {
     expect(percBetaPlace(spec.limits, 5n * M, 60n * M)).toMatchObject({ most: 0n });
     expect(percBetaPlace(spec.limits, 0n, 120n * M)).toEqual({ most: 0n, by: "all" });
     expect(percBetaPlace(spec.limits, null, 0n)).toBeNull();
+  });
+});
+
+describe("SOL's market: the programs", () => {
+  it("names the same four files in docs/sol-market.json, in the build's SHA256SUMS and in the engine table", () => {
+    const { programs } = JSON.parse(readFileSync("docs/sol-market.json", "utf8")) as { programs: { key: string; file: string; sha256: string; bytes: number; address: string; upgradeAuthority: null; source: { commit: string } }[] };
+    const sums = readFileSync("programs/sol-market/SHA256SUMS", "utf8").trim().split("\n").map((l) => l.split(/\s+/)), build = readFileSync("programs/sol-market/build.sh", "utf8"), doc = readFileSync("docs/sol-market.md", "utf8");
+    expect(programs.map((p) => [p.sha256, p.file]).sort()).toEqual(sums.sort());
+    for (const [name, code] of [["engine", E.code.core], ["price-link", E.code.adapterProgram], ["pool", E.code.matcherProgram]] as const) { const p = programs.find((x) => x.key === name)!; expect({ bytes: p.bytes, sha256: p.sha256 }).toEqual(code); expect(p.source.commit).toBe(E.revision); }
+    for (const p of programs) { expect(p.upgradeAuthority).toBeNull(); expect(build).toContain(p.source.commit); expect(doc).toContain(p.address); expect(doc).toContain(p.sha256); }
   });
 });
 

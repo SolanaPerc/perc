@@ -156,7 +156,7 @@ export const poolOracle = {
   look: (a: { program: PublicKey; feed: PublicKey; pool: PublicKey }) => ix(a.program, [w(a.feed), r(a.pool)], bytes(0)),
 };
 
-/** PERC's many-coin price program (`any-prices`): the same record and the same rhythm, for any coin. */
+/** PERC's many-coin price program: the same record and the same rhythm, for any coin. */
 export const coinOracle = {
   /** Op 3: one look at an Orca pool against USDC. The program also reads the coin's mint, for its decimals. */
   look: (a: { program: PublicKey; feed: PublicKey; pool: PublicKey; mint: PublicKey }) => ix(a.program, [w(a.feed), r(a.pool), r(a.mint)], bytes(3)),
