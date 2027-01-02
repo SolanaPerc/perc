@@ -4,6 +4,10 @@ Notable changes to the public client. Dates are UTC.
 
 ## 2 January 2027
 
+- **Limit orders beside a pool.** [`programs/limit-book-tests`](programs/limit-book-tests/README.md) builds the engine's own order book program from its public source and runs it beside a pool: limit orders filled in part and in full, cancelling, a stop and a take-profit that end each other, two books and the pool in one transaction, and a second, larger market. Six tests with made-up round terms, in LiteSVM, a Solana machine in memory; anybody can build and run them without a key. They are the groundwork for an order book on PERC. They are tests, not a proof, and the site has no order book yet.
+- **Charts move as one steady picture while they are dragged.** The price scale stands still as long as what is in view fits it well, and otherwise goes to the exact fit in one step. It no longer glides, so the glide and its tests are gone from `perc-chart-motion.ts`. See [the charts](docs/perc-charts.md#how-it-moves).
+- The README links [perc-pool](https://github.com/SolanaPerc/perc-pool), PERC's coming shared pool with fifteen proved promises, and [perc-pool-oracle](https://github.com/SolanaPerc/perc-pool-oracle).
+
 First fixes from the [bug bounty](SECURITY.md). Thank you to everybody who sent a report.
 
 - **Swap page.** A coin that its maker can pause gets a clear warning before the swap, and one that is paused now says so. New warnings also for coins that arrive frozen, for a share of every transfer that the maker may still raise, and for a maker who may still name a program that decides about sales.

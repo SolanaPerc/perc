@@ -132,6 +132,8 @@ PERC_POOLS_SO=/tmp/perc-gov/out/perc_governance_pools.so cargo test --locked
 
 | Repository | What it shows |
 | --- | --- |
+| [perc-pool](https://github.com/SolanaPerc/perc-pool) | PERC's coming shared pool, a program in Lean 4 that puts one treasury behind many markets. Fifteen promises about its money, limits and waiting times, proved for every history of transactions in lean-svm's model of Solana. In development, not deployed |
+| [perc-pool-oracle](https://github.com/SolanaPerc/perc-pool-oracle) | A price program in Lean 4 that reads a trading pool and needs no key, with its proofs and the conditions they rest on. Prototype, not deployed |
 | [tx-reader-lean](https://github.com/SolanaPerc/tx-reader-lean) | Reads a whole Solana transaction before it is signed. Written in Lean 4, with proofs that what is read is exactly what gets signed and that no instruction is left out. The site's [/reader](https://solanapercolator.com/reader) runs it in the browser |
 | [issue-478-check](https://github.com/SolanaPerc/issue-478-check) | The attack of [issue 478](https://github.com/aeyakovenko/percolator-lean/issues/478) of the engine, inside one transaction, run on the compiled engine before and after its author's fix. Tests, not a proof |
 
