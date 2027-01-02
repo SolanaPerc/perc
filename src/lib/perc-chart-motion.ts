@@ -1,9 +1,10 @@
-import type { AutoscaleInfo, IChartApi } from "lightweight-charts";
+import type { IChartApi } from "lightweight-charts";
 
 /**
- * How a chart moves. Two things made candles flicker while the chart was dragged: the price scale jumped each time a high or
- * low came into view or left it, and candles whose distance is not a whole number of screen pixels were each rounded another
- * way in every frame. Here the scale glides to its new place, and the distance is always a whole number of pixels.
+ * How a chart moves. Under a hand all candles move together and nothing else: their distance is a whole number of screen
+ * pixels, so each keeps its width and its gap, and the price scale fits what is in view in the very frame in which that
+ * no longer fits it and stands still in every other. A scale that glides to its place would move each top and bottom by a pixel in
+ * frames of their own, and the whole chart would glitter for half a second each time.
  * A screen of 240 pictures a second leaves four milliseconds for each, so what a drag asks for is done once per frame.
  */
 
@@ -13,45 +14,6 @@ export function percFrame(run: () => void) {
   return { ask: () => { frame ||= requestAnimationFrame(() => { frame = 0; run(); }); }, stop: () => { cancelAnimationFrame(frame); frame = 0; } };
 }
 
-type Range = { minValue: number; maxValue: number };
-/** Follows a price range with a short glide. `step` gives the range to draw now and whether it has arrived. */
-export function percGlide(ms = 70) {
-  let shown: Range | null = null, at = 0;
-  return {
-    /** The next range is drawn as it is: another coin, another interval, the first candles. */
-    reset: () => { shown = null; },
-    step: (to: Range, now: number): { range: Range; done: boolean } => {
-      const span = Math.max(to.maxValue - to.minValue, 0), k = shown ? 1 - Math.exp(-Math.max(0, now - at) / ms) : 1;
-      at = now;
-      if (!shown || !(span > 0)) { shown = { ...to }; return { range: shown, done: true }; }
-      const next: Range = { minValue: shown.minValue + (to.minValue - shown.minValue) * k, maxValue: shown.maxValue + (to.maxValue - shown.maxValue) * k };
-      const done = Math.abs(next.minValue - to.minValue) + Math.abs(next.maxValue - to.maxValue) < span * 0.001;
-      shown = done ? { ...to } : next;
-      return { range: shown, done };
-    },
-  };
-}
-
-/** A series' own scale with that glide. `again` asks for the chart to be drawn once more. */
-export function percGlidingScale(again: () => void, own: (range: Range) => Range = (r) => r) {
-  const glide = percGlide(), calm = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let still = calm;
-  return {
-    provider: (base: () => AutoscaleInfo | null): AutoscaleInfo | null => {
-      const got = base(), range = got?.priceRange;
-      if (!got || !range) return got;
-      const to = own({ minValue: range.minValue, maxValue: range.maxValue });
-      if (still) glide.reset();
-      const { range: now, done } = glide.step(to, performance.now());
-      if (!done) again();
-      return { ...got, priceRange: now };
-    },
-    reset: glide.reset,
-    /** While it is on, every range is drawn where it belongs: for a picture of the chart. */
-    still: (on: boolean) => { still = on || calm; },
-  };
-}
-
 /** The time under the pointer, written as the chart library writes it ("28 Dec '26   05:30"). The library asks the browser for the month's name again at every movement, which cost more than drawing the candles. */
 export function percTimeLabel(locale?: string): (time: number) => string {
   const months = new Map<number, string>(), two = (n: number) => String(n).padStart(2, "0");
@@ -59,6 +21,25 @@ export function percTimeLabel(locale?: string): (time: number) => string {
     const at = new Date(time * 1000), month = at.getUTCMonth(), name = months.get(month) ?? new Date(at.getUTCFullYear(), month, 1).toLocaleString(locale, { month: "short" });
     months.set(month, name);
     return `${two(at.getUTCDate())} ${name} '${two(at.getUTCFullYear() % 100)}   ${two(at.getUTCHours())}:${two(at.getUTCMinutes())}`;
+  };
+}
+
+/** What may stand beyond the scale, in parts of its height: the chart leaves more than that free above and below. And how much of its height must be in use. */
+const BEYOND = 0.06, USED = 0.75;
+/**
+ * A scale that stands still as long as what is in view fits it well, and otherwise goes to the exact fit in one step. So one
+ * high candle that the hand pulls in and out of view does not move all the others each time. Candles at another distance
+ * (`each`) are another view and get their exact fit.
+ */
+export function percSteadyScale(each: () => number) {
+  let held: { minValue: number; maxValue: number } | null = null, at = 0;
+  return {
+    fit: (range: { minValue: number; maxValue: number }) => {
+      const now = each(), tall = held ? held.maxValue - held.minValue : 0, room = tall * BEYOND;
+      if (!held || Math.abs(now - at) > 1e-6 || range.minValue < held.minValue - room || range.maxValue > held.maxValue + room || range.maxValue - range.minValue < tall * USED) { held = { minValue: range.minValue, maxValue: range.maxValue }; at = now; }
+      return held;
+    },
+    /** The next drawing fits exactly. */ reset: () => { held = null; },
   };
 }
 

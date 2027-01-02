@@ -35,9 +35,12 @@ Nothing of the past is loaded until somebody looks back. Charts are for looking 
 
 ## How it moves
 
-[`src/lib/perc-chart-motion.ts`](../src/lib/perc-chart-motion.ts) removes two causes of flicker while a chart is dragged. The
-price scale glides to its new place instead of jumping, and candles always stand a whole number of screen pixels apart. Visitors
-whose system asks for less motion get no glide.
+[`src/lib/perc-chart-motion.ts`](../src/lib/perc-chart-motion.ts) makes a dragged chart move as one picture:
+
+- **Candles stand a whole number of screen pixels apart,** so each keeps its width and its gap while the chart moves.
+- **The price scale stands still as long as what is in view fits it well.** When something stands more than a little beyond it, or
+  uses less than three quarters of it, it goes to the exact fit in one step. So one high candle that comes into view and leaves it
+  again does not move all the others.
 
 ## Where the rest is
 

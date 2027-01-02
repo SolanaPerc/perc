@@ -1,24 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { percCrispPosition, percCrispSpacing, percCrispZoom, percFrame, percGlide, percGlidingScale, percPlaceOf, percTimeLabel, percTimeOf } from "@/lib/perc-chart-motion";
+import { percCrispPosition, percCrispSpacing, percCrispZoom, percPlaceOf, percSteadyScale, percTimeLabel, percTimeOf } from "@/lib/perc-chart-motion";
 
-describe("the price scale", () => {
-  it("draws the first range as it is, then glides and arrives exactly", () => {
-    const g = percGlide(70); expect(g.step({ minValue: 10, maxValue: 20 }, 0)).toEqual({ range: { minValue: 10, maxValue: 20 }, done: true });
-    const first = g.step({ minValue: 10, maxValue: 30 }, 16); expect(first.done).toBe(false); expect(first.range.maxValue).toBeGreaterThan(20); expect(first.range.maxValue).toBeLessThan(24);
-    let last = first; for (let t = 32; t < 1000 && !last.done; t += 16) last = g.step({ minValue: 10, maxValue: 30 }, t);
-    expect(last).toEqual({ range: { minValue: 10, maxValue: 30 }, done: true });
-    g.reset(); expect(g.step({ minValue: 900, maxValue: 950 }, 1001).range).toEqual({ minValue: 900, maxValue: 950 });
-  });
-  it("is drawn again once per frame for both scales, until both have arrived", () => {
-    const due: (() => void)[] = []; let now = 0, drawn = 0; vi.stubGlobal("requestAnimationFrame", (f: () => void) => due.push(f)); vi.stubGlobal("cancelAnimationFrame", () => {}); vi.spyOn(performance, "now").mockImplementation(() => now);
-    let high = 20; const draw = () => { drawn += 1; for (const s of [price, volume]) s.provider(() => ({ priceRange: { minValue: 10, maxValue: high } })); }, again = percFrame(draw), price = percGlidingScale(again.ask), volume = percGlidingScale(again.ask);
-    draw(); expect(due).toHaveLength(0); high = 30; draw(); expect(due).toHaveLength(1);
-    for (let i = 0; i < 200 && due.length; i++) { now += 4; const was = drawn; due.shift()!(); expect(drawn).toBe(was + 1); expect(due.length).toBeLessThanOrEqual(1); }
-    expect(due).toHaveLength(0); expect(price.provider(() => ({ priceRange: { minValue: 10, maxValue: 30 } }))!.priceRange).toEqual({ minValue: 10, maxValue: 30 });
-    vi.unstubAllGlobals(); vi.restoreAllMocks();
-  });
-});
 describe("the time under the pointer", () => {
   it("is written as before, and the month's name is asked for once", () => {
     const name = vi.spyOn(Date.prototype, "toLocaleString"), label = percTimeLabel("en-US");
@@ -33,6 +16,21 @@ describe("the distance between candles", () => {
       const p = percCrispPosition(6, s, ratio) * s * ratio; expect(p - Math.floor(p)).toBeCloseTo(0.07, 6);
     }
   });
+});
+describe("the price scale", () => {
+  const range = (minValue: number, maxValue: number) => ({ minValue, maxValue });
+  it("stands still while what is in view fits it well, and otherwise goes to the exact fit in one step", () => {
+    const scale = percSteadyScale(() => 8); expect(scale.fit(range(100, 200))).toEqual(range(100, 200));
+    // A candle a little higher or lower, in and out of view again and again.
+    for (let i = 0; i < 9; i++) { expect(scale.fit(range(95, 205))).toEqual(range(100, 200)); expect(scale.fit(range(110, 190))).toEqual(range(100, 200)); }
+    expect(scale.fit(range(100, 207))).toEqual(range(100, 207)); expect(scale.fit(range(92, 207))).toEqual(range(92, 207));
+    expect(scale.fit(range(130, 200))).toEqual(range(130, 200));
+  });
+  it("fits exactly when somebody zooms and when it is told to start afresh", () => {
+    let each = 8; const scale = percSteadyScale(() => each); scale.fit(range(100, 200)); each = 9; expect(scale.fit(range(102, 198))).toEqual(range(102, 198)); expect(scale.fit(range(103, 198))).toEqual(range(102, 198));
+    scale.reset(); expect(scale.fit(range(103, 198))).toEqual(range(103, 198));
+  });
+  it("has room for a price that never moved", () => { const scale = percSteadyScale(() => 8); expect(scale.fit(range(5, 5))).toEqual(range(5, 5)); expect(scale.fit(range(5, 5))).toEqual(range(5, 5)); expect(scale.fit(range(5, 6))).toEqual(range(5, 6)); });
 });
 describe("zooming with the wheel", () => {
   afterEach(() => { document.body.innerHTML = ""; });
