@@ -9,16 +9,16 @@ export type PercAlertKind = "above" | "below" | "feed_stale" | "near_liquidation
 export const PERC_ALERT_WORDS: Record<PercAlertKind, string> = { above: "Price rises to", below: "Price falls to", feed_stale: "Price feed goes stale", near_liquidation: "My position nears liquidation" };
 export type PercAlert = { id: string; market: string; symbol: string; kind: PercAlertKind; /** 6-decimal price for above/below. */ price: string | null; /** Percent distance from liquidation for near_liquidation. */ percent: number | null; armed: boolean; firedAt: number | null };
 /** What the page read for a market just now; a field that was not read is null and never fires an alert. */
-export type PercAlertReading = { mark: bigint | null; feedAge: number | null; feedLimit: number; /** True when each order posts its own fresh price, so an old post stops nothing. */ postedWithOrder?: boolean; liquidation: bigint | null; long: boolean | null };
+export type PercAlertReading = { /** The market's stored price, which the liquidation estimate is worked out from. */ mark: bigint | null; /** The price feed's own price just now, for price alerts; null when it was not read or is too old. */ feed: bigint | null; feedAge: number | null; feedLimit: number; /** True when each order posts its own fresh price, so an old post stops nothing. */ postedWithOrder?: boolean; liquidation: bigint | null; long: boolean | null };
 
 /** The message when an armed alert's condition holds on this reading, else null. */
 export function percAlertDue(a: PercAlert, r: PercAlertReading, fmt: (price: bigint) => string, coin?: string | null): string | null {
   const name = percMarketName(a.symbol, coin);
   if (!a.armed) return null;
   if (a.kind === "above" || a.kind === "below") {
-    if (r.mark === null || r.mark <= 0n || !a.price || !/^\d+$/.test(a.price)) return null;
+    if (r.feed === null || r.feed <= 0n || !a.price || !/^\d+$/.test(a.price)) return null;
     const level = BigInt(a.price);
-    if (a.kind === "above" ? r.mark >= level : r.mark <= level) return `${name} is at $${fmt(r.mark)}, ${a.kind === "above" ? "at or above" : "at or below"} your $${fmt(level)} alert.`;
+    if (a.kind === "above" ? r.feed >= level : r.feed <= level) return `${name} is at $${fmt(r.feed)}, ${a.kind === "above" ? "at or above" : "at or below"} your $${fmt(level)} alert.`;
     return null;
   }
   if (a.kind === "feed_stale") return !r.postedWithOrder && r.feedAge !== null && r.feedAge > r.feedLimit ? `The ${a.symbol} price feed is stale, so ${name} takes no orders until it updates.` : null;

@@ -35,7 +35,6 @@ export function percPortfolioTotals(rows: readonly PercPortfolioRow[]): PercPort
 }
 /** Words for a total that may be missing. */
 export const percPortfolioWords = {
-  realized: "Not kept as a total. A closed position’s result is already inside Deposited; each close has its own receipt on Solana.",
   free: "The most a withdrawal can ask for. The engine checks each one and can need a fresh price first.",
   missingPnl: (n: number) => `${n} position${n === 1 ? "" : "s"} left out: entry not known`,
 };

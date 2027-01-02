@@ -3,20 +3,24 @@ import { PERC_ALERTS_MAX, percAlertDue, percAlertProblem, percAlertsFired, percA
 
 const U = 1_000_000n, M = "KmhgTep2JN4UvtGefrF9gyBHWnQ4fgx2TF5P9EBJNzT1", fmt = (v: bigint) => String(v / U);
 const a = (over: Partial<PercAlert>): PercAlert => ({ id: "1", market: M, symbol: "SOL", kind: "above", price: (100n * U).toString(), percent: null, armed: true, firedAt: null, ...over });
-const r = (over: Partial<PercAlertReading>): PercAlertReading => ({ mark: 90n * U, feedAge: 5, feedLimit: 120, liquidation: null, long: null, ...over });
+const r = (over: Partial<PercAlertReading>): PercAlertReading => ({ mark: 90n * U, feed: 90n * U, feedAge: 5, feedLimit: 120, liquidation: null, long: null, ...over });
 
 describe("alerts", () => {
   it("a price alert fires at or past its level and not before", () => {
-    expect(percAlertDue(a({}), r({ mark: 99n * U }), fmt)).toBeNull();
-    expect(percAlertDue(a({}), r({ mark: 100n * U }), fmt)).toBe("SOL perp is at $100, at or above your $100 alert.");
-    expect(percAlertDue(a({ kind: "below", price: (80n * U).toString() }), r({ mark: 79n * U }), fmt)).toMatch(/at or below your \$80/);
-    expect(percAlertDue(a({ kind: "below", price: (80n * U).toString() }), r({ mark: 81n * U }), fmt)).toBeNull();
+    expect(percAlertDue(a({}), r({ feed: 99n * U }), fmt)).toBeNull();
+    expect(percAlertDue(a({}), r({ feed: 100n * U }), fmt)).toBe("SOL perp is at $100, at or above your $100 alert.");
+    expect(percAlertDue(a({ kind: "below", price: (80n * U).toString() }), r({ feed: 79n * U }), fmt)).toMatch(/at or below your \$80/);
+    expect(percAlertDue(a({ kind: "below", price: (80n * U).toString() }), r({ feed: 81n * U }), fmt)).toBeNull();
+  });
+  it("a price alert follows the price feed, never the price the engine stored earlier", () => {
+    expect(percAlertDue(a({}), r({ mark: 150n * U, feed: 90n * U }), fmt)).toBeNull();
+    expect(percAlertDue(a({}), r({ mark: 150n * U, feed: null }), fmt)).toBeNull();
   });
   it("never fires on a number that was not read, or when switched off", () => {
-    expect(percAlertDue(a({}), r({ mark: null }), fmt)).toBeNull();
+    expect(percAlertDue(a({}), r({ feed: null }), fmt)).toBeNull();
     expect(percAlertDue(a({ kind: "feed_stale" }), r({ feedAge: null }), fmt)).toBeNull();
     expect(percAlertDue(a({ kind: "near_liquidation", percent: 5 }), r({ mark: 100n * U, liquidation: null, long: true }), fmt)).toBeNull();
-    expect(percAlertDue(a({ armed: false }), r({ mark: 200n * U }), fmt)).toBeNull();
+    expect(percAlertDue(a({ armed: false }), r({ feed: 200n * U }), fmt)).toBeNull();
   });
   it("a stale-feed alert fires only past the engine's limit", () => {
     expect(percAlertDue(a({ kind: "feed_stale" }), r({ feedAge: 120 }), fmt)).toBeNull();

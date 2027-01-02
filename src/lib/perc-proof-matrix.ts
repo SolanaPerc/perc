@@ -1,5 +1,5 @@
 /** The proof coverage matrix as Markdown, written from the proof center's one list. Pure; used by a script and a test, never by a page. */
-import { PERC_GUARANTEES, PERC_NEEDS_AUDIT, PERC_PROOF_FINDINGS, PERC_PROOF_LABELS, PERC_PROOF_PINS, PERC_VERIFY_ALL } from "./perc-proof-center";
+import { PERC_GUARANTEES, PERC_NEEDS_AUDIT, PERC_PROOF_FINDINGS, PERC_PROOF_LABELS, PERC_PROOF_PINS, PERC_VERIFY_ALL, PERC_PROOF_LIMIT, percProofCounts } from "./perc-proof-center";
 
 /** Earlier Lean packages, reviewed for Phase 6: what each proves, about what, and the guarantees still missing. */
 export const PERC_EARLIER_PROOFS: readonly { area: string; where: string; proves: string; about: string; missing: string }[] = [
@@ -23,6 +23,8 @@ export function percProofMatrix(): string {
   out.push("# Proof coverage", "", "Written from `src/lib/perc-proof-center.ts` by `bun scripts/perc-proofs/matrix.ts`; a test fails when this file is not current. The same list is on the site at `/proofs`.", "",
     "Five labels. They are never added together and there is no score.", "");
   for (const l of PERC_PROOF_LABELS) out.push(`- **${l.title}** (${PERC_GUARANTEES.filter((g) => g.label === l.id).length}). ${l.means}`);
+  const n = percProofCounts();
+  out.push("", `The ${n.theorems} machine-checked theorems are ${n.primary} primary statements and ${n.supporting} supporting lemmas, all about the two price programs' models and the posting code. The ${n.modelOnly} model-only results (shared-vault share arithmetic) are counted apart: the model they are about is not the deployed vault program.`, "", PERC_PROOF_LIMIT);
   out.push("", "No Lean theorem here is a statement about the compiled programs. The deployed Rust programs are **not formally verified**: a Lean model of each was written by reading its source, theorems were proved about the model, and the model was compared with the source and with the deployed program files on generated inputs.", "",
     "## One command", "", "```sh", PERC_VERIFY_ALL, "```", "", "It prints PASS, FAIL or NOT RUN with a reason for every step and exits 0 only when every step ran and passed (2 when a step could not run).", "",
     "## Pins", "", "| What | Pin |", "| --- | --- |",

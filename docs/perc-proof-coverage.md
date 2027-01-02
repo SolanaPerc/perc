@@ -10,6 +10,10 @@ Five labels. They are never added together and there is no score.
 - **Reproduced binary** (2). A program file whose SHA-256 equals the bytes read back from its address on Solana, with the source and toolchain that build it. Says which bytes run, not that they are correct.
 - **Unverified assumption** (7). Something the guarantees rely on that nobody has verified. Stated so it is not mistaken for a result.
 
+The 54 machine-checked theorems are 43 primary statements and 11 supporting lemmas, all about the two price programs' models and the posting code. The 4 model-only results (shared-vault share arithmetic) are counted apart: the model they are about is not the deployed vault program.
+
+A proof about a model says what the written rules imply. It does not show that outside data is true, that a posted number is right, or that a deployed program is safe.
+
 No Lean theorem here is a statement about the compiled programs. The deployed Rust programs are **not formally verified**: a Lean model of each was written by reading its source, theorems were proved about the model, and the model was compared with the source and with the deployed program files on generated inputs.
 
 ## One command

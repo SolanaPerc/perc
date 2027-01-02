@@ -255,7 +255,7 @@ export const PERC_PROGRAM_ENFORCED = [
   "A market's parameters are checked when it is created: opening margin above maintenance margin, the price step within limits, five price steps plus the liquidation fee inside the maintenance margin, the trade fee at or below 10%, and the size limit in range.",
   "A market refuses an order while its price account is older than the staleness limit fixed at its creation.",
   "A market's trade fees can only ever be paid to the wallet fixed when the market was created.",
-  "A market's pool belongs to its launcher; only that launcher can fund it or withdraw what is not backing a position.",
+  "A market's pool has one owner written in its pool account: the wallet that launched the market, or, for a vault-backed market, the vault's own address. Only that owner can fund it or withdraw what is not backing a position; a shared vault does so for its depositors under the vault program's rules.",
   "The three engine programs, the first vault and the coin price accounts cannot be replaced: none has an upgrade authority. The patched vault and the metric feeds can still be replaced by PERC's deploy wallet.",
   "The vault program refuses a deposit still inside its lockup, a deposit past its limit, a withdrawal that would leave too much of the vault backing open positions, and a market that is not on its own list.",
 ] as const;

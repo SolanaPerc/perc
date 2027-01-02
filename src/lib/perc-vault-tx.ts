@@ -31,7 +31,7 @@ export const PERC_VAULT_PATCHED = { revision: "5dc01fcbe5c19e0016ae529cfa8b33c9d
  * by the vault's fixed terms, withdrawals are paid at once, and `/shared-vault` takes wallet-signed USDC deposits and
  * withdrawals (`PERC_VAULT_LIVE = true`). Pages read its state from Solana, never from here.
  */
-export const PERC_VAULT_FIRST = { program: PERC_VAULT_PATCHED.program, vault: "9euC1pbQ4iHmyv3KYqfvDQ2Loj93HAsToPbxZgSQKcrK", address: "6b7RctfVeRmcsjetmAKfTYH1eaBSVmLniQk6nLfDmhVL", market: "4hEopW7M3V1czUtAHQHL5rQL5o89ntCbNtZdMUKbBJ1Y", pool: "5StdD8CopQAemjzf86EQoe6ptFHSNi1xWJLy35FPYV2x" } as const;
+export const PERC_VAULT_FIRST = { program: PERC_VAULT_PATCHED.program, vault: "9euC1pbQ4iHmyv3KYqfvDQ2Loj93HAsToPbxZgSQKcrK", address: "6b7RctfVeRmcsjetmAKfTYH1eaBSVmLniQk6nLfDmhVL", market: "4hEopW7M3V1czUtAHQHL5rQL5o89ntCbNtZdMUKbBJ1Y", cfg: "5aMaLiWW3neEb1jgTE5pReyDWnCQtdzqEB9o14jjJUbF", pool: "5StdD8CopQAemjzf86EQoe6ptFHSNi1xWJLy35FPYV2x" } as const;
 /** Shares locked for good out of the first deposit, and the smallest first deposit the program accepts. */
 export const PERC_VAULT_DEAD_SHARES = 1_000n, PERC_VAULT_MIN_FIRST_DEPOSIT = 1_000_000n;
 /** The longest lockup (about a day) and withdrawal wait (about a week) the program accepts, in slots. */
@@ -40,10 +40,16 @@ export const PERC_VAULT_MAX_LOCKUP = 216_000n, PERC_VAULT_MAX_DELAY = 1_512_000n
 export const PERC_VAULT_REFUSALS: Record<number, string> = {
   501: "The deposit is still inside the vault's lockup.", 502: "The vault's deposit limit is reached.", 503: "That is not the engine this vault belongs to.",
   504: "That is not this vault's pool account.", 505: "The vault's fee account is not acceptable.", 506: "The receipt belongs to another vault.",
-  507: "The pool rules are not the kind a vault accepts.", 508: "The market is not on the vault's list.", 509: "The market price has not reached the feed price yet.",
+  507: "The pool rules are not the kind a vault accepts.", 508: "The market is not on the vault's list.", 509: "The market price has not reached the feed price yet, and the vault takes no deposit or withdrawal until the two are equal.",
   510: "Too much of the vault backs open positions to pay this out now.", 511: "Fewer shares than the minimum asked for.", 512: "Ask for the withdrawal first.",
   513: "That is more than the withdrawal asked for.", 514: "The withdrawal's waiting period is not over.", 515: "A withdrawal is already waiting.",
   516: "The liquidation fee does not cover the takeover.", 517: "The vault has too little free capital.",
+  // Engine refusals the vault passes on: both were shown as a generic message before.
+  119: "The pool holds a gain that is not settled yet, and the program takes no deposit until the trader on the other side is refreshed. Nothing was sent. Withdrawals are not affected.",
+  122: "A position is open against the pool and was not refreshed in this transaction. Nothing was sent. Refresh the page and try again.",
+  // Met on a private copy of the vault's real state.
+  108: "The pool cannot pay that much right now: part of the vault's money is locked behind an open position. Nothing was sent and your shares are unchanged. A smaller withdrawal, within the free amount shown, can still be paid.",
+  126: "The market's price was already updated in this slot, and the engine takes one update per slot. Nothing was sent. Wait a moment and try again.",
 };
 
 const ENGINE = new PublicKey(PERC_PROGRAM), MATCHER = new PublicKey(PERC_MATCHER), TOKEN = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");

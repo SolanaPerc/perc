@@ -55,6 +55,12 @@ describe("PERC public API rules", () => {
     expect(p.yield.apy).toBeNull();
     expect(p).toMatchObject({ balance: "10.000000", capital: "9.000000", lockedMargin: "1.000000", access: "launcher-only", position: { side: "short", size: "2.500000" }, priceFeed: { state: "fresh", age: 5, ageUnit: "seconds" } });
   });
+  it("gives no result for a shared vault: its depositors' money is not a profit", () => {
+    const vault = { ...row, coin: PERC_NET.coin, market: "4hEopW7M3V1czUtAHQHL5rQL5o89ntCbNtZdMUKbBJ1Y", lp_portfolio: "5StdD8CopQAemjzf86EQoe6ptFHSNi1xWJLy35FPYV2x" };
+    const read = { engine: null, feed: null, pool: { capital: 2_001_581n, lockedMargin: 0n, long: null, size: 0n } }, flow = { deposited: 0n, withdrawn: 0n, complete: true };
+    expect(percApiPool(vault, read, "https://x", flow)).toMatchObject({ access: "shared-vault", balance: "2.001581", ownerDeposited: null, ownerWithdrawn: null, resultSinceLaunch: null, resultNote: "Not counted for a shared vault" });
+    expect(percApiPool(row, read, "https://x", flow)).toMatchObject({ access: "launcher-only", ownerDeposited: "0.000000", resultSinceLaunch: "2.001581", resultNote: null });
+  });
   it("labels a trade's price as the market price and tells orders from liquidations", () => {
     const base = { id: 1, signature: "s", wallet: "w", account: "a", qty: 33577803, price: 59563157, at: "t" };
     expect(percApiTrade({ ...base, kind: "sell" }, (s) => `e/${s}`)).toMatchObject({ type: "order", side: "sell", liquidatedSide: null, size: "33.577803", marketPrice: "59.563157", explorer: "e/s" });

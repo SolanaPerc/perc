@@ -212,3 +212,14 @@ export function percGuaranteeSearch(list: readonly PercGuarantee[], text: string
   const q = text.trim().toLowerCase();
   return list.filter((g) => (label === "all" || g.label === label) && (!q || [g.statement, g.theorem?.name ?? "", g.models ?? "", g.group, g.unproven].some((s) => s.toLowerCase().includes(q))));
 }
+
+/**
+ * The counts every page and document quotes, from the one list above. Machine-checked theorems split into primary
+ * statements and supporting lemmas; model-only results are counted apart and never added to them.
+ */
+export function percProofCounts(): { theorems: number; primary: number; supporting: number; modelOnly: number; tested: number; binaries: number; assumptions: number } {
+  const of = (label: PercProofLabel) => PERC_GUARANTEES.filter((g) => g.label === label), t = of("theorem");
+  return { theorems: t.length, primary: t.filter((g) => !g.helper).length, supporting: t.filter((g) => g.helper).length, modelOnly: of("model").length, tested: of("tested").length, binaries: of("binary").length, assumptions: of("assumption").length };
+}
+/** One sentence every proofs surface carries. */
+export const PERC_PROOF_LIMIT = "A proof about a model says what the written rules imply. It does not show that outside data is true, that a posted number is right, or that a deployed program is safe.";

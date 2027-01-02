@@ -21,7 +21,7 @@ export function percPracticeLabel(m: { market: string; symbol: string; coin: str
 
 /** The guided first trade. Each step is done by what the practice account shows, never by a click on the guide itself. */
 export const PERC_PRACTICE_STEPS = [
-  { id: "pick", title: "Pick a market", words: "Each tab is one real market with its real price. Two tabs can share a pair: the name and address under it say which pool is behind it." },
+  { id: "pick", title: "Pick a market", words: "Each tab is one real market with its real price. The name and address under it say which pool is behind it." },
   { id: "size", title: "Choose an amount and leverage", words: "The amount is the margin you put behind the order. Leverage multiplies it into the order’s size: 100 at 3x is an order worth about 300." },
   { id: "open", title: "Press Buy / Long or Sell / Short", words: "Long gains when the price rises, short when it falls. The practice fill is the market price moved against you by the pool’s spread, and the market’s fee comes off your balance." },
   { id: "watch", title: "Watch the result, then close", words: "Your position, its result and its liquidation price follow the real price. Close it, or close half, to turn the open result into balance." },

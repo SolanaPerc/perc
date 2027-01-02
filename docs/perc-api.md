@@ -24,7 +24,7 @@ Interactive docs: `/developers` on the site. Machine-readable description: `/api
 | `/burns` | Total PERC burned and the newest 20 confirmed burns |
 | `/programs` | The three engine programs read from Solana now: bytes, SHA-256, upgrade key, and whether they match the published fingerprints. A match is not a source build |
 | `/proofs` | The proof registry: claims by kind of evidence (`kind=bytecode`, `lean`, `tested`, `assumption`, `research`) and what has not been proved |
-| `/research` | Open research problems and disclosure instructions. No bounty is funded, so none is listed |
+| `/research` | Open research problems and disclosure instructions, with the prizes of the bug bounty |
 | `/status` | Measurements taken when asked: database and Solana reachability, liquidation runner checks, price-feed ages, recorded failed checks. No uptime percentage |
 | `/transactions/{signature}` | Whether Solana confirmed a transaction, whether it failed, and the PERC market events saved from it |
 | `/openapi.json` | OpenAPI 3.1 description |
@@ -80,6 +80,8 @@ one confirmed transaction at a time, and saved with the amount of the token tran
   `resultSinceLaunch` is the balance minus the owner's net deposits: the pool's trading result (spread and traders'
   losses minus traders' gains). It covers no fixed period and is not a yield. `feesUnclaimed` is read from the
   market account: trade fees the engine holds for `feeRecipient`.
+- A shared vault's money comes from its depositors, so its pool has no result: `ownerDeposited`, `ownerWithdrawn` and
+  `resultSinceLaunch` are `null` and `resultNote` says "Not counted for a shared vault".
 - `/stats` adds `flows`, one row per margin coin: `projectTests` and `otherWallets` (orders, distinct wallets,
   volume), `traderDeposits`, `traderWithdrawals`, `poolDeposits`, `poolWithdrawals` and `feesClaimed`.
 - Fee income is `feesClaimed` (confirmed payouts) plus `feesUnclaimed`. It is never derived from a fee rate.

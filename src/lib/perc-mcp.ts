@@ -20,7 +20,7 @@ export const PERC_MCP_TOOLS = [
   { name: "get_burn_receipts", title: "PERC burns", about: "Confirmed PERC burns by the site's burn runners: the total and the newest receipts with their Solana links." },
   { name: "get_program_verification", title: "Engine program check", about: "Reads the three engine programs from Solana now, hashes their bytes and compares them with the published fingerprints. A match is not a source build." },
   { name: "get_lean_proofs", title: "Proof registry", about: "PERC's claims sorted by kind of evidence (deployed bytes, Lean theorems, tested behaviour, assumptions, in development), with links, assumptions and limits." },
-  { name: "list_research_problems", title: "Open research problems", about: "Open questions for researchers and how to report a vulnerability. No funded bounty exists and none is advertised." },
+  { name: "list_research_problems", title: "Open research problems", about: "Open questions for researchers and how to report a vulnerability, with the prizes of the bug bounty." },
   { name: "get_status", title: "Protocol status", about: "Measurements taken now: Solana and database reachability, liquidation runner checks, feed freshness and recorded failed checks." },
   { name: "check_transaction", title: "Check a transaction", about: "Whether Solana confirmed a transaction signature, whether it failed, and which PERC market events it holds." },
 ] as const;

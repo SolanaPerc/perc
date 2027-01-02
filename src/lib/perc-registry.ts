@@ -93,7 +93,7 @@ export const PERC_NOT_PROVED = [
   { title: "That anyone has endorsed PERC", detail: "PERC uses Anatoly Yakovenko's open Percolator engine. He, Solana Labs and the Solana Foundation have not reviewed or endorsed it." },
 ] as const;
 
-/** Open questions for researchers. None carries a funded reward: PERC advertises no bounty it has not funded. */
+/** Open questions for researchers. None carries a prize of its own: the bug bounty is in SECURITY.md. */
 export const PERC_RESEARCH_PROBLEMS = [
   { id: "rebuild", area: "Verification", title: "Reproduce the engine bytes from source", ask: "Run scripts/rebuild-engine.sh on your own machine, ideally in a published container image, and report the three SHA-256 values you get.", why: "PERC's rebuild matched the mainnet fingerprints; an outside repetition makes that more than PERC's word." },
   { id: "takeover", area: "Liquidation", title: "Loss bounds of takeover-and-close", ask: "State and check the conditions under which a liquidator that takes over a position and closes it against the pool in one transaction can end with a position or a loss.", why: "The runner refuses such moves by rehearsal; a stated bound would not depend on the rehearsal." },
@@ -105,7 +105,7 @@ export const PERC_RESEARCH_PROBLEMS = [
 ] as const;
 export const PERC_DISCLOSURE = {
   how: `Report a vulnerability privately through ${PERC_REPO}/security/advisories/new. Do not open a public issue for it.`,
-  rules: "Test only against your own accounts, a local validator or devnet. Do not attack production users, drain pools you do not own or take funds. No reward is promised: no bounty is funded today.",
+  rules: "Test only against your own accounts, a local validator or devnet. Do not attack production users, drain pools you do not own or take funds. Prizes and rules of the bug bounty: https://solanapercolator.com/report-bug.",
 } as const;
 
 const receipt = (id: string, title: string, note: string, sig: string): PercProofEntry => ({
@@ -117,7 +117,7 @@ const receipt = (id: string, title: string, note: string, sig: string): PercProo
 export const PERC_PROOF_REGISTRY: PercProofEntry[] = [
   ...PERC_PROGRAM_RECORDS.map((p): PercProofEntry => ({
     id: `program-${p.key}`, kind: "bytecode", title: `${p.name} program`, statement: `${p.does} The ${p.bytes.toLocaleString("en-US")} bytes at this address hash to the published fingerprint and the program has no upgrade key.`,
-    status: "Read live at the top of this page", where: "Solana mainnet",
+    status: "Read live on the Proofs page", where: "Solana mainnet",
     links: [{ label: "Program on Solscan", url: account(p.address) }, { label: "Provenance statement", url: `${PERC_REPO}/blob/main/docs/perc-build-provenance.md` }],
     assumes: "The published fingerprint is the one recorded when the program was deployed on 27 Dec 2026.",
     limits: "PERC rebuilt these bytes from upstream revision a0f07682 on 28 Dec 2026; no outside party has repeated it. Says nothing about correctness.",

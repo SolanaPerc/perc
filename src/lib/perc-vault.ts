@@ -1,7 +1,7 @@
 /**
  * Shared vault and Fair Launch arithmetic. Pure. The same rules are stated and proved in Lean
  * (`programs/perc-vault`): shares and allocations are whole units, always rounded against the person acting.
- * No program runs these rules on Solana yet; pages may show them as rules and as a calculator, never as a product
+ * No program on Solana is built from these rules (the open vault runs the engine author's own program, which differs: see programs/perc-vault/README.md); pages may show them as rules and as a calculator, never as a product
  * that takes deposits.
  */
 /** True: the first shared vault is open on Solana mainnet and the site takes wallet-signed USDC deposits and withdrawals into it. Pages quote this. */

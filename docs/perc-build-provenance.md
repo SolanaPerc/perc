@@ -70,7 +70,7 @@ These are the three fingerprints on mainnet, byte for byte. Repeat it with `bash
 
 - **Independent repetition.** The rebuild was run by PERC on one Linux x86-64 machine, not in a published container image and not by an outside party. Anyone can run the script; nobody outside has reported doing so.
 - **Safety.** A matching hash says the running programs are that source, compiled. It says nothing about whether the source is correct. No outside review has been done.
-- **Latest version.** The upstream repository has moved on since 18 December 2026; PERC's programs cannot be upgraded and stay at that revision.
+- **Latest version.** The upstream repository has moved on since 18 December 2026. PERC's three engine programs (core, adapter and matcher) cannot be upgraded and stay at that revision. The patched vault and the metric feed program remain upgradeable; Governance and Farms are closed; the first vault and coin-price program have no upgrade authority. See the deployment inventory for each program.
 - **Endorsement.** The engine's author has not reviewed or endorsed this deployment.
 
 PERC's own price-account program (`programs/perc-feed`) is separate: it is PERC's code, its key is held by the site, and it is not covered by this page.
