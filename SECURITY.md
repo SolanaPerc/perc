@@ -14,6 +14,18 @@ Use this repository's **Security → Report a vulnerability** option for sensiti
 
 Include the affected commit, module, prerequisites, expected behavior, observed behavior and a minimal non-spending reproduction. Do not move real funds or test another person's wallet.
 
+## Bug bounty
+
+Open since 2 January 2027. Prizes are paid in USDC on Solana, up to $2,000 in total; when that is used up, the page below says that the bounty is paused.
+
+| Prize | For |
+| --- | --- |
+| $1,000 | A way to steal other people's money or lock it up |
+| $250 | A bug that makes someone lose money they should not lose |
+| $50 | A smaller real bug: a wrong number about someone's money, or something that stops people trading, depositing or taking money out |
+
+Report it privately as above, use only your own money and accounts, and keep it private until it is fixed. The first clear report gets the prize. Problems that are already known or public do not count. Full rules: <https://solanapercolator.com/report-bug>.
+
 ## In scope
 
 - The client in `src/lib`: a builder that produces a transaction different from what its rules state, or a parser that accepts a hostile account.
@@ -33,4 +45,4 @@ The hosted website and its services are not in this repository; report problems 
 
 See [Independent review scope and incident response](docs/perc-security-review.md). It covers walletless custody, transaction reconciliation, oracles, fee wallets, permissions and economic loss paths; it is not a completed independent audit.
 
-No response-time guarantee or bug-bounty payment is offered by this document.
+No response-time guarantee is offered by this document.
