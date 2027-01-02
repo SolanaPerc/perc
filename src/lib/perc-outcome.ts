@@ -46,6 +46,18 @@ export function percUnsettledRead(text: string | null | undefined, wallet: strin
 }
 
 /**
+ * Several of them in one place: a way out may be sent while an earlier transaction is not settled, and then neither may be forgotten.
+ * One alone is kept as it always was. Those of another wallet stay too.
+ */
+const unsettledAll = (text: string | null | undefined): unknown[] => { try { const v = JSON.parse(text ?? "null") as unknown; return Array.isArray(v) ? v : v ? [v] : []; } catch { return []; } };
+const unsettledText = (all: unknown[]): string | null => (all.length ? JSON.stringify(all.length === 1 ? all[0] : all.slice(-12)) : null), signatureOf = (x: unknown) => (x as { signature?: unknown } | null)?.signature;
+/** Those of this wallet in this market, the oldest first. */
+export const percUnsettledList = (text: string | null | undefined, wallet: string | null, market: string): PercUnsettled[] => unsettledAll(text).flatMap((x) => percUnsettledRead(JSON.stringify(x), wallet, market) ?? []);
+export const percUnsettledAdd = (text: string | null | undefined, u: PercUnsettled): string => unsettledText([...unsettledAll(text).filter((x) => signatureOf(x) !== u.signature), u])!;
+/** What is left without this one; null: nothing. */
+export const percUnsettledDrop = (text: string | null | undefined, signature: string): string | null => unsettledText(unsettledAll(text).filter((x) => signatureOf(x) !== signature));
+
+/**
  * True when the chain itself refused a transaction before taking it (its check run failed, its blockhash was unknown,
  * or it had already been processed), so this send certainly put nothing new on the network. Anything else that goes
  * wrong while sending, a dropped connection above all, leaves it unknown whether the transaction went out.

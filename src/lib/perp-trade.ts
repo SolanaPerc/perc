@@ -68,19 +68,20 @@ export function percPoolCaps(price: bigint, imBps: bigint, deposit: bigint = PER
 
 // ---------------------------------------------------------------- account bytes
 const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-function base58(bytes: Uint8Array): string {
+/** 32 bytes as the address Solana shows for them. */
+export function percBase58(bytes: Uint8Array): string {
   let n = 0n; for (const b of bytes) n = (n << 8n) | BigInt(b);
   let out = ""; while (n > 0n) { out = ALPHABET[Number(n % 58n)]! + out; n /= 58n; }
   for (const b of bytes) { if (b !== 0) break; out = "1" + out; }
   return out;
 }
 const view = (b: Uint8Array) => new DataView(b.buffer, b.byteOffset, b.byteLength);
-const key = (b: Uint8Array, at: number) => base58(b.subarray(at, at + 32));
+const key = (b: Uint8Array, at: number) => percBase58(b.subarray(at, at + 32));
 const MAGIC = { market: 0x50544b4d, portfolio: 0x4f4c4650, ctx: 0x5445524d, adapter: 0x5044414f };
 const framed = (b: Uint8Array | null | undefined, size: number, magic: number): DataView | null => (b && b.length === size && view(b).getUint32(0, true) === magic ? view(b) : null);
 
 export type PercLeg = { market: string; long: boolean; size: bigint; lockedMargin: bigint; unpaid: bigint };
-export type PercPortfolio = { dex: string; owner: string; matcher: string; capital: bigint; lockedMargin: bigint; legs: PercLeg[]; flatLegs: string[] };
+export type PercPortfolio = { dex: string; owner: string; matcher: string; capital: bigint; lockedMargin: bigint; /** Sum of the open positions' initial margin; the vault program picks its account layout by whether this is zero. */ totalIm: bigint; legs: PercLeg[]; flatLegs: string[] };
 /** A trading account's fields, or null when the bytes are not one. `legs` are open positions; `flatLegs` are closed ones still owed a payout. */
 export function percReadPortfolio(bytes: Uint8Array | null | undefined): PercPortfolio | null {
   const v = framed(bytes, PERC_PORTFOLIO_SIZE, MAGIC.portfolio);
@@ -93,7 +94,7 @@ export function percReadPortfolio(bytes: Uint8Array | null | undefined): PercPor
     if (side === 1 || side === 2) legs.push({ market, long: side === 1, size: v.getBigUint64(at + 48, true), lockedMargin: v.getBigUint64(at + 96, true), unpaid: v.getBigUint64(at + 64, true) });
     else if (v.getBigUint64(at + 64, true) > 0n) flatLegs.push(market);
   }
-  return { dex: key(bytes, 24), owner: key(bytes, 56), matcher: key(bytes, 112), capital: v.getBigUint64(88, true), lockedMargin: v.getBigUint64(16, true), legs, flatLegs };
+  return { dex: key(bytes, 24), owner: key(bytes, 56), matcher: key(bytes, 112), capital: v.getBigUint64(88, true), lockedMargin: v.getBigUint64(16, true), totalIm: v.getBigUint64(104, true), legs, flatLegs };
 }
 export type PercMarketBytes = { active: boolean; marketId: bigint; dex: string; oracleAuth: string; mark: bigint; imBps: bigint; mmBps: bigint; feeBps: bigint; minMargin: bigint; oiLong: bigint; oiShort: bigint; launcher: string };
 /** The fields of a market that trading needs. `launcher` is the wallet that collects the market's trade fees. */
@@ -198,13 +199,14 @@ export function percRefusal(code: number): string {
     107: "Your account does not have enough margin for this.",
     108: "Your account does not hold that much.",
     114: "The market has reached its size limit.",
+    126: "The price was updated a moment ago. Try again in a few seconds.",
     130: "The price moved past your limit, so nothing was filled. Raise the slippage or try again.",
     300: "The price feed has not updated recently. Try again in a moment.",
     301: "The price feed is too uncertain right now. Try again in a moment.",
     600: "The pool is not taking new positions right now.",
     602: "The pool cannot hold a position that large. Lower the size.",
     603: "The pool cannot hold a position that large. Lower the size.",
-    604: "The market price and the price feed are too far apart. Try again in a moment.",
+    604: "The market’s own price is too far from the live price feed, so nothing was filled. It catches up by a small step with each price update; try again after that.",
     609: "The pool cannot hold a position that large. Lower the size.",
   };
   return known[code] ?? `The engine refused this (code ${code}). Nothing was sent.`;

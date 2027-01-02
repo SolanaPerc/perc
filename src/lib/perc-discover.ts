@@ -18,6 +18,11 @@ export function percFeedSay(symbol: string, state: PercFeedState, age: number | 
   return slots ? `The last ${symbol} price post is ${age} slots old. Orders wait for a fresh post; deposits and positions are untouched.` : `The ${symbol} price last updated ${span(age ?? 0)} ago. Launching and trading ${symbol} wait until it updates; deposits and positions are untouched.`;
 }
 
+/** What one dollar of a number market's price stands for, by the feed's own key. A test compares the hundred with each feed's fixed unit. */
+export const PERC_METRIC_SCALE = {
+  holders: "$1 is 100 holders", volume: "$1 is $100 of daily volume; the number starts at 100", profit: "$1 is $100 of traders’ result; the number starts at 100,000",
+} as const;
+
 export type PercFindMarket = { market: string; name: string; symbol: string; coin: string; underlying?: string | null; tradable: boolean };
 /** Markets matching the typed text (ticker, name or an address), the native coin and "tradable only", in their given order. */
 export function percFindMarkets<M extends PercFindMarket>(markets: readonly M[], f: { text?: string; coin?: string | null; tradable?: boolean }): M[] {

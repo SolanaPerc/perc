@@ -44,11 +44,11 @@ export type PercOrderPreview = {
 };
 
 /** The preview of one side of an order, or null when there is no size or no market price to work from. */
-export function percOrderPreview(o: { long: boolean; size: bigint; position: PercPosition | null; mark: bigint; feeBps: bigint; imBps: bigint; mmBps: bigint; minMargin: bigint; maxFillQty: bigint; free: bigint; locked: bigint; slippageBps: number }): PercOrderPreview | null {
+export function percOrderPreview(o: { long: boolean; size: bigint; position: PercPosition | null; mark: bigint; feeBps: bigint; imBps: bigint; mmBps: bigint; minMargin: bigint; maxFillQty: bigint; free: bigint; locked: bigint; slippageBps: number; /** The order’s worst price from `percOrderTerms`; left out, it is counted from `mark`. */ limit?: bigint }): PercOrderPreview | null {
   if (o.size <= 0n || o.mark <= 0n) return null;
   const plan = percOrder(o.long, o.size, o.position), after = percAfterOrder({ position: o.position, equity: o.free + o.locked, long: o.long, size: o.size, mark: o.mark, feeBps: o.feeBps, mmBps: o.mmBps });
   if (!after) return null;
-  const limit = percWorstPrice(o.mark, o.long, o.slippageBps), gap = limit > o.mark ? limit - o.mark : o.mark - limit;
+  const limit = o.limit ?? percWorstPrice(o.mark, o.long, o.slippageBps), gap = limit > o.mark ? limit - o.mark : o.mark - limit;
   const margin = plan.reduces ? 0n : percMarginFor(plan.qty, o.mark, o.imBps, o.minMargin), left = o.free - margin - after.fee;
   return {
     qty: plan.qty, reduces: plan.reduces, cut: plan.cut, largest: o.maxFillQty, fits: plan.reduces || plan.qty <= o.maxFillQty,

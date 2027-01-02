@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { percConfirm, percSettle } from "@/lib/perp-confirm";
-import { PERC_OUTCOME_WORDS, percOutcome, percUnsettledRead, percUnsettledSave, type PercUnsettled } from "@/lib/perc-outcome";
+import { PERC_OUTCOME_WORDS, percOutcome, percUnsettledAdd, percUnsettledDrop, percUnsettledList, percUnsettledRead, percUnsettledSave, type PercUnsettled } from "@/lib/perc-outcome";
 
 type Status = { err: unknown; confirmationStatus?: string } | null;
 /** A stand-in for the chain connection: each look takes the next scripted answer; "down" is a failed request. */
@@ -40,6 +40,26 @@ describe("what happened to a sent transaction", () => {
     expect(PERC_OUTCOME_WORDS.pending).toMatch(/do not send it again/i);
     expect(PERC_OUTCOME_WORDS.pending).not.toMatch(/try again/i);
     expect(PERC_OUTCOME_WORDS.expired).toMatch(/nothing changed/i);
+  });
+});
+
+/** The beta markets have two providers behind one address; `split` and `alone` are its marks (`percBetaStatuses`). */
+describe("two providers that do not say the same of a sent transaction", () => {
+  const split = { err: null, confirmationStatus: "finalized", split: "seen" } as Status, alone = (value: Status) => ({ conn: { getSignatureStatuses: async () => ({ context: { slot: 1, alone: true }, value: [value] }), getBlockHeight: async () => 999 } as never });
+  it("is pending with that word, however late it is, and never expired", async () => {
+    expect(await percSettle(chain([split], 999, split).conn, "s", 9)).toEqual({ outcome: "pending", err: null, doubt: { err: null, split: "seen" } });
+    expect(await percSettle(chain([null], 999, split).conn, "s", 9), "only the history knows it").toEqual({ outcome: "pending", err: null, doubt: { err: null, split: "seen" } });
+  });
+  it("what only the short memory of one has forgotten is no disagreement: the full history says it", async () => { expect(await percSettle(chain([split], 999, { err: null, confirmationStatus: "finalized" }).conn, "s", 9)).toMatchObject({ outcome: "confirmed" }); });
+  it("what one alone says, 'not known' too, is no end, however late it is", async () => {
+    expect(await percSettle(alone(null).conn, "s", 9)).toEqual({ outcome: "pending", err: null, doubt: { err: null, alone: true, outcome: "expired" } });
+    for (const [err, outcome] of [[null, "confirmed"], ["x", "failed"]] as const) expect(await percSettle(alone({ err, confirmationStatus: "finalized", alone: true } as never).conn, "s", 9)).toEqual({ outcome: "pending", err, doubt: { err, alone: true, outcome } });
+    await expect(percSettle(chain([null], "down", null).conn, "s", 9), "without the height nothing is over").rejects.toThrow();
+  });
+  it("is given up after some seconds, with what was said, so that nobody is held by it", async () => {
+    const ask = (c: never, o: object) => percConfirm(c, "s", 9_999, { ...quick, ...o }).then(() => null, (e: unknown) => e as { name: string; doubt: unknown });
+    expect(await ask(chain([split], 1, split).conn, { looks: 3 })).toMatchObject({ name: "PercUnsettled", doubt: { split: "seen", err: null } }); expect(await ask(chain([null], 1).conn, { looks: 3 })).toMatchObject({ name: "PercUnsettled", doubt: null });
+    const from = Date.now(); expect(await ask(chain([null], 1).conn, { ms: 60, wait: () => new Promise((r) => setTimeout(r, 10)) })).toMatchObject({ name: "PercUnsettled" }); expect(Date.now() - from).toBeLessThan(5_000);
   });
 });
 
@@ -91,4 +111,13 @@ describe("an unsettled transaction kept for this visit", () => {
   it("reads damaged or foreign text as nothing", () => {
     for (const bad of [null, "", "{", "[]", JSON.stringify({ ...kept, signature: "not a signature!" }), JSON.stringify({ ...kept, lastValidBlockHeight: -1 }), JSON.stringify({ ...kept, what: "x".repeat(500) })]) expect(percUnsettledRead(bad, A, M)).toBeNull();
   });
+});
+
+describe("several unsettled transactions in one place", () => {
+  const one = (sig: string, x: object = {}): PercUnsettled => ({ signature: sig.repeat(88), lastValidBlockHeight: 9, wallet: "w", market: "m", what: "Open", at: 1, ...x }), a = one("2"), b = one("3"), other = one("4", { wallet: "x" });
+  it("one is kept as it always was; a second one never replaces it, and each goes alone", () => {
+    const first = percUnsettledAdd(null, a); expect(first).toBe(percUnsettledSave(a)); const both = percUnsettledAdd(first, b); expect(percUnsettledList(both, "w", "m")).toEqual([a, b]); expect(percUnsettledList(percUnsettledAdd(both, b), "w", "m")).toEqual([a, b]);
+    expect(percUnsettledDrop(both, b.signature)).toBe(first); expect(percUnsettledDrop(first, a.signature)).toBeNull(); expect(percUnsettledDrop(first, "9")).toBe(first);
+  });
+  it("another wallet's stays and is not shown here; damaged text is nothing", () => { const all = percUnsettledAdd(percUnsettledAdd(null, other), a); expect(percUnsettledList(all, "w", "m")).toEqual([a]); expect(percUnsettledList(percUnsettledDrop(all, a.signature), "x", "m")).toEqual([other]); for (const x of [null, "", "{", "5", "[7,null]", "{}"]) expect(percUnsettledList(x, "w", "m")).toEqual([]); });
 });

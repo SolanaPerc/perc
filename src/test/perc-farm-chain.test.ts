@@ -55,10 +55,36 @@ describe("percBase58", () => {
 });
 
 describe("percFarmSpan", () => {
-  it("turns slots into an estimated time at 9,000 slots an hour", () => {
+  it("turns slots into an estimated time at the measured length of a slot", () => {
     expect(percFarmSpan(0n)).toBe("now");
-    expect(percFarmSpan(9_000n)).toBe("about 60 min");
-    expect(percFarmSpan(9_000n * 24n)).toBe("about 24 hours");
-    expect(percFarmSpan(9_000n * 24n * 7n)).toBe("about 7 days");
+    expect(percFarmSpan(9_000n)).toBe("about 32 min");
+    expect(percFarmSpan(216_000n)).toBe("about 13 hours");
+    expect(percFarmSpan(216_000n * 7n)).toBe("about 4 days");
+  });
+});
+
+import { PERC_FARM_SHOWN, percFarmListFor } from "@/lib/perc-farm-chain";
+describe("a wallet always sees its own rounds, whatever their rank", () => {
+  const rounds = Array.from({ length: 45 }, (_, i) => ({ address: `r${String(i).padStart(2, "0")}`, budget: String(1000 - i), closed: false }));
+  it("lists the largest budgets and says how many are left out", () => {
+    const l = percFarmListFor(rounds, []); expect(l.rounds).toHaveLength(PERC_FARM_SHOWN); expect(l.hidden).toBe(15); expect(l.rounds[0]!.address).toBe("r00");
+  });
+  it("adds a round ranked 31st or lower when the wallet has a stake in it, first in the list", () => {
+    const l = percFarmListFor(rounds, ["r44", "r02"]);
+    expect(l.rounds.slice(0, 2).map((r) => r.address).sort()).toEqual(["r02", "r44"]); expect(l.rounds).toHaveLength(PERC_FARM_SHOWN + 1); expect(l.hidden).toBe(14);
+  });
+  it("another wallet's list does not carry the first wallet's rounds", () => {
+    expect(percFarmListFor(rounds, []).rounds.some((r) => r.address === "r44")).toBe(false);
+  });
+  it("keeps a wallet's stake in a closed or ended round visible, after open rounds of others", () => {
+    const withClosed = [...rounds, { address: "old", budget: "1", closed: true }], l = percFarmListFor(withClosed, ["old"]);
+    expect(l.rounds[0]!.address).toBe("old");
+  });
+  it("reports a stake whose round could not be read instead of dropping it", () => {
+    expect(percFarmListFor(rounds, ["gone"]).orphans).toEqual(["gone"]);
+  });
+  it("order is stable across refreshes for equal budgets", () => {
+    const same = [{ address: "b", budget: "5", closed: false }, { address: "a", budget: "5", closed: false }];
+    expect(percFarmListFor(same, []).rounds.map((r) => r.address)).toEqual(["a", "b"]); expect(percFarmListFor([...same].reverse(), []).rounds.map((r) => r.address)).toEqual(["a", "b"]);
   });
 });

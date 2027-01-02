@@ -78,7 +78,7 @@ export const percDollar = (units: bigint) => `$${percUnits(units)}`;
  * One price update may move the market price by at most `floor(price x step / 10000)` units, with the step halved
  * one slot after the previous update. Measured 28 Dec 2026 on a private copy of Solana running the mainnet
  * programs (`programs/pumpfolio-perps/trading/rehearse-stale-price.ts`); upstream issue #405, fixed upstream by
- * `ce7c2e34` after the revision PERC deployed. PERC's programs cannot be upgraded, so they keep the defect.
+ * `ce7c2e34` after the revision PERC deployed. The deployed core program cannot be upgraded, so it retains the defect.
  *
  * `frozen` is the price at or below which no update can ever move the market; `held` is the price at or below which
  * one update per slot can hold it still while resetting its age.
@@ -133,6 +133,8 @@ export const percShort = (address: string) => `${address.slice(0, 4)}…${addres
 
 /** One listed market: its saved name plus what Solana's test network holds for it right now (null when unread). */
 export type PercMarket = {
+  /** Which Percolator engine this market runs on (`perc-engines.ts`). Builders, parsers and refusal codes of the two are never mixed. */
+  engine: "first" | "next";
   market: string; dex: string; coin: string; launcher: string; name: string; symbol: string; signature: string; confirmedAt: string;
   /** Where the market's trade fees go, fixed at launch: the launcher's wallet, or PERC's burn wallet. */
   feeDestination: "dev" | "burn";
