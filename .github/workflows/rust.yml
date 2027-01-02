@@ -3,9 +3,9 @@ name: Rust program builds
 on:
   push:
     branches: [main]
-    paths: ["programs/perc-metric/**", "programs/perc-farm-solana/**", "scripts/build-perc-*-sbf.sh", "scripts/check-rust-builds.sh", "scripts/verify-programs.sh", ".github/workflows/rust.yml"]
+    paths: ["programs/perc-feed/**", "scripts/check-feed-build.sh", "docs/perc-deployment.json", "programs/perc-metric/**", "programs/perc-farm-solana/**", "scripts/build-perc-*-sbf.sh", "scripts/check-rust-builds.sh", "scripts/verify-programs.sh", ".github/workflows/rust.yml"]
   pull_request:
-    paths: ["programs/perc-metric/**", "programs/perc-farm-solana/**", "scripts/build-perc-*-sbf.sh", "scripts/check-rust-builds.sh", "scripts/verify-programs.sh", ".github/workflows/rust.yml"]
+    paths: ["programs/perc-feed/**", "scripts/check-feed-build.sh", "docs/perc-deployment.json", "programs/perc-metric/**", "programs/perc-farm-solana/**", "scripts/build-perc-*-sbf.sh", "scripts/check-rust-builds.sh", "scripts/verify-programs.sh", ".github/workflows/rust.yml"]
   workflow_dispatch:
 
 permissions:
@@ -32,3 +32,24 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tools" && tar -xjf "$RUNNER_TEMP/tools.tar.bz2" -C "$RUNNER_TEMP/tools"
       - name: Rebuild and compare
         run: PLATFORM_TOOLS="$RUNNER_TEMP/tools" sh scripts/check-rust-builds.sh "$RUNNER_TEMP/build"
+
+  feed:
+    name: Coin price accounts rebuild to the recorded bytes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TOOLS_URL: https://github.com/anza-xyz/platform-tools/releases/download/v1.57/platform-tools-linux-x86_64.tar.bz2
+      TOOLS_SHA256: b0f7af104adf726fff2a6a09ea2eb2f2d2965c92295f4d7388c08d140e0c2b00
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned build driver
+        run: cargo install cargo-build-sbf --version '=4.3.0' --locked --debug
+      - name: Verify and extract platform tools
+        run: |
+          curl -fsSL --retry 3 "$TOOLS_URL" -o "$RUNNER_TEMP/tools.tar.bz2"
+          echo "$TOOLS_SHA256  $RUNNER_TEMP/tools.tar.bz2" | sha256sum -c -
+          dest="$HOME/.cache/solana/v1.57/platform-tools"
+          mkdir -p "$dest"
+          tar -xjf "$RUNNER_TEMP/tools.tar.bz2" -C "$dest"
+      - name: Rebuild and compare
+        run: sh scripts/check-feed-build.sh
